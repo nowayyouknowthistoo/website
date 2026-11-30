@@ -4,3 +4,6 @@ __pycache__/
 data/vintage_finder.sqlite
 __pycache__/
 vintage-finder.zip
+
+# raw store catalog pages (large, re-downloadable)
+data/catalogs/

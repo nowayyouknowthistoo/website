@@ -80,7 +80,7 @@ TV_TAGS = {"TV Shows", "Movies", "Famous Faces", "Books/Novels"}
 SHIRT = re.compile(r"t[- ]?shirt|tee\b|long ?sleeve|tank|raglan|ringer|jersey|baby ?doll|junior|tissue|girlie|\btop\b", re.I)
 NOT_SHIRT = re.compile(r"hoodie|sweatshirt|hat\b|cap\b|beanie|patch|poster|mug|sticker|pin\b|flag|tapestry|socks|pajama|lounge|"
                        r"bag\b|wallet|keychain|blanket|ornament|costume|mask|button|lanyard|buckle|onesie|bodysuit|youth|kids|toddler|"
-                       r"children|infant|juvenile", re.I)
+                       r"children|infant|juvenile|dress|pants|shorts|skirt|sweater|cardigan|jacket|scarf|leggings", re.I)
 BANDS = re.compile(r"metallica|nirvana|pearl jam|soundgarden|alice in chains|smashing pumpkins|green day|blink|weezer|radiohead|"
                    r"red hot chili|rhcp|foo fighters|nine inch nails|marilyn manson|korn|slipknot|tool\b|deftones|linkin park|"
                    r"system of a down|rage against|beastie boys|wu-?tang|tupac|2pac|biggie|notorious|dr\.? dre|snoop|eminem|"
