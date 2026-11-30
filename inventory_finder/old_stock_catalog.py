@@ -259,8 +259,10 @@ def build():
     order = {"dated": 0, "license": 1, "borderline": 2, "unsure": 3}
     rows.sort(key=lambda r: (order[r["strength"]], r["store"], r["title"]))
     OUT.mkdir(parents=True, exist_ok=True)
+    from .sprites import build as build_sprites
+    build_sprites(rows, OUT / "photos")
     with open(OUT / "old_stock_2008.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
     page = (Path(__file__).with_name("old_stock_report.html").read_text()
