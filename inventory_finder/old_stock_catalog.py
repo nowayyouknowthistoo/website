@@ -473,8 +473,75 @@ def kissmuseum():
     return out
 
 
+ARCHIVE_STORES = {"rarerecords.com.au": "Rare Records (AU)", "darkivescollectibles.com": "Darkives (Harrison/Journey archive)",
+                  "big-mountain-band.myshopify.com": "Big Mountain (band store)"}
+BOILER = re.compile(r"we do not sell bootlegs[^.]*\.", re.I)
+
+
+def archive_stores():
+    """Record shops and artist stores that hold original stock from past tours. Shirts count when the listing dates them to
+    2008 or earlier (a year, 'previously only available on the YEAR tour', 'new old stock', 'sealed since it was printed')."""
+    out, seen = [], set()
+    for f in sorted(glob.glob(str(DATA / "archives" / "*.json"))):
+        for r in json.load(open(f))["results"]:
+            host = re.search(r"//(?:www\.)?([^/]+)", r["url"]).group(1)
+            if host in ARCHIVE_STORES:
+                for p in products(r) or []:
+                    if p["id"] in seen:
+                        continue
+                    seen.add(p["id"])
+                    sizes = in_stock(p)
+                    text = (p.get("product_type") or "") + " " + p["title"] + " " + " ".join(p.get("tags") or [])
+                    if not sizes or not re.search(r"shirt|tee\b|tank|longsleeve|jersey", text, re.I) or re.search(r"button-up|shoes|cap\b|beanie", text, re.I):
+                        continue
+                    body = BOILER.sub(" ", re.sub(r"<[^>]+>", " ", p.get("body_html") or ""))
+                    alltext = p["title"] + " " + body
+                    if re.search(r"replica|reprint|re-issue|reissue", alltext, re.I) or re.search(r"\b(2009|201\d|202\d)\b", p["title"]):
+                        continue
+                    y = year_in(p["title"]) or year_in(body)
+                    nos = re.search(r"new old stock|\bNOS\b|sealed and stored|never been worn|unworn|previously only available|only available on the", alltext, re.I)
+                    used = re.search(r"holes?\b|wear on|faded|fade over|stain", body, re.I)
+                    if not (y or nos):
+                        continue
+                    bits = []
+                    if y:
+                        bits.append(f"says {y}")
+                    if nos:
+                        bits.append("listing: \"" + nos.group(0).lower() + "\"")
+                    if used:
+                        bits.append("used, see condition notes")
+                    band = p.get("vendor") if p.get("vendor") and not re.search(r"rare records|big mountain merch", p.get("vendor"), re.I) else ""
+                    band = re.sub(r"^(.*?)-- (.*)$", r"\2 \1", band).strip()  # Rare Records files people as "Young-- Neil"
+                    title = (band.title() + " - " if band and band.lower() not in p["title"].lower() else "") + p["title"]
+                    price = min(float(v["price"]) for v in p["variants"] if v.get("available"))
+                    if price <= 0:
+                        continue
+                    out.append(row(ARCHIVE_STORES[host], f"https://{host}/products/{p['handle']}", title, price, sizes, "music",
+                                   "; ".join(bits), "dated" if y and not used else "unsure" if used else "license", img(p)))
+            elif "ronniejamesdio" in host:
+                import html as _h
+                for item in re.findall(r"<item>(.*?)</item>", _h.unescape(r["text"]), re.S):
+                    t = re.search(r"<title><!\[CDATA\[(.*?)\]\]></title>", item)
+                    if not t or not re.search(r"shirt|tee", t.group(1), re.I):
+                        continue
+                    desc = re.sub(r"<[^>]+>", " ", item)
+                    y = year_in(t.group(1)) or year_in(desc)
+                    if not y or not re.search(r"vintage|new old stock|not\* reproductions|warehouse|left over", desc + t.group(1), re.I):
+                        continue
+                    link = re.search(r"https://officialronniejamesdiowebstore\.com/[^\s<\"?]+_p_\d+\.html", item)
+                    im = re.search(r'<img src="([^"]+)"', item)
+                    pr = re.search(r"Our Price:</b>\s*\$([\d.]+)", item)
+                    if not link or link.group(0) in seen:
+                        continue
+                    seen.add(link.group(0))
+                    out.append(row("Official Dio Store", link.group(0), t.group(1), float(pr.group(1)) if pr else None, [""], "music",
+                                   f"says {y}; store says these are leftover tour stock found in the Dio warehouse, not reprints",
+                                   "dated", im.group(1) if im else ""))
+    return out
+
+
 def build():
-    rows = rockabilia() + officialstore() + oldglory() + stylin() + tvstore() + other_stores() + kissmuseum()
+    rows = rockabilia() + officialstore() + oldglory() + stylin() + tvstore() + other_stores() + kissmuseum() + archive_stores()
     order = {"dated": 0, "license": 1, "borderline": 2, "unsure": 3}
     rows.sort(key=lambda r: (order[r["strength"]], r["store"], r["title"]))
     OUT.mkdir(parents=True, exist_ok=True)
