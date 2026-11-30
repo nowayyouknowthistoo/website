@@ -257,7 +257,14 @@ def tvstore():
 OTHER_STORES = {"edeadshop.com": "eDeadShop", "hippieshop.com": "Hippie Shop", "rockmerchuniverse.com": "Rock Merch Universe",
                 "cool-shirts.com": "Dharma Rose (closing)", "merchconnectioninc.com": "Merch Connection",
                 "angryyoungandpoor.com": "Angry Young and Poor", "smartpunk.com": "SmartPunk", "merchnow.com": "MerchNow",
-                "indiemerchstore.com": "IndieMerchstore"}
+                "indiemerchstore.com": "IndieMerchstore", "rodehawg.co.uk": "Rodehawg (UK)",
+                "vintagemerch.com": "Vintage Merch", "thecaptainsvintage.com": "The Captain's Vintage",
+                "highlandthrowbacks.com": "Highland Throwbacks"}
+# A UK biker shop selling off shirts from brands that peaked in the 2000s: every shirt it still has counts.
+OLD_STOCK_SHOPS = {"rodehawg.co.uk"}
+# Vintage resellers: their deadstock and band-tee sections are real vintage, so a decade in the title dates the shirt.
+RESELLERS = {"vintagemerch.com", "thecaptainsvintage.com", "highlandthrowbacks.com"}
+DECADE = re.compile(r"\b(?:(?:19)?[6-9]0'?s|2000'?s|y2k|(?:19[6-9]\d|200[0-8]))\b", re.I)
 OLD_WORDS = re.compile(r"dead ?stock|new old stock|\bnos\b|old stock|out of print|discontinued|vintage original|"
                        r"original (19|20)\d\d|from the vault|warehouse find|last (one|few)", re.I)
 
@@ -277,7 +284,27 @@ def other_stores():
         for p in ps.values():
             sizes = in_stock(p)
             text = (p.get("product_type") or "") + " " + p["title"]
-            if not sizes or not SHIRT.search(text) or NOT_SHIRT.search(text):
+            if not sizes or not SHIRT.search(text) or NOT_SHIRT.search(text) or re.search(r"brake|\bkids?\b", text, re.I):
+                continue
+            if host in OLD_STOCK_SHOPS or host in RESELLERS:
+                d = DECADE.search(p["title"])
+                if host in RESELLERS and re.search(r"\b(2009|201\d|202\d|2010s)\b", p["title"]):
+                    continue
+                if host in OLD_STOCK_SHOPS:
+                    ev = f"old shop stock from {p.get('vendor') or 'the shop'}, a 2000s biker brand" + (
+                        f"; title says {d.group(0)}" if d else "")
+                    strength = "unsure"
+                else:
+                    ev = ("vintage reseller" + (f"; title says {d.group(0)}" if d else "; no decade in the title") +
+                          ("; listed as deadstock" if OLD_WORDS.search(p["title"] + " " + (p.get("body_html") or "")) else ""))
+                    strength = "dated" if d else "unsure"
+                kind = kind_of(p["title"], p.get("tags") or [])
+                e = era_match(p["title"])
+                if kind != "music":
+                    kind = e[1] if e else "other"
+                price = min(float(v["price"]) for v in p["variants"] if v.get("available"))
+                out.append(row(store, f"https://{host}/products/{p['handle']}", p["title"], price, sizes, kind, ev,
+                               strength, img(p)))
                 continue
             body = re.sub(r"<[^>]+>", " ", p.get("body_html") or "")
             e = era_match(p["title"])
@@ -393,7 +420,7 @@ def build_oldglory():
 
 
 def build():
-    rows = rockabilia() + officialstore() + stylin() + tvstore() + other_stores()
+    rows = rockabilia() + officialstore() + oldglory() + stylin() + tvstore() + other_stores()
     order = {"dated": 0, "license": 1, "borderline": 2, "unsure": 3}
     rows.sort(key=lambda r: (order[r["strength"]], r["store"], r["title"]))
     OUT.mkdir(parents=True, exist_ok=True)
