@@ -138,12 +138,21 @@ def kind_of(text, tags=()):
     return "other"
 
 
+ACCESSORY = re.compile(r"wallet|\bbelt\b|buckle|wristband|patch\b|\bpins?\b|keychain|key chain|lanyard|bandana|beanie|\bcap\b|hat\b", re.I)
+
+
+def is_accessory(text):
+    return bool(ACCESSORY.search(text)) and not SHIRT.search(text)
+
+
 def rockabilia():
     out = []
     for p in load("rockabiliasale_*.json"):
         m = re.search(r"-(\d+)$", p["handle"])
         sizes = in_stock(p)
-        if not m or not sizes or not SHIRT.search(p["product_type"] + " " + p["title"]) or NOT_SHIRT.search(p["product_type"] + " " + p["title"]):
+        text = p["product_type"] + " " + p["title"]
+        acc = is_accessory(text)
+        if not m or not sizes or (not acc and (not SHIRT.search(text) or NOT_SHIRT.search(text))):
             continue
         n = int(m.group(1))
         if n >= 110000:
@@ -153,6 +162,8 @@ def rockabilia():
         e = era_match(p["title"])
         if kind == "tv" and e:
             kind = e[1]
+        if acc:
+            kind = "accessories"
         strength = "dated" if n < 100000 else "borderline"
         ev = f"Rockabilia item #{n} ({'listed by about 2008' if n < 95000 else 'listed about 2008-09' if n < 100000 else 'listed about 2009-10'})"
         y = year_in(p["title"] + " " + (p.get("body_html") or ""))
@@ -170,7 +181,8 @@ def officialstore():
     for p in load("officialstore_*.json"):
         sizes = in_stock(p)
         text = p["product_type"] + " " + p["title"]
-        if not sizes or not SHIRT.search(text) or NOT_SHIRT.search(text):
+        acc = is_accessory(text)
+        if not sizes or (not acc and (not SHIRT.search(text) or NOT_SHIRT.search(text))):
             continue
         m = re.match(r"(\d+)", p["variants"][0].get("sku") or "")
         n = int(m.group(1)) if m else None
@@ -183,6 +195,8 @@ def officialstore():
         elif kind != "music":
             kind = ("cartoons" if CARTOON_TAGS & set(tags) else "tv" if TV_TAGS & set(tags)
                     else "games" if {"Video Games", "Games & Toys"} & set(tags) else "other")
+        if acc:
+            kind = "accessories"
         if n and n < 45000:
             strength, ev = "dated", f"Old Glory item #{n} (under 45,000 = 2008 or earlier)"
         elif n and n < 50000:
@@ -290,7 +304,9 @@ def other_stores():
             for p in products(r) or []:
                 by_host.setdefault(host, {})[p["id"]] = p
     for host, ps in by_host.items():
-        if host in {"lethalthreat.com", "vintagemetal.com.au"}:  # checked: both sell current designs only
+        # Lethal Threat and Vintage Metal sell current designs only. Resellers sell secondhand vintage, not held stock,
+        # so they stay out: the page is for merchandisers and stores that still hold original stock.
+        if host in {"lethalthreat.com", "vintagemetal.com.au"} or host in RESELLERS:
             continue
         store = OTHER_STORES.get(host, host)
         for p in ps.values():
@@ -431,8 +447,34 @@ def build_oldglory():
     return rows
 
 
+def kissmuseum():
+    """KISS Museum (BigCommerce) sells unworn tour shirts from the 90s and 2000s it still holds; dated by the year in the title."""
+    out = []
+    for f in glob.glob(str(DATA / "kissmuseum" / "*.json")):
+        for r in json.load(open(f))["results"]:
+            for li in re.findall(r"<li[^>]*>(.*?)</li>", r["text"], re.S):
+                m = re.search(r'class="pname" href="([^"]+)">([^<]+)</a>', li)
+                if not m:
+                    continue
+                url, title = m.group(1), re.sub(r"&amp;", "&", m.group(2)).replace("&quot;", '"')
+                if not re.search(r"shirt|tee|raglan|longsleeve", title, re.I):
+                    continue
+                y = year_in(title)
+                if not y or re.search(r"\b(2009|201\d|202\d)\b", title):
+                    continue
+                pm = re.search(r'p-price">\$?([\d.,]+)', li)
+                im = re.search(r'<img alt="[^"]*" src="([^"]+)"|<img alt=\'[^\']*\' src="([^"]+)"', li)
+                size = re.search(r"\(Size ([^)]+)\)|Size ([A-Z0-9/]+)$", title)
+                worn = re.search(r"\b\d+/10\b|bleach|no tag", title, re.I)
+                ev = f"KISS Museum stock; title says {y}" + ("; graded as used" if worn else "; listed new/unworn on most of these")
+                out.append(row("KISS Museum", url, title, float(pm.group(1).replace(",", "")) if pm else None,
+                               [(size.group(1) or size.group(2)) if size else ""], "music", ev,
+                               "dated", (im.group(1) or im.group(2)).replace("&amp;", "&") if im else ""))
+    return out
+
+
 def build():
-    rows = rockabilia() + officialstore() + oldglory() + stylin() + tvstore() + other_stores()
+    rows = rockabilia() + officialstore() + oldglory() + stylin() + tvstore() + other_stores() + kissmuseum()
     order = {"dated": 0, "license": 1, "borderline": 2, "unsure": 3}
     rows.sort(key=lambda r: (order[r["strength"]], r["store"], r["title"]))
     OUT.mkdir(parents=True, exist_ok=True)
