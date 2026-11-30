@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>2008-and-Earlier Old Stock</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,6 +39,7 @@ h1{font:400 40px/1 var(--display);text-transform:uppercase;margin:0}
 .lvl.dated{background:var(--ok);color:var(--surface)}.lvl.license{background:var(--blue);color:var(--surface)}
 .lvl.borderline{background:var(--mid);color:var(--surface)}.lvl.unsure{background:var(--chip);color:var(--fg)}
 .sizes{font:12px var(--mono);color:var(--fg)}
+.whole{font:600 13px var(--mono);color:var(--ok);text-decoration:none}.whole:hover{text-decoration:underline}
 .lens{font-size:12px;color:var(--blue);text-decoration:none}.lens:hover{text-decoration:underline}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 footer{color:var(--muted);font-size:12px;max-width:96ch}
@@ -84,6 +86,7 @@ function render(){
       <div class="top"><span class="price">${r.price!=null?"$"+r.price.toFixed(2):""}</span><span class="store">${esc(r.store)}</span></div>
       <div class="title"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></div>
       <div class="ev"><span class="lvl ${r.strength}">${esc(LV[r.strength])}</span>${esc(r.evidence)}</div>
+      ${r.wholesale!=null?`<a class="whole" href="${esc(r.wholesale_url)}" target="_blank" rel="noopener">Wholesale $${r.wholesale.toFixed(2)} ↗</a>`:""}
       ${r.sizes?`<div class="sizes">In stock: ${esc(r.sizes)}</div>`:""}${lens}</div></div>`;}).join("");
   $("empty").hidden=R.length>0;$("shown").textContent=`${R.length} shown`;
 }

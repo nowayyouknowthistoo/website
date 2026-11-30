@@ -313,6 +313,85 @@ def other_stores():
     return out
 
 
+def oldglory():
+    """Old Glory's retail site uses the same item numbers as its wholesale store, so it is dated the same way.
+    Where the wholesale store carries the same item, its price and link ride along."""
+    whole = {}
+    for p in load("officialstore_*.json"):
+        m = re.match(r"(\d+)", p["variants"][0].get("sku") or "")
+        avail = [float(v["price"]) for v in p["variants"] if v.get("available")]
+        if m and avail:
+            whole[int(m.group(1))] = (min(avail), f"https://officialstore.com/products/{p['handle']}")
+    out = []
+    for p in load("oldglory/*.json"):
+        sizes = in_stock(p)
+        text = p["product_type"] + " " + p["title"]
+        if not sizes or not SHIRT.search(text) or NOT_SHIRT.search(text):
+            continue
+        m = re.match(r"(\d+)", p["variants"][0].get("sku") or "")
+        n = int(m.group(1)) if m else None
+        e = era_match(p["title"])
+        tags = set(p.get("tags") or [])
+        if re.search(r"\bblank\b", p["title"], re.I):
+            continue
+        kind = kind_of(p["title"], tags)
+        if kind == "music" and p.get("vendor") == "Old Glory" and not BANDS.search(p["title"]):
+            kind = "other"  # Old Glory's own hippie and tie-dye designs carry music tags but no band
+        if e and kind != "music":
+            kind = e[1]
+        elif kind != "music":
+            kind = ("cartoons" if CARTOON_TAGS & tags else "tv" if (TV_TAGS | {"Movies"}) & tags
+                    else "games" if {"Video Games", "Games & Toys"} & tags else "other")
+        if n and n < 45000:
+            strength, ev = "dated", f"Old Glory item #{n} (under 45,000 = 2008 or earlier)"
+        elif n and n < 50000:
+            strength, ev = "borderline", f"Old Glory item #{n} (45,000-50,000 = about 2008-09)"
+        elif e:
+            strength, ev = "unsure", f"item #{n} is later, but the design is for a {e[0]} license"
+        else:
+            continue
+        if e and strength != "unsure":
+            ev += f"; license from {e[0]}"
+        price = min(float(v["price"]) for v in p["variants"] if v.get("available"))
+        r = row("Old Glory", f"https://www.oldglory.com/products/{p['handle']}", p["title"], price, sizes, kind, ev,
+                strength, img(p), str(n or ""))
+        if n in whole:
+            r["wholesale"], r["wholesale_url"] = whole[n]
+        out.append(r)
+    return out
+
+
+def build_oldglory():
+    out = Path("output/oldglory")
+    rows = oldglory()
+    order = {"dated": 0, "borderline": 1, "license": 2, "unsure": 3}
+    rows.sort(key=lambda r: (order[r["strength"]], int(r["sku"] or 999999)))
+    out.mkdir(parents=True, exist_ok=True)
+    from .sprites import build as build_sprites
+    build_sprites(rows, out / "photos")
+    with open(out / "oldglory_2008.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["sku", "title", "price", "wholesale", "sizes", "kind", "strength", "evidence",
+                                           "url", "wholesale_url", "image"], extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    tpl = Path(__file__).with_name("old_stock_report.html").read_text()
+    a, b = tpl.index('<p class="sub">'), tpl.index("</p></header>")
+    tpl = tpl[:a] + ('<p class="sub">Old Glory shirts with item numbers from 2008 or earlier. Old Glory and its wholesale store '
+                     '(officialstore.com) share item numbers, so these are dated the same way. <b>Dated by item #</b>: under '
+                     '45,000. <b>Borderline</b>: 45,000–50,000, about 2008–09. <b>Unsure</b>: a later item number, but the '
+                     'design is for a show, movie or game that peaked by 2008. The red price is Old Glory retail; '
+                     '<b>Wholesale</b> is the same item on officialstore.com, when it carries it.') + tpl[b:]
+    tpl = tpl.replace("<title>2008-and-Earlier Old Stock</title>", "<title>Old Glory Old Stock</title>")
+    tpl = tpl.replace("Old stock · 2008 &amp; earlier</h1>", "Old Glory · 2008 &amp; earlier</h1>")
+    a, b = tpl.index("<footer>"), tpl.index("</footer>")
+    tpl = tpl[:a] + ("<footer>Read from Old Glory's men's T-shirt section (about 21,000 shirts) on Nov 30, 2026. Old Glory "
+                     "lists every one of these as available and prints some designs to order, so an old item number means "
+                     "an old design, not a promise the shirt was printed back then. Check tag photos or ask before buying "
+                     "in bulk.") + tpl[b:]
+    (out / "oldglory_2008.html").write_text(tpl.replace("__DATA__", json.dumps(rows).replace("</", "<\\/")))
+    return rows
+
+
 def build():
     rows = rockabilia() + officialstore() + stylin() + tvstore() + other_stores()
     order = {"dated": 0, "license": 1, "borderline": 2, "unsure": 3}
@@ -331,6 +410,7 @@ def build():
 
 
 if __name__ == "__main__":
+    import sys
     from collections import Counter
-    R = build()
+    R = build_oldglory() if "oldglory" in sys.argv else build()
     print(len(R), Counter(r["store"] for r in R), Counter(r["kind"] for r in R), Counter(r["strength"] for r in R))
