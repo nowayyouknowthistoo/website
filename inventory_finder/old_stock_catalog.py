@@ -27,7 +27,7 @@ OUT = Path("output/old_stock")
 # Licenses whose run or peak was 2008 or earlier, so a shirt for them is likely a design from then.
 ERA = [
     # games
-    (r"guitar hero", 2006, "games"), (r"(?<!pilgrim )(?<!world )\brock band\b(?!.*pilgrim)", 2007, "games"), (r"halo 2\b|halo 3\b", 2007, "games"),
+    (r"guitar hero", 2006, "games"), (r"(?<!pilgrim )(?<!world )\brock band\b(?! pic)(?!.*pilgrim)", 2007, "games"), (r"halo 2\b|halo 3\b", 2007, "games"),
     (r"gears of war", 2006, "games"), (r"bioshock", 2007, "games"), (r"\bportal\b.*(cake|aperture)|aperture science", 2007, "games"),
     (r"world of warcraft(?!.*(mop|pandaria|legion|cataclysm|warlords|shadowlands|dragonflight|battle for azeroth|bfa))", 2004, "games"), (r"metal gear solid 4", 2008, "games"), (r"super smash bros\.? brawl", 2008, "games"),
     (r"mario kart wii|wii sports", 2008, "games"), (r"\bdance dance revolution\b|\bddr\b", 2004, "games"),
@@ -65,10 +65,10 @@ ERA = [
     (r"iron man.*(2008|movie|stark industries)", 2008, "tv"), (r"why so serious|dark knight.*(2008|movie|joker|heath)", 2008, "tv"), (r"speed racer", 2008, "tv"),
     (r"cloverfield", 2008, "tv"), (r"hellboy", 2004, "tv"), (r"\b300\b.*(spartan|movie|sparta)|this is sparta", 2006, "tv"),
     (r"kung fu panda(?! 2| 3)", 2008, "tv"), (r"wall-?e\b", 2008, "tv"), (r"ratatouille", 2007, "tv"), (r"cars\b.*(lightning mcqueen|2006)", 2006, "tv"),
-    (r"hannah montana", 2006, "tv"), (r"high school musical", 2006, "tv"), (r"jonas brothers", 2007, "tv"), (r"twilight(?! zone)", 2008, "tv"),
+    (r"hannah montana", 2006, "tv"), (r"high school musical", 2006, "tv"), (r"jonas brothers", 2007, "tv"), (r"twilight.*(new moon|edward|bella|jacob|cullen|saga|forks)", 2008, "tv"),
     (r"camp rock", 2008, "tv"), (r"icarly", 2007, "tv"), (r"drake (and|&) josh", 2004, "tv"), (r"zoey 101", 2005, "tv"),
     (r"that'?s so raven", 2003, "tv"), (r"lizzie mcguire", 2001, "tv"), (r"degrassi", 2001, "tv"), (r"one tree hill", 2003, "tv"),
-    (r"the hills\b|laguna beach", 2004, "tv"), (r"jackass", 2000, "tv"), (r"viva la bam|cky\b", 2003, "tv"),
+    (r"the hills\b|laguna beach", 2004, "tv"), (r"jackass", 2000, "tv"), (r"viva la bam|\bcky\b", 2003, "tv"),
     (r"wwe.*(attitude|ruthless|cena 2005)|\bnwo\b|\bwcw\b|\becw\b", 1998, "tv"),
 ]
 
@@ -254,8 +254,67 @@ def tvstore():
     return out
 
 
+OTHER_STORES = {"edeadshop.com": "eDeadShop", "hippieshop.com": "Hippie Shop", "rockmerchuniverse.com": "Rock Merch Universe",
+                "cool-shirts.com": "Dharma Rose (closing)", "merchconnectioninc.com": "Merch Connection",
+                "angryyoungandpoor.com": "Angry Young and Poor", "smartpunk.com": "SmartPunk", "merchnow.com": "MerchNow",
+                "indiemerchstore.com": "IndieMerchstore"}
+OLD_WORDS = re.compile(r"dead ?stock|new old stock|\bnos\b|old stock|out of print|discontinued|vintage original|"
+                       r"original (19|20)\d\d|from the vault|warehouse find|last (one|few)", re.I)
+
+
+def other_stores():
+    """Other Shopify band and pop-culture shops: no dated item numbers, so a shirt needs a year of 2008 or earlier in its
+    title or description, a license that peaked by 2008, old-stock wording, or a listing date of 2011 or earlier."""
+    out = []
+    by_host = {}
+    for f in glob.glob(str(DATA / "more" / "*.json")):
+        for r in json.load(open(f))["results"]:
+            host = re.search(r"//(?:www\.)?([^/]+)", r["url"]).group(1)
+            for p in products(r) or []:
+                by_host.setdefault(host, {})[p["id"]] = p
+    for host, ps in by_host.items():
+        store = OTHER_STORES.get(host, host)
+        for p in ps.values():
+            sizes = in_stock(p)
+            text = (p.get("product_type") or "") + " " + p["title"]
+            if not sizes or not SHIRT.search(text) or NOT_SHIRT.search(text):
+                continue
+            body = re.sub(r"<[^>]+>", " ", p.get("body_html") or "")
+            e = era_match(p["title"])
+            if re.search(r"mystery|winged peace|mushroom", p["title"], re.I):
+                continue
+            # a year that is a song or album name ("Prince - 1999") isn't a print date
+            y = year_in(re.sub(r"prince\W+1999", "", p["title"], flags=re.I)) or year_in(re.sub(r"prince\W+1999|1999 album", "", body, flags=re.I))
+            later = re.search(r"\b(2009|201\d|202\d)\b", p["title"])
+            words = OLD_WORDS.search(p["title"] + " " + body)
+            listed = int(p.get("created_at", "9999")[:4])
+            ev = []
+            if y and not later and y >= 1995:  # older years on these shops are the concert pictured, not the print
+                ev.append(f"says {y}")
+            elif y and y < 1995:
+                y = None
+            if e:
+                ev.append(f"{e[1]} license from {e[0]}")
+            if words:
+                ev.append(f"listing says \"{words.group(0).lower()}\"" + (" (shop is closing down)" if "cool-shirts" in host else ""))
+            if listed <= 2011:
+                ev.append(f"listed on this store in {listed}")
+            if not ev:
+                continue
+            strength = "dated" if (listed <= 2011 or (y and not later and words)) else "license" if (e or (y and not later)) else "unsure"
+            kind = kind_of(p["title"], p.get("tags") or [])
+            if kind != "music" and e:
+                kind = e[1]
+            if re.search(r"hendrix|garcia|fogerty|grateful|sticky fingers|purple haze|experience|power of soul", p["title"], re.I):
+                kind = "music"
+            price = min(float(v["price"]) for v in p["variants"] if v.get("available"))
+            out.append(row(store, f"https://{host}/products/{p['handle']}", p["title"], price, sizes, kind, "; ".join(ev),
+                           strength, img(p)))
+    return out
+
+
 def build():
-    rows = rockabilia() + officialstore() + stylin() + tvstore()
+    rows = rockabilia() + officialstore() + stylin() + tvstore() + other_stores()
     order = {"dated": 0, "license": 1, "borderline": 2, "unsure": 3}
     rows.sort(key=lambda r: (order[r["strength"]], r["store"], r["title"]))
     OUT.mkdir(parents=True, exist_ok=True)
