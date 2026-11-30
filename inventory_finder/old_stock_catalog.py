@@ -259,11 +259,21 @@ OTHER_STORES = {"edeadshop.com": "eDeadShop", "hippieshop.com": "Hippie Shop", "
                 "angryyoungandpoor.com": "Angry Young and Poor", "smartpunk.com": "SmartPunk", "merchnow.com": "MerchNow",
                 "indiemerchstore.com": "IndieMerchstore", "rodehawg.co.uk": "Rodehawg (UK)",
                 "vintagemerch.com": "Vintage Merch", "thecaptainsvintage.com": "The Captain's Vintage",
-                "highlandthrowbacks.com": "Highland Throwbacks"}
+                "highlandthrowbacks.com": "Highland Throwbacks", "prettyillvintage.com": "Pretty iLL Vintage",
+                "blackshagvintage.com": "Black Shag Vintage", "twovaultvintage.com": "Twovault (EU)",
+                "unsoundrags.com": "Unsound Rags", "barnowlballard.com": "Barn Owl Vintage",
+                "barnowlseattle.com": "Barn Owl Vintage", "garmentdistrictvintage.com": "Garment District Vintage",
+                "shop.intivintage.com": "Intivintage", "timetowastevintage.com": "Time to Waste Vintage",
+                "vintagerareusa.com": "Vintage Rare USA", "foulmannered.com": "Foul Mannered",
+                "zerosrevival.com": "Zeros Revival", "bandtees.shop": "BandTees.shop", "ypcollective.com": "YP Collective",
+                "wycovintage.com": "WyCo Vintage"}
 # A UK biker shop selling off shirts from brands that peaked in the 2000s: every shirt it still has counts.
 OLD_STOCK_SHOPS = {"rodehawg.co.uk"}
 # Vintage resellers: their deadstock and band-tee sections are real vintage, so a decade in the title dates the shirt.
-RESELLERS = {"vintagemerch.com", "thecaptainsvintage.com", "highlandthrowbacks.com"}
+RESELLERS = {"vintagemerch.com", "thecaptainsvintage.com", "highlandthrowbacks.com", "prettyillvintage.com",
+             "blackshagvintage.com", "twovaultvintage.com", "unsoundrags.com", "barnowlballard.com", "barnowlseattle.com",
+             "garmentdistrictvintage.com", "shop.intivintage.com", "timetowastevintage.com", "vintagerareusa.com",
+             "foulmannered.com", "zerosrevival.com", "bandtees.shop", "ypcollective.com", "wycovintage.com"}
 DECADE = re.compile(r"\b(?:(?:19)?[6-9]0'?s|2000'?s|y2k|(?:19[6-9]\d|200[0-8]))\b", re.I)
 OLD_WORDS = re.compile(r"dead ?stock|new old stock|\bnos\b|old stock|out of print|discontinued|vintage original|"
                        r"original (19|20)\d\d|from the vault|warehouse find|last (one|few)", re.I)
@@ -280,6 +290,8 @@ def other_stores():
             for p in products(r) or []:
                 by_host.setdefault(host, {})[p["id"]] = p
     for host, ps in by_host.items():
+        if host in {"lethalthreat.com", "vintagemetal.com.au"}:  # checked: both sell current designs only
+            continue
         store = OTHER_STORES.get(host, host)
         for p in ps.values():
             sizes = in_stock(p)
