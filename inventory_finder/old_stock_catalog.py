@@ -1,0 +1,275 @@
+"""In-stock shirts from 2008 or earlier at Rockabilia, Old Glory's wholesale side (officialstore.com),
+Stylin Online and TV Store Online, built from the stores' own catalog data saved in data/catalogs/.
+
+How each store's shirts are dated:
+  Rockabilia     item number at the end of every product address (calibrated against tour years in titles:
+                 under ~100,000 = listed by 2008-09). Only the sale collection is used, because everything in it
+                 is in stock; most older items outside it are sold out.
+  Official Store 5-digit item number in the SKU (Guitar Hero ~38,000, Rock Band ~46,000, Jonas Brothers ~45,700,
+                 Lady Gaga ~49,000, Bieber / One Direction 65,000+): under 45,000 = 2008 or earlier.
+  Stylin Online  no dated numbers, so by what the shirt is (licenses that peaked by 2008: Guitar Hero, Avatar,
+                 Napoleon Dynamite…), a year in the title, or 2000s makers (Changes) on old cuts (sheer / baby tee).
+  TV Store       product names only (from its sitemap): same license matching. Mostly printed on demand now.
+
+  python3 -m inventory_finder.old_stock_catalog   # writes output/old_stock/old_stock_2008.html + .csv
+"""
+import csv
+import glob
+import json
+import re
+from pathlib import Path
+
+from .shopify_pages import products
+
+DATA = Path("data/catalogs")
+OUT = Path("output/old_stock")
+
+# Licenses whose run or peak was 2008 or earlier, so a shirt for them is likely a design from then.
+ERA = [
+    # games
+    (r"guitar hero", 2006, "games"), (r"(?<!pilgrim )(?<!world )\brock band\b(?!.*pilgrim)", 2007, "games"), (r"halo 2\b|halo 3\b", 2007, "games"),
+    (r"gears of war", 2006, "games"), (r"bioshock", 2007, "games"), (r"\bportal\b.*(cake|aperture)|aperture science", 2007, "games"),
+    (r"world of warcraft(?!.*(mop|pandaria|legion|cataclysm|warlords|shadowlands|dragonflight|battle for azeroth|bfa))", 2004, "games"), (r"metal gear solid 4", 2008, "games"), (r"super smash bros\.? brawl", 2008, "games"),
+    (r"mario kart wii|wii sports", 2008, "games"), (r"\bdance dance revolution\b|\bddr\b", 2004, "games"),
+    # cartoons / anime
+    (r"avatar.{0,20}(airbender|aang|appa|momo|zuko|toph|katara|sokka)|last airbender", 2005, "cartoons"),
+    (r"invader zim|\bgir\b", 2001, "cartoons"), (r"aqua teen|meatwad|master shake|frylock|mooninite", 2000, "cartoons"),
+    (r"sealab", 2000, "cartoons"), (r"harvey birdman", 2000, "cartoons"), (r"space ghost", 1994, "cartoons"),
+    (r"venture bro", 2004, "cartoons"), (r"metalocalypse|dethklok", 2006, "cartoons"), (r"squidbillies", 2005, "cartoons"),
+    (r"foster'?s home", 2004, "cartoons"), (r"samurai jack", 2001, "cartoons"), (r"powerpuff", 1998, "cartoons"),
+    (r"dexter'?s lab", 1996, "cartoons"), (r"ed,? edd", 1999, "cartoons"), (r"courage the cowardly", 1999, "cartoons"),
+    (r"fairly odd ?parents", 2001, "cartoons"), (r"jimmy neutron", 2002, "cartoons"), (r"kim possible", 2002, "cartoons"),
+    (r"teen titans(?! go)", 2003, "cartoons"), (r"happy tree friends", 2000, "cartoons"), (r"ren (and|&) stimpy", 1991, "cartoons"),
+    (r"rocko'?s modern", 1993, "cartoons"), (r"hey arnold", 1996, "cartoons"), (r"rugrats", 1991, "cartoons"),
+    (r"beavis", 1993, "cartoons"), (r"daria\b", 1997, "cartoons"), (r"king of the hill", 1997, "cartoons"),
+    (r"emily the strange", 1993, "cartoons"), (r"happy bunny", 2001, "cartoons"), (r"\bdomo\b", 2003, "cartoons"),
+    (r"uglydoll", 2001, "cartoons"), (r"tokidoki", 2005, "cartoons"), (r"paul frank|julius the monkey", 1997, "cartoons"),
+    (r"samurai 7", 2004, "cartoons"), (r"fruits basket", 2001, "cartoons"), (r"hellsing", 2001, "cartoons"),
+    (r"death note", 2006, "cartoons"), (r"fullmetal|full metal alchemist", 2003, "cartoons"), (r"\bbleach\b(?! wash)", 2004, "cartoons"),
+    (r"inu ?yasha", 2000, "cartoons"), (r"cowboy bebop", 1998, "cartoons"), (r"trigun", 1998, "cartoons"),
+    (r"neon genesis|evangelion", 1995, "cartoons"), (r"haruhi", 2006, "cartoons"), (r"ouran", 2006, "cartoons"),
+    (r"lucky star", 2007, "cartoons"), (r"gurren lagann", 2007, "cartoons"), (r"hero 108", 2008, "cartoons"),
+    (r"mashimaro", 2000, "cartoons"), (r"chowder\b", 2007, "cartoons"), (r"flapjack", 2008, "cartoons"),
+    # TV
+    (r"napoleon dynamite|vote for pedro", 2004, "tv"), (r"anchorman|ron burgundy", 2004, "tv"), (r"borat", 2006, "tv"),
+    (r"superbad|mclovin", 2007, "tv"), (r"talladega", 2006, "tv"), (r"\bdodgeball\b|average joe'?s", 2004, "tv"),
+    (r"\bjuno\b", 2007, "tv"), (r"old school\b|frank the tank", 2003, "tv"), (r"wedding crashers", 2005, "tv"),
+    (r"40 year old virgin|40-year-old virgin", 2005, "tv"), (r"knocked up", 2007, "tv"), (r"step brothers|prestige worldwide|boats (and|n) hoes", 2008, "tv"),
+    (r"tropic thunder", 2008, "tv"), (r"pineapple express", 2008, "tv"), (r"forgetting sarah", 2008, "tv"),
+    (r"office space|initech|tps report", 1999, "tv"), (r"big lebowski|the dude abides", 1998, "tv"), (r"zoolander", 2001, "tv"),
+    (r"reno 911", 2003, "tv"), (r"chappelle", 2003, "tv"), (r"arrested development|bluth", 2003, "tv"),
+    (r"\bheroes\b.*(nbc|hiro|save the cheerleader)|save the cheerleader", 2006, "tv"), (r"\blost\b.*(dharma|oceanic|hurley)|dharma initiative|oceanic airlines", 2004, "tv"),
+    (r"battlestar|cylon", 2004, "tv"), (r"firefly|serenity|browncoat", 2002, "tv"), (r"dr\.? horrible", 2008, "tv"),
+    (r"\bthe o\.?c\.?\b|chrismukkah", 2003, "tv"), (r"gilmore", 2000, "tv"), (r"veronica mars", 2004, "tv"),
+    (r"pirates of the caribbean|jack sparrow", 2003, "tv"), (r"spider-?man 3\b", 2007, "tv"), (r"transformers.*(2007|movie)", 2007, "tv"),
+    (r"iron man.*(2008|movie|stark industries)", 2008, "tv"), (r"why so serious|dark knight.*(2008|movie|joker|heath)", 2008, "tv"), (r"speed racer", 2008, "tv"),
+    (r"cloverfield", 2008, "tv"), (r"hellboy", 2004, "tv"), (r"\b300\b.*(spartan|movie|sparta)|this is sparta", 2006, "tv"),
+    (r"kung fu panda(?! 2| 3)", 2008, "tv"), (r"wall-?e\b", 2008, "tv"), (r"ratatouille", 2007, "tv"), (r"cars\b.*(lightning mcqueen|2006)", 2006, "tv"),
+    (r"hannah montana", 2006, "tv"), (r"high school musical", 2006, "tv"), (r"jonas brothers", 2007, "tv"), (r"twilight(?! zone)", 2008, "tv"),
+    (r"camp rock", 2008, "tv"), (r"icarly", 2007, "tv"), (r"drake (and|&) josh", 2004, "tv"), (r"zoey 101", 2005, "tv"),
+    (r"that'?s so raven", 2003, "tv"), (r"lizzie mcguire", 2001, "tv"), (r"degrassi", 2001, "tv"), (r"one tree hill", 2003, "tv"),
+    (r"the hills\b|laguna beach", 2004, "tv"), (r"jackass", 2000, "tv"), (r"viva la bam|cky\b", 2003, "tv"),
+    (r"wwe.*(attitude|ruthless|cena 2005)|\bnwo\b|\bwcw\b|\becw\b", 1998, "tv"),
+]
+
+MUSIC_TAGS = {"music", "Classic Rock", "Rock", "Metal", "Rap/Hip Hop", "Pop", "Punk", "Country", "Alternative", "Bands", "Hard Rock",
+              "Modern Rock", "Pop/Top 40", "Fender", "Artists", "Reggae", "R&B/Soul", "Jazz/Blues", "Hippie"}
+CARTOON_TAGS = {"Cartoons", "Super Heroes", "Mickey Mouse", "Batman", "Family Guy", "Comic Strips", "Peanuts", "Popeye",
+                "Flintstones", "Looney Tunes", "Green Lantern", "Superman", "Spider-Man", "Simpsons", "SpongeBob", "Anime"}
+TV_TAGS = {"TV Shows", "Movies", "Famous Faces", "Books/Novels"}
+SHIRT = re.compile(r"t[- ]?shirt|tee\b|long ?sleeve|tank|raglan|ringer|jersey|baby ?doll|junior|tissue|girlie|\btop\b", re.I)
+NOT_SHIRT = re.compile(r"hoodie|sweatshirt|hat\b|cap\b|beanie|patch|poster|mug|sticker|pin\b|flag|tapestry|socks|pajama|lounge|"
+                       r"bag\b|wallet|keychain|blanket|ornament|costume|mask|button|lanyard|buckle|onesie|bodysuit|youth|kids|toddler|"
+                       r"children|infant|juvenile", re.I)
+BANDS = re.compile(r"metallica|nirvana|pearl jam|soundgarden|alice in chains|smashing pumpkins|green day|blink|weezer|radiohead|"
+                   r"red hot chili|rhcp|foo fighters|nine inch nails|marilyn manson|korn|slipknot|tool\b|deftones|linkin park|"
+                   r"system of a down|rage against|beastie boys|wu-?tang|tupac|2pac|biggie|notorious|dr\.? dre|snoop|eminem|"
+                   r"run[- ]dmc|public enemy|n\.?w\.?a|ice cube|cypress hill|grateful dead|pink floyd|led zeppelin|beatles|"
+                   r"rolling stones|the who\b|doors|jimi hendrix|ac/?dc|iron maiden|judas priest|black sabbath|ozzy|motley crue|"
+                   r"guns n|kiss\b|ramones|sex pistols|clash\b|misfits|bad religion|nofx|rancid|offspring|sublime|311\b|"
+                   r"the cure|depeche|smiths|morrissey|joy division|new order|bauhaus|siouxsie|fall out boy|my chemical|"
+                   r"panic at|paramore|avenged sevenfold|slayer|megadeth|pantera|anthrax|danzig|white zombie|rob zombie|"
+                   r"bob marley|johnny cash|elvis|queen\b|bowie|prince\b|madonna|michael jackson|journey|aerosmith|"
+                   r"van halen|def leppard|bon jovi|rush\b|yes\b|genesis|fleetwood|eagles\b|lynyrd|zz top|creed\b|"
+                   r"disturbed|godsmack|staind|limp bizkit|papa roach|incubus|killers\b|strokes|white stripes|"
+                   r"arctic monkeys|oasis|blur\b|coldplay|muse\b|jack johnson|dave matthews|phish|widespread|"
+                   r"band\b|tour\b|concert|album", re.I)
+
+
+def load(pattern):
+    seen = {}
+    for f in sorted(glob.glob(str(DATA / pattern))):
+        for r in json.load(open(f))["results"]:
+            for p in products(r) or []:
+                seen[p["id"]] = p
+    return list(seen.values())
+
+
+def era_match(text):
+    t = text.lower()
+    hits = [(y, kind, pat) for pat, y, kind in ERA if re.search(pat, t)]
+    return min(hits) if hits else None
+
+
+def year_in(text):
+    ys = [int(y) for y in re.findall(r"(?<![\d$])(19[6-9]\d|200[0-8])(?!\d)", text)]
+    return min(ys) if ys else None
+
+
+def in_stock(p):
+    sizes = [v.get("option1") or v.get("title") for v in p["variants"] if v.get("available")]
+    return sizes
+
+
+def img(p):
+    ims = p.get("images") or []
+    return ims[0]["src"] if ims and isinstance(ims[0], dict) else ""
+
+
+def row(store, url, title, price, sizes, kind, evidence, strength, image="", sku=""):
+    return {"store": store, "url": url, "title": title, "price": price, "sizes": ", ".join(s for s in sizes if s),
+            "kind": kind, "evidence": evidence, "strength": strength, "image": image, "sku": sku}
+
+
+def kind_of(text, tags=()):
+    tagset = set(tags)
+    if tagset & MUSIC_TAGS or BANDS.search(text):
+        return "music"
+    return "other"
+
+
+def rockabilia():
+    out = []
+    for p in load("rockabiliasale_*.json"):
+        m = re.search(r"-(\d+)$", p["handle"])
+        sizes = in_stock(p)
+        if not m or not sizes or not SHIRT.search(p["product_type"] + " " + p["title"]) or NOT_SHIRT.search(p["product_type"] + " " + p["title"]):
+            continue
+        n = int(m.group(1))
+        if n >= 110000:
+            continue
+        tags = p.get("tags") or []
+        kind = "music" if "music" in tags else ("tv" if "movietv" in tags else kind_of(p["title"], tags))
+        e = era_match(p["title"])
+        if kind == "tv" and e:
+            kind = e[1]
+        strength = "dated" if n < 100000 else "borderline"
+        ev = f"Rockabilia item #{n} ({'listed by about 2008' if n < 95000 else 'listed about 2008-09' if n < 100000 else 'listed about 2009-10'})"
+        y = year_in(p["title"] + " " + (p.get("body_html") or ""))
+        if y:
+            ev += f"; says {y}"
+        price = float(p["variants"][0]["price"])
+        avail_prices = [float(v["price"]) for v in p["variants"] if v.get("available")]
+        out.append(row("Rockabilia", f"https://rockabilia.com/products/{p['handle']}", p["title"], min(avail_prices or [price]),
+                       sizes, kind, ev, strength, img(p), str(n)))
+    return out
+
+
+def officialstore():
+    out = []
+    for p in load("officialstore_*.json"):
+        sizes = in_stock(p)
+        text = p["product_type"] + " " + p["title"]
+        if not sizes or not SHIRT.search(text) or NOT_SHIRT.search(text):
+            continue
+        m = re.match(r"(\d+)", p["variants"][0].get("sku") or "")
+        n = int(m.group(1)) if m else None
+        e = era_match(p["title"])
+        y = year_in(p["title"])
+        tags = p.get("tags") or []
+        kind = kind_of(p["title"], tags)
+        if e and kind != "music":
+            kind = e[1]
+        elif kind != "music":
+            kind = ("cartoons" if CARTOON_TAGS & set(tags) else "tv" if TV_TAGS & set(tags)
+                    else "games" if {"Video Games", "Games & Toys"} & set(tags) else "other")
+        if n and n < 45000:
+            strength, ev = "dated", f"Old Glory item #{n} (under 45,000 = 2008 or earlier)"
+        elif n and n < 50000:
+            strength, ev = "borderline", f"Old Glory item #{n} (45,000-50,000 = about 2008-09)"
+        elif e or y:
+            strength, ev = "unsure", f"item #{n} is later, but the design is for {'a ' + str(e[0]) + ' license' if e else str(y)}"
+        else:
+            continue
+        if e and strength != "unsure":
+            ev += f"; license from {e[0]}"
+        price = min(float(v["price"]) for v in p["variants"] if v.get("available"))
+        out.append(row("Official Store (Old Glory wholesale)", f"https://officialstore.com/products/{p['handle']}", p["title"],
+                       price, sizes, kind, ev, strength, img(p), str(n or "")))
+    return out
+
+
+OLD_MAKERS = {"Changes": "Changes (a 2000s licensed-tee maker)", "Freeze": "Freeze", "Junk Food": "Junk Food",
+              "Headline": "Headline", "Signatures": "Signatures Network"}
+
+
+def stylin():
+    out = []
+    for p in load("stylinonline_*.json"):
+        # Stylin's catalog feed marks nearly everything unavailable even when the page sells it, so stock isn't
+        # filtered here; sizes are left blank and the card says to check the page.
+        sizes = []
+        text = p["product_type"] + " " + p["title"]
+        if not SHIRT.search(text) or NOT_SHIRT.search(text):
+            continue
+        e = era_match(p["title"])
+        y = year_in(p["title"])
+        vendor = p.get("vendor") or ""
+        old_cut = p["product_type"] in ("T-Shirt Sheer", "Baby Tee")
+        kind = kind_of(p["title"])
+        if e:
+            strength, ev = "license", f"{e[1]} license from {e[0]}"
+            kind = kind if kind == "music" else e[1]
+        elif y:
+            strength, ev = "license", f"title says {y}"
+        elif vendor in OLD_MAKERS and old_cut:
+            strength, ev = "unsure", f"made by {OLD_MAKERS[vendor]}, {p['product_type'].lower()} cut common in the 2000s"
+        elif vendor in OLD_MAKERS and kind == "music":
+            strength, ev = "unsure", f"band tee made by {OLD_MAKERS[vendor]}"
+        else:
+            continue
+        ev += f" · maker: {vendor}" if vendor and "made by" not in ev else ""
+        price = min(float(v["price"]) for v in p["variants"])
+        ev += " · stock: check the page"
+        out.append(row("Stylin Online", f"https://stylinonline.com/products/{p['handle']}", p["title"], price, sizes, kind,
+                       ev, strength, img(p)))
+    return out
+
+
+def tvstore():
+    out = []
+    for f in glob.glob(str(DATA / "sitemaps" / "tvstore.json")):
+        for r in json.load(open(f))["results"]:
+            for h in re.findall(r"/products/(\S+)", r["text"]):
+                t = h.replace("-", " ")
+                if not SHIRT.search(t) or NOT_SHIRT.search(t):
+                    continue
+                e = era_match(t)
+                if not e:
+                    continue
+                kind = "music" if BANDS.search(t) and e[1] == "tv" else e[1]
+                out.append(row("TV Store Online", f"https://www.tvstoreonline.com/products/{h}", t.title(), None, [], kind,
+                               f"{e[1]} license from {e[0]}; mostly printed to order now, so likely a new print of an old design",
+                               "license"))
+    return out
+
+
+def build():
+    rows = rockabilia() + officialstore() + stylin() + tvstore()
+    order = {"dated": 0, "license": 1, "borderline": 2, "unsure": 3}
+    rows.sort(key=lambda r: (order[r["strength"]], r["store"], r["title"]))
+    OUT.mkdir(parents=True, exist_ok=True)
+    with open(OUT / "old_stock_2008.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+    page = (Path(__file__).with_name("old_stock_report.html").read_text()
+            .replace("__DATA__", json.dumps(rows).replace("</", "<\\/")))
+    (OUT / "old_stock_2008.html").write_text(page)
+    return rows
+
+
+if __name__ == "__main__":
+    from collections import Counter
+    R = build()
+    print(len(R), Counter(r["store"] for r in R), Counter(r["kind"] for r in R), Counter(r["strength"] for r in R))
