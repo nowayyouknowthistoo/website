@@ -147,7 +147,9 @@ def is_accessory(text):
 
 def rockabilia():
     out = []
-    for p in load("rockabiliasale_*.json"):
+    # Sale section plus every band collection that carries old-numbered stock (rocka_bands.py), deduplicated by id.
+    prods = {p["id"]: p for p in load("rockabiliasale_*.json") + load("rockaband/*.json")}
+    for p in prods.values():
         m = re.search(r"-(\d+)$", p["handle"])
         sizes = in_stock(p)
         text = p["product_type"] + " " + p["title"]
