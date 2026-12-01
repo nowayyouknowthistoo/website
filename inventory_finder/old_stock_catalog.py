@@ -155,17 +155,23 @@ def rockabilia():
         if not m or not sizes or (not acc and (not SHIRT.search(text) or NOT_SHIRT.search(text))):
             continue
         n = int(m.group(1))
-        if n >= 110000:
-            continue
         tags = p.get("tags") or []
+        # Supplier code 474 is a 2000s closeout buyout Rockabilia listed in 2019-2020 under new item numbers; the user
+        # confirmed shirts from it as 2005 (Mushroomhead #416450) and 2006 (Tupac #417830, #413858).
+        lot474 = "474" in tags
+        if n >= 110000 and not lot474:
+            continue
         kind = "music" if "music" in tags else ("tv" if "movietv" in tags else kind_of(p["title"], tags))
         e = era_match(p["title"])
         if kind == "tv" and e:
             kind = e[1]
         if acc:
             kind = "accessories"
-        strength = "dated" if n < 100000 else "borderline"
-        ev = f"Rockabilia item #{n} ({'listed by about 2008' if n < 95000 else 'listed about 2008-09' if n < 100000 else 'listed about 2009-10'})"
+        strength = "dated" if n < 100000 or lot474 else "borderline"
+        if lot474 and n >= 110000:
+            ev = f"Rockabilia item #{n}, from the 2000s closeout lot (supplier code 474) that the 2005 Mushroomhead and 2006 Tupac shirts came from"
+        else:
+            ev = f"Rockabilia item #{n} ({'listed by about 2008' if n < 95000 else 'listed about 2008-09' if n < 100000 else 'listed about 2009-10'})"
         y = year_in(p["title"] + " " + (p.get("body_html") or ""))
         if y:
             ev += f"; says {y}"
