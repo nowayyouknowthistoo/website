@@ -157,6 +157,8 @@ def rockabilia():
         if not m or not sizes or (not acc and (not SHIRT.search(text) or NOT_SHIRT.search(text))):
             continue
         n = int(m.group(1))
+        if n < 1000:  # handles like "...-t-shirt-1" are duplicates, not item numbers
+            continue
         tags = p.get("tags") or []
         # Supplier code 474 is a 2000s closeout buyout Rockabilia listed in 2019-2020 under new item numbers; the user
         # confirmed shirts from it as 2005 (Mushroomhead #416450) and 2006 (Tupac #417830, #413858).
@@ -177,6 +179,11 @@ def rockabilia():
         y = year_in(p["title"] + " " + (p.get("body_html") or ""))
         if y:
             ev += f"; says {y}"
+        # Every size up to 4X/5X in stock at one price is how Rockabilia's print-to-order items look; leftover stock
+        # has broken size runs. Keep them, but don't call them old stock.
+        if re.search(r"\b[45]X", sizes if isinstance(sizes, str) else ", ".join(sizes)) and len(sizes if isinstance(sizes, list) else sizes.split(",")) >= 6:
+            strength = "unsure"
+            ev += "; full S-5X size run, so probably printed to order now (old design, new print)"
         price = float(p["variants"][0]["price"])
         avail_prices = [float(v["price"]) for v in p["variants"] if v.get("available")]
         out.append(row("Rockabilia", f"https://rockabilia.com/products/{p['handle']}", p["title"], min(avail_prices or [price]),
