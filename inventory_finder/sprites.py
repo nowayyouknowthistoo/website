@@ -18,6 +18,8 @@ CELL, PER_ROW, PER_SHEET = 200, 10, 100
 
 def _thumb_url(src):
     src = src if src.startswith("http") else "https:" + src
+    if "vinted.net" in src:  # signed URLs: extra query parameters break them
+        return src
     return src + ("&" if "?" in src else "?") + f"width={CELL * 2}"
 
 
