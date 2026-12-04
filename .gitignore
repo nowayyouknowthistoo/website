@@ -8,3 +8,7 @@ vintage-finder.zip
 # raw store catalog pages (large, re-downloadable)
 data/catalogs/
 data/og_lists/
+
+# raw Vinted search pages (large, re-downloadable); keep the merged listings.json
+data/vinted/*.json
+!data/vinted/listings.json
