@@ -15,6 +15,7 @@ def cards(page_html):
         text = [t for t in text if t and not t.startswith(("M21", "(min"))]
         prices = [float(p.replace(",", "")) for p in re.findall(r'\$([\d,]+\.\d\d)', " ".join(text))]
         alt = re.search(r'aria-label="([^"]*)"', li)
+        img = re.search(r'src="(https://media-photos\.depop\.com/[^"]+/P0\.jpg)"', li)
         yield {
             "url": "https://www.depop.com" + m.group(1),
             "slug": m.group(2),
@@ -22,13 +23,14 @@ def cards(page_html):
             "price": min(prices) if prices else None,
             "orig": max(prices) if len(prices) > 1 else None,
             "text": [t for t in text if not t.startswith("$")],
+            "image": img.group(1) if img else "",
         }
 
 
 def load(paths):
     out = {}
     for p in paths:
-        for r in json.load(open(p))["results"]:
+        for r in json.load(open(p)).get("results", []) if isinstance(json.load(open(p)), dict) else []:
             q = re.search(r"q=([^&]+)", r["url"]).group(1)
             for c in cards(r.get("text") or ""):
                 c["query"] = q
