@@ -1,0 +1,81 @@
+<meta charset="utf-8">
+<title>Vinted 90s Bands</title>
+<style>
+/* Buying list: one card per live Vinted listing, with a 90s label and the route it can ship by. */
+:root{--bg:#efece4;--surface:#fbf9f4;--fg:#1c1a16;--muted:#6a6459;--line:#dcd6c9;--accent:#b5372a;--strong:#2f6b3f;--maybe:#8a5a00;--chip:#ebe6da;
+--body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13120f;--surface:#1c1a16;--fg:#ece8de;--muted:#a49d90;--line:#2e2b25;--accent:#ff8670;--strong:#86d39b;--maybe:#f0c060;--chip:#2a2721;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13120f;--surface:#1c1a16;--fg:#ece8de;--muted:#a49d90;--line:#2e2b25;--accent:#ff8670;--strong:#86d39b;--maybe:#f0c060;--chip:#2a2721;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:12px}
+h1{font-size:30px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:6px 0 0;max-width:100ch}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.chipbtn{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;cursor:pointer}
+.chipbtn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+input,select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);min-width:0}
+input[type=search]{flex:1 1 160px}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.img{aspect-ratio:1;background-color:#fff;background-repeat:no-repeat;display:block}
+.body{padding:10px;display:grid;gap:5px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.price{font-size:18px;font-weight:700}.price small{font:12px var(--mono);color:var(--muted);font-weight:400;margin-left:4px}
+.lvl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.lvl.strong{color:var(--strong)}.lvl.possible{color:var(--maybe)}
+.title a{color:var(--fg);text-decoration:none;font-weight:600}.title a:hover{color:var(--accent);text-decoration:underline}
+.meta,.where{font-size:12px;color:var(--muted)}.where{font-size:11px}
+.ev{display:flex;flex-wrap:wrap;gap:4px}
+.ev span{font-size:11px;background:var(--chip);border-radius:6px;padding:2px 6px}
+.ev span.f{background:none;border:1px solid var(--accent);color:var(--accent)}
+.key{font-size:12px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<div class="wrap">
+<header><h1 id="h"></h1>
+<p class="sub" id="sub"></p></header>
+<div class="row" id="bands"></div>
+<div class="row" id="lv"></div>
+<div class="bar" role="group" aria-label="Filters">
+<select id="kind" aria-label="Type"></select>
+<select id="ship" aria-label="Ships"><option value="all">Any route</option><option value="eu">EU sites</option><option value="au">Australia (can go to a UK address)</option></select>
+<input type="search" id="q" placeholder="Search title, brand, size" aria-label="Search">
+<select id="sort" aria-label="Sort"><option value="lvl">90s first</option><option value="hi">Price high→low</option><option value="lo">Price low→high</option></select>
+<span class="count" id="count"></span>
+</div>
+<div class="grid" id="grid"></div>
+<p class="key">Labels come from the title and tag brand only. <b>Strong</b>: a clear 90s sign (says vintage 90s, single stitch, Giant, Brockum, Winterland, Screen Stars, euro tag, made in USA, Spring Ford, Sierra Teez, 80s). <b>Possible</b>: a weaker sign (a 199x date, a 90s mention, an old tag brand with "vintage", tag removed). <b>No clue</b>: nothing in the title either way, so check the photos. <b>Looks modern</b>: 2000s+ tour or date, reprint, y2k, or a newer collab (HUF, Heaven / Marc Jacobs, R13, Levi's, Billabong). Red outlined chips: bootleg, tour / concert, tag gone.</p>
+</div>
+<script>
+const MODE="__MODE__",DATA=__DATA__;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("h").textContent=`RHCP, Soundgarden, Smashing Pumpkins & Dinosaur Jr on Vinted, ${MODE==="over"?"$50 and up":"under $50"}`;
+document.getElementById("sub").innerHTML=`Every clothing listing for the four bands ${MODE==="over"?"priced at $50 or more":"priced under $50"} on the 25 Vinted country sites (US and UK left out), read Dec 5, 2026. Searched by plain band name ("red hot chili peppers", "rhcp", "soundgarden", "smashing pumpkins", "dinosaur jr"); listings that only mention the band in the description, shoes, swimwear and jewellery are removed. Prices are the seller's price before Vinted's fee, in USD. <b>Shipping:</b> listings on the EU sites can't be sent to a UK or US address through Vinted, so you'd need an EU address or a deal with the seller; Australian listings can ship to a UK address (your forwarder).`;
+const LV=[["all","All"],["strong","Strong 90s"],["possible","Possible 90s"],["none","No clue"],["modern","Looks modern"]];
+const BANDS=["all","Red Hot Chili Peppers","Soundgarden","Smashing Pumpkins","Dinosaur Jr"];
+const KINDS=["all","tee","long sleeve","hoodie / sweat","jacket","jersey","hat"];
+let band="all",lvl="all";
+function chips(id,opts,get,set,count){const el=document.getElementById(id);
+ const paint=()=>el.innerHTML=opts.map(([k,t])=>`<button class="chipbtn" data-k="${esc(k)}" aria-pressed="${k===get()}">${esc(t)} (${count(k)})</button>`).join("");
+ paint();el.onclick=e=>{const b=e.target.closest("button");if(!b)return;set(b.dataset.k);draw()};return paint}
+const inBand=r=>band==="all"||r.band.includes(band),inLvl=r=>lvl==="all"||r.level===lvl;
+const pb=chips("bands",BANDS.map(b=>[b,b==="all"?"All bands":b]),()=>band,v=>band=v,k=>DATA.filter(r=>(k==="all"||r.band.includes(k))&&inLvl(r)).length);
+const pl=chips("lv",LV,()=>lvl,v=>lvl=v,k=>DATA.filter(r=>(k==="all"||r.level===k)&&inBand(r)).length);
+document.getElementById("kind").innerHTML=KINDS.map(k=>`<option value="${k}">${k==="all"?"Any type":k}</option>`).join("");
+const LBL={strong:"strong 90s",possible:"possible 90s",none:"no clue",modern:"looks modern"},RK={strong:0,possible:1,none:2,modern:3};
+function card(r){const sp=r.sprite;
+ const im=sp?`<a href="${esc(r.url)}" target="_blank" rel="noopener"><div class="img" role="img" aria-label="${esc(r.title)}" style="background-image:url(photos/${esc(sp[0])});background-size:1000% ${sp[3]*100}%;background-position:${sp[1]/9*100}% ${sp[3]>1?sp[2]/(sp[3]-1)*100:0}%"></div></a>`:"";
+ const ev=[...r.ev.map(e=>`<span>${esc(e)}</span>`),...(r.tag?[`<span>tag: ${esc(r.tag)}</span>`]:[]),...r.flags.map(f=>`<span class="f">${esc(f)}</span>`)].join("");
+ return `<div class="card">${im}<div class="body"><div class="top"><div class="price">$${r.usd}<small>${esc(r.local)}</small></div><div class="lvl ${r.level}">${LBL[r.level]}</div></div>
+ <div class="title"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></div>
+ <div class="meta">${[r.brand,r.size&&("size "+r.size),r.condition].filter(Boolean).map(esc).join(" · ")}</div>
+ ${ev?`<div class="ev">${ev}</div>`:""}
+ <div class="where">${r.ship==="au"?"Australia: can ship to a UK address":"EU: ships within the EU"} · Seen in ${esc(r.countries.join(", "))}</div></div></div>`}
+function draw(){pb();pl();const q=document.getElementById("q").value.toLowerCase(),s=document.getElementById("sort").value,k=document.getElementById("kind").value,sh=document.getElementById("ship").value;
+ let rows=DATA.filter(r=>inBand(r)&&inLvl(r)&&(k==="all"||r.kind===k)&&(sh==="all"||r.ship===sh)&&(!q||(r.title+" "+r.brand+" "+r.size).toLowerCase().includes(q)));
+ rows.sort((a,b)=>s==="hi"?b.usd-a.usd:s==="lo"?a.usd-b.usd:RK[a.level]-RK[b.level]||b.usd-a.usd);
+ document.getElementById("count").textContent=rows.length+" listings";
+ document.getElementById("grid").innerHTML=rows.map(card).join("")}
+["q"].forEach(i=>document.getElementById(i).oninput=draw);["sort","kind","ship"].forEach(i=>document.getElementById(i).onchange=draw);draw();
+</script>
