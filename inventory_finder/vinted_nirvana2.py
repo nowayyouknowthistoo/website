@@ -100,7 +100,7 @@ def rows(mode):
             r["notes"].append("several copies listed")
             if r["level"] in ("strong", "possible") and not any("tag" in n or n in ("single stitch", "made in USA") for n in r["notes"]):
                 r["level"] = "none"
-    if mode == "under":
+    if mode in ("under", "passed"):
         # under $50 the plain search is thousands of listings: keep only those with a 90s sign in the title / tag, plus
         # ones a 90s keyword search turned up although the title doesn't say (the word may be in the description)
         keep = []
@@ -114,7 +114,7 @@ def rows(mode):
                 r["level"] = "search"
                 r["notes"].insert(0, "came up searching " + ", ".join(f'"{k}"' for k in hits))
                 keep.append(r)
-        out = keep
+        out = keep if mode == "under" else [r for r in out if r not in keep]   # "passed": the rest of the under-$50 listings
     for r in out:
         r.pop("found")
     out.sort(key=lambda r: -r["usd"])
