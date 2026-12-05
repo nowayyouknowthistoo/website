@@ -1,0 +1,80 @@
+<meta charset="utf-8">
+<title>Nirvana 90s Finds</title>
+<style>
+/* Sourcing list: two buying routes (US direct / UK address), each card shows why it might be 90s. */
+:root{--bg:#efece4;--surface:#fbf9f4;--fg:#1c1a16;--muted:#6a6459;--line:#dcd6c9;--accent:#b5372a;--strong:#2f6b3f;--maybe:#8a5a00;--chip:#ebe6da;
+--body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13120f;--surface:#1c1a16;--fg:#ece8de;--muted:#a49d90;--line:#2e2b25;--accent:#ff8670;--strong:#86d39b;--maybe:#f0c060;--chip:#2a2721;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13120f;--surface:#1c1a16;--fg:#ece8de;--muted:#a49d90;--line:#2e2b25;--accent:#ff8670;--strong:#86d39b;--maybe:#f0c060;--chip:#2a2721;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:14px}
+h1{font-size:30px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:6px 0 0;max-width:100ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;text-align:left}
+.tab b{display:block;font-size:15px}.tab span{font-size:12px;color:var(--muted)}
+.tab[aria-selected="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.chipbtn{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;cursor:pointer}
+.chipbtn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+input,select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);min-width:0}
+input[type=search]{flex:1 1 160px}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.img{aspect-ratio:1;background-color:#fff;background-repeat:no-repeat;display:block}
+.body{padding:10px;display:grid;gap:5px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.price{font-size:18px;font-weight:700}.price small{font:12px var(--mono);color:var(--muted);font-weight:400;margin-left:4px}
+.lvl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.lvl.strong{color:var(--strong)}.lvl.possible{color:var(--maybe)}
+.title a{color:var(--fg);text-decoration:none;font-weight:600}.title a:hover{color:var(--accent);text-decoration:underline}
+.meta{font-size:12px;color:var(--muted)}
+.ev{display:flex;flex-wrap:wrap;gap:4px}
+.ev span{font-size:11px;background:var(--chip);border-radius:6px;padding:2px 6px}
+.ev span.d{font-style:italic}
+.ev span.f{background:none;border:1px solid var(--accent);color:var(--accent)}
+.key{font-size:12px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<div class="wrap">
+<header><h1>Nirvana &amp; Kurt Cobain: original-90s candidates on Vinted</h1>
+<p class="sub">Read Dec 5, 2026, any price. Vinted only ships between the US and UK (and UK–Australia), so there are two buying routes. A listing is kept when the seller gives a 90s clue in the title or description: 90s / single stitch, a 90s tag (Giant, Brockum, Winterland, Screen Stars, Anvil, Fruit of the Loom, euro tag, made in USA), 1994 / memorial, bootleg, bought at a concert or record shop, or the tag removed / cut / tagless. Reprints, "style", new, printed-tag, Tultex and high-street brands are left out. <b>Strong</b> = a clear 90s clue; <b>possible</b> = a weaker one, check the photos.</p></header>
+<div class="tabs" role="tablist" id="tabs"></div>
+<p class="key" id="routeNote"></p>
+<div class="bar" role="group" aria-label="Filters">
+<span id="lv"></span><span id="fl"></span>
+<input type="search" id="q" placeholder="Search" aria-label="Search">
+<select id="sort" aria-label="Sort"><option value="lo">Price low→high</option><option value="hi">Price high→low</option></select>
+<span class="count" id="count"></span>
+</div>
+<div class="grid" id="grid"></div>
+<p class="key">Italic clues came from the listing description (Vinted search matches descriptions); plain ones are in the title or tag. Red outlined = how it was sourced.</p>
+</div>
+<script>
+const DATA=__DATA__;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SEC={us:["Ships to a US address","US sellers on vinted.com: normal checkout"],uk:["Ships to a UK address","UK & Australian sellers on vinted.co.uk: use your UK forwarder"]};
+let sec="us",lvl="all",flag="all";
+const tabs=document.getElementById("tabs");
+function drawTabs(){tabs.innerHTML=Object.entries(SEC).map(([k,v])=>`<button class="tab" role="tab" data-s="${k}" aria-selected="${k===sec}"><b>${v[0]} (${DATA.filter(r=>r.sec===k).length})</b><span>${v[1]}</span></button>`).join("");
+ document.getElementById("routeNote").textContent=sec==="uk"?"German and other EU listings can't be sent to a UK address through Vinted, so they're not here.":"Canada isn't covered by Vinted shipping.";}
+tabs.onclick=e=>{const b=e.target.closest("button");if(!b)return;sec=b.dataset.s;drawTabs();draw()};
+function chips(id,opts,get,set){const el=document.getElementById(id);el.innerHTML=opts.map(([k,t])=>`<button class="chipbtn" data-k="${k}" aria-pressed="${k===get()}">${t}</button> `).join("");
+ el.onclick=e=>{const b=e.target.closest("button");if(!b)return;set(b.dataset.k);el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()}}
+chips("lv",[["all","All"],["strong","Strong"],["possible","Possible"]],()=>lvl,v=>lvl=v);
+chips("fl",[["all","Any clue"],["1994 / memorial","1994 / memorial"],["bootleg","Bootleg"],["bought at concert","Concert"],["record shop","Record shop"],["tag","Tag gone"]],()=>flag,v=>flag=v);
+function card(r){const sp=r.sprite;
+ const im=sp?`<a href="${esc(r.url)}" target="_blank" rel="noopener"><div class="img" role="img" aria-label="${esc(r.title)}" style="background-image:url(photos/${esc(sp[0])});background-size:1000% ${sp[3]*100}%;background-position:${sp[1]/9*100}% ${sp[3]>1?sp[2]/(sp[3]-1)*100:0}%"></div></a>`:"";
+ const ev=[...r.ev_title.map(e=>`<span>${esc(e)}</span>`),...(r.tag?[`<span>tag: ${esc(r.tag)}</span>`]:[]),...r.ev_desc.map(e=>`<span class="d">${esc(e)}</span>`),
+  ...(r.tag_gone?[`<span class="f">tag removed / tagless</span>`]:[]),...r.flags.map(f=>`<span class="f">${esc(f)}</span>`)].join("");
+ return `<div class="card">${im}<div class="body"><div class="top"><div class="price">$${r.usd}${r.sec==="uk"?`<small>${esc(r.local)}</small>`:""}</div><div class="lvl ${r.level}">${r.level}</div></div>
+ <div class="title"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></div>
+ <div class="meta">${[r.brand,r.size&&("size "+r.size),r.condition,r.kind].filter(Boolean).map(esc).join(" · ")}</div>
+ <div class="ev">${ev}</div></div></div>`}
+function draw(){const q=document.getElementById("q").value.toLowerCase(),s=document.getElementById("sort").value;
+ let rows=DATA.filter(r=>r.sec===sec&&(lvl==="all"||r.level===lvl)&&(flag==="all"||(flag==="tag"?r.tag_gone:r.flags.includes(flag)))&&(!q||(r.title+" "+r.brand+" "+r.size).toLowerCase().includes(q)));
+ rows.sort((a,b)=>s==="hi"?b.usd-a.usd:a.usd-b.usd);
+ document.getElementById("count").textContent=rows.length+" listings";
+ document.getElementById("grid").innerHTML=rows.map(card).join("")}
+document.getElementById("q").oninput=draw;document.getElementById("sort").onchange=draw;drawTabs();draw();
+</script>

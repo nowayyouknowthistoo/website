@@ -12,3 +12,7 @@ data/og_lists/
 # raw Vinted search pages (large, re-downloadable); keep the merged listings.json
 data/vinted/*.json
 !data/vinted/listings.json
+data/vinted/era/
+data/vinted/full/
+data/vinted/uk/
+data/vinted/desc/
