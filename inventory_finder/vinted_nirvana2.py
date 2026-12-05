@@ -10,6 +10,7 @@ import glob
 import json
 import re
 import sys
+import urllib.parse
 from collections import defaultdict
 from pathlib import Path
 
@@ -19,20 +20,27 @@ from .vinted_nirvana import BAD_BRAND, BAD_WORD, BAND, GROUPS, KIND, NAMES, OTHE
 from .vinted_parse import parse
 
 OUT = Path("output/vinted_nirvana")
+# keyword searches that point at a 90s piece (under $50 only; Vinted matches these loosely, so a hit is a lead, not proof)
+SPEC = re.compile(r"^(single stitch|giant|brockum|screen stars|winterland|made in usa|euro tag|tag removed|tagless|199[0-4]|"
+                  r"memorial|sub pop|90s|1990s|bootleg)$")
 MEMORIAL = re.compile(r"memorial|1967\s*-\s*1994|r\.?i\.?p\b|rest in peace|\b1994\b", re.I)
 
 
 def load(mode):
-    items, sites = {}, defaultdict(set)
+    items, sites, found = {}, defaultdict(set), defaultdict(set)
     for f in glob.glob(f"data/vinted/{'nirv50' if mode == 'over' else 'nirvU50'}/*.json"):
         for r in json.load(open(f)).get("results", []):
             site = re.search(r"vinted\.([a-z.]+)/", r["url"]).group(1)
             if site not in GROUPS:
                 continue
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(r["url"]).query).get("search_text", [""])[0]
+            kw = re.sub(r"^(nirvana|kurt cobain)\s*", "", q)
             for iid, it in parse(r["text"], site).items():
                 sites[iid].add(site)
                 items.setdefault(iid, it)
-    return items, sites
+                if kw:
+                    found[iid].add(kw)
+    return items, sites, found
 
 
 def label(title, brand):
@@ -48,7 +56,7 @@ def label(title, brand):
 
 
 def rows(mode):
-    items, sites = load(mode)
+    items, sites, found = load(mode)
     out = []
     for iid, x in items.items():
         title, brand = x["title"], x["brand"]
@@ -77,7 +85,7 @@ def rows(mode):
         s = sorted({c for g in sites[iid] for c in GROUPS[g]}, key=lambda c: NAMES[c])
         out.append({"title": title, "brand": brand, "size": x["size"], "condition": x["condition"], "usd": usd,
                     "local": f"{x['price']:g} {x['currency']}", "kind": next(k for k, p in KIND if re.search(p, title, re.I)),
-                    "level": level, "notes": notes, "image": x["image"], "countries": [NAMES[c] for c in s],
+                    "level": level, "notes": notes, "found": sorted(found[iid]), "image": x["image"], "countries": [NAMES[c] for c in s],
                     "url": f"https://www.vinted.{sorted(sites[iid])[0]}{x['path']}"})
     # the same new print listed many times by a shop: its "90s" wording doesn't count
     common = {"nirvana", "kurt", "cobain", "the", "shirt", "tshirt", "tee", "size", "camiseta", "koszulka", "maglia",
@@ -92,6 +100,23 @@ def rows(mode):
             r["notes"].append("several copies listed")
             if r["level"] in ("strong", "possible") and not any("tag" in n or n in ("single stitch", "made in USA") for n in r["notes"]):
                 r["level"] = "none"
+    if mode == "under":
+        # under $50 the plain search is thousands of listings: keep only those with a 90s sign in the title / tag, plus
+        # ones a 90s keyword search turned up although the title doesn't say (the word may be in the description)
+        keep = []
+        for r in out:
+            hits = [k for k in r["found"] if SPEC.match(k)]
+            if r["level"] in ("strong", "possible"):
+                keep.append(r)
+            elif r["level"] == "none" and hits and not re.search(r"\b(new|neu|neues|neuf|nuevo|nueva|nowa|nowy|nuovo)\b", r["title"], re.I) \
+                    and not re.search(r"h&m|\bhm\b|divided|replay|zara|bershka|pull ?& ?bear|primark|stradivarius|shein|\b20[0-2]\ds?\b",
+                                      f'{r["title"]} {r["brand"]}', re.I):
+                r["level"] = "search"
+                r["notes"].insert(0, "came up searching " + ", ".join(f'"{k}"' for k in hits))
+                keep.append(r)
+        out = keep
+    for r in out:
+        r.pop("found")
     out.sort(key=lambda r: -r["usd"])
     return out
 

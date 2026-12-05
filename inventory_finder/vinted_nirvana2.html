@@ -24,7 +24,7 @@ input[type=search]{flex:1 1 180px}
 .price{font-size:18px;font-weight:700}.price small{font:12px var(--mono);color:var(--muted);font-weight:400;margin-left:6px}
 .title a{color:var(--fg);text-decoration:none;font-weight:600}.title a:hover{color:var(--accent);text-decoration:underline}
 .meta{font-size:12px;color:var(--muted)}
-.era{font-size:12px;color:var(--muted)}.era b{font-weight:700}.era .strong{color:var(--strong)}.era .possible{color:var(--maybe)}
+.era{font-size:12px;color:var(--muted)}.era b{font-weight:700}.era .strong{color:var(--strong)}.era .possible{color:var(--maybe)}.era .search{color:var(--fg)}
 .where{font-size:11px;color:var(--muted)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
@@ -33,7 +33,7 @@ input[type=search]{flex:1 1 180px}
 <p class="sub" id="sub"></p></header>
 <div class="bar" role="group" aria-label="Filters">
 <span id="kinds"></span>
-<select id="era" aria-label="90s"><option value="all">Any era</option><option value="90s">90s signs (strong + possible)</option><option value="strong">Strong 90s only</option><option value="hide">Hide modern</option></select>
+<select id="era" aria-label="90s"></select>
 <input type="search" id="q" placeholder="Search title, brand, size" aria-label="Search">
 <select id="sort" aria-label="Sort"><option value="hi">Price high→low</option><option value="lo">Price low→high</option></select>
 <span class="count" id="count"></span>
@@ -44,7 +44,13 @@ input[type=search]{flex:1 1 180px}
 const MODE="__MODE__",DATA=__DATA__;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.getElementById("h").textContent=`Nirvana on Vinted, ${MODE==="over"?"$50 and up":"under $50"}`;
-document.getElementById("sub").innerHTML=`Every Nirvana and Kurt Cobain clothing listing ${MODE==="over"?"priced at $50 or more":"priced under $50"} on the 25 Vinted country sites (US and UK left out), read Dec 5, 2026. Prices are the seller's price before Vinted's buyer fee, converted to USD. Listings with the same name for another product (Swarovski rings, IXON moto jackets, ski coats, "Kurt Cobain style" knits) are removed. The line under each listing says whether the title or tag shows a 90s sign: <b style="color:var(--strong)">strong</b> (vintage 90s, single stitch, Giant / Brockum / Screen Stars / Winterland tag, euro tag, made in USA, vintage memorial), <b style="color:var(--maybe)">possible</b> (a 199x date, 1994 / memorial, bootleg wording, an old tag with "vintage"), or <i>looks modern</i> (reprint, y2k, 2000s+, Tultex, Gildan, Supreme). No line means the title doesn't say either way. EU listings ship within the EU only; Australian ones can ship to a UK address. Tap a photo to open the listing.`;
+const LEGEND=`<b style="color:var(--strong)">strong</b> (vintage 90s, single stitch, Giant / Brockum / Screen Stars / Winterland tag, euro tag, made in USA, vintage memorial), <b style="color:var(--maybe)">possible</b> (a 199x date, 1994 / memorial, bootleg wording, an old tag with "vintage")`;
+document.getElementById("sub").innerHTML=MODE==="over"
+ ?`Every Nirvana and Kurt Cobain clothing listing priced at $50 or more on the 25 Vinted country sites (US and UK left out), read Dec 5, 2026. Prices are the seller's price before Vinted's buyer fee, converted to USD. Listings with the same name for another product (Swarovski rings, IXON moto jackets, ski coats, "Kurt Cobain style" knits) are removed. The line under each listing says whether the title or tag shows a 90s sign: ${LEGEND}, or <i>looks modern</i> (reprint, y2k, 2000s+, Tultex, Gildan, Supreme). No line means the title doesn't say either way. EU listings ship within the EU only; Australian ones can ship to a UK address. Tap a photo to open the listing.`
+ :`Nirvana and Kurt Cobain clothing under $50 on the 25 Vinted country sites (US and UK left out), read Dec 5, 2026. Under $50 there are close to 1,800 Nirvana listings, mostly new prints, so this page keeps only the ones that point to the 90s. Searches used: plain "nirvana" and "kurt cobain", plus 90s keywords (single stitch, Giant, Brockum, Screen Stars, Winterland, made in USA, euro tag, tag removed, 1991–1994, memorial, bootleg, Sub Pop). Kept: a 90s sign in the title or tag, ${LEGEND}; and <b>search hits</b>, where the title says nothing but the listing came up for a 90s keyword. Vinted matches keywords loosely, so a search hit is a lead to check in the description and photos, not proof. Prices are the seller's price before Vinted's buyer fee, in USD. EU listings ship within the EU only; Australian ones can ship to a UK address. Tap a photo to open the listing.`;
+const ERAS=MODE==="over"?[["all","Any era"],["90s","90s signs (strong + possible)"],["strong","Strong 90s only"],["hide","Hide modern"]]
+ :[["all","All kept listings"],["90s","90s sign in title (strong + possible)"],["strong","Strong 90s only"],["search","Search hits only"]];
+document.getElementById("era").innerHTML=ERAS.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
 const KINDS=["all","tee","long sleeve","hoodie / sweat","hat"];
 let kind="all";
 const kEl=document.getElementById("kinds");
@@ -52,6 +58,7 @@ kEl.innerHTML=KINDS.map(k=>{const n=k==="all"?DATA.length:DATA.filter(r=>r.kind=
 kEl.onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;kEl.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
 function eraLine(r){const n=r.notes.length?" · "+esc(r.notes.join(", ")):"";
  if(r.level==="strong"||r.level==="possible")return `<div class="era"><b class="${r.level}">90s: ${r.level}</b>${n}</div>`;
+ if(r.level==="search")return `<div class="era"><b class="search">Search hit</b> · ${esc(r.notes.join(", "))}</div>`;
  if(r.level==="modern")return `<div class="era"><i>looks modern</i></div>`;
  return n?`<div class="era">${esc(r.notes.join(", "))}</div>`:""}
 function card(r){const sp=r.sprite;
@@ -61,7 +68,7 @@ function card(r){const sp=r.sprite;
  <div class="meta">${[r.brand,r.size&&("size "+r.size),r.condition].filter(Boolean).map(esc).join(" · ")}</div>
  ${eraLine(r)}
  <div class="where">Seen in: ${esc(r.countries.join(", "))}</div></div></div>`}
-function okEra(r,e){return e==="all"||(e==="90s"&&(r.level==="strong"||r.level==="possible"))||(e==="strong"&&r.level==="strong")||(e==="hide"&&r.level!=="modern")}
+function okEra(r,e){return e==="all"||(e==="90s"&&(r.level==="strong"||r.level==="possible"))||(e==="strong"&&r.level==="strong")||(e==="hide"&&r.level!=="modern")||(e==="search"&&r.level==="search")}
 function draw(){const q=document.getElementById("q").value.toLowerCase(),s=document.getElementById("sort").value,e=document.getElementById("era").value;
  let rows=DATA.filter(r=>(kind==="all"||r.kind===kind)&&okEra(r,e)&&(!q||(r.title+" "+r.brand+" "+r.size).toLowerCase().includes(q)));
  rows.sort((a,b)=>s==="hi"?b.usd-a.usd:a.usd-b.usd);
