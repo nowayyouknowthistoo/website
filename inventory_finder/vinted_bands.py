@@ -39,7 +39,7 @@ NOT_APPAREL = re.compile(r"\b(ring|rings|necklace|pendant|bracelet|earrings|post
                          r"backpack|tote|jeans|pants|trousers|shorts|skirt|blanket|flag|tapestry|book|magazine|lighter|"
                          r"keychain|socks|spodnie|pantalon|pantaloni|hose|bukser|calças|calcoes|kalhoty|leggings|"
                          r"boxers?|briefs?|underwear|bikini|swimsuit|zapatillas|trainers|dunks?|buty|basket|superstar|"
-                         r"bañador|boardshorts?|costume|maillot de bain|swim|photo|coa|signed|autograph|nike sb|shoes?|short(?![- ]?sle)|shorts|collier|inches)\b", re.I)
+                         r"bañador|boardshorts?|costume|maillot de bain|swim|photo|coa|signed|autograph|nike sb|shoes?|short(?![- ]?sle)|shorts|collier|inches|kassit|kazeta|cassette|abito|carnevale|pet|dog|cat|spilla|portachiavi|llavero|schlüsselanhänger|dress|vestido|sukienka|kleid|robe|mask|maske|mascarilla|scarf|bufanda|sciarpa|towel|pillow|cushion|tornazsák|sacca|zainetto|tas|naszywka|odznak|pins|porte-clé|gravure|fascia|ardoise)\b", re.I)
 MODERN_TOUR = re.compile(r"unlimited love|dream canteen|i'?m with you|getaway|stadium arcadium|by the way|"
                          r"king animal|anniversary|30 years|limited edition|\bhuf\b|levi'?s|billabong|adidas|"
                          r"shiny and oh so bright|atum|cyr|oceania|zeitgeist|"
@@ -57,7 +57,7 @@ EXTRA_EV = [("90s", r"(vintage|vtg|original|true|late|early|mid)\W+(19)?90'?s|(1
             ("80s", r"\b(19)?80'?s\b|\blata 80|\banni 80|\bannées 80|\b198\d\b"),
             ("Spring Ford tag", r"spring ford"), ("JTS tag", r"\bjts\b"), ("euro bootleg", r"euro ?boot"),
             ("Sierra Teez tag", r"sierra tee"), ("says 90s", r"\b(19)?90'?s\b")]
-MODERN_BRAND2 = re.compile(r"^(odeeh|huf|saint|christian benner|billabong|adidas|nike|levi'?s|emerica|the roxx|almost)", re.I)
+MODERN_BRAND2 = re.compile(r"^(jhk|lefties|stradivarius|mango|reserved|sinsay|house|cropp|c&a|kiabi|lc waikiki|terranova|tally weijl|odeeh|huf|saint|christian benner|billabong|adidas|nike|levi'?s|emerica|the roxx|almost)", re.I)
 HARD = {"80s", "Spring Ford tag", "Sierra Teez tag", "90s", "single stitch", "Giant tag", "Brockum", "Winterland", "Screen Stars", "euro tag", "made in USA", "Hanes Beefy"}
 
 
@@ -131,6 +131,18 @@ def rows(mode):
                     "flags": flags, "kind": next(k for k, p in KIND if re.search(p, title, re.I)), "image": x["image"],
                     "ship": "au" if au else "eu", "countries": [NAMES[c] for c in s],
                     "url": f"https://www.vinted.{sorted(sites[iid])[0]}{x['path']}"})
+    # Shops list the same new print many times (often in several languages): several near-identical titles at the
+    # same price and brand are not one-off vintage pieces, so a "90s" in those titles doesn't count.
+    common = {"red", "hot", "chili", "chilli", "peppers", "pepper", "rhcp", "soundgarden", "smashing", "pumpkins", "dinosaur",
+              "the", "shirt", "tshirt", "tee", "size", "camiseta", "koszulka", "maglia", "felpa", "hoodie", "band"}
+    words = [set(re.findall(r"[a-zà-ž]{3,}", r["title"].lower())) - common for r in out]
+    for i, r in enumerate(out):
+        twins = sum(1 for j, o in enumerate(out) if j != i and o["usd"] == r["usd"] and o["brand"] == r["brand"]
+                    and len(words[i] & words[j]) >= 0.5 * len(words[i] | words[j]))
+        if twins >= 2 and len(words[i]) >= 3:
+            r["flags"].append("several copies listed")
+            if r["level"] in ("strong", "possible") and not r["tag"] and not set(r["ev"]) - {"90s", "says 90s", "80s", "original"}:
+                r["level"] = "none"
     rank = {"strong": 0, "possible": 1, "none": 2, "modern": 3}
     out.sort(key=lambda r: (rank[r["level"]], -r["usd"]))
     return out
@@ -143,7 +155,7 @@ def main(mode="over"):
     for r in data:
         r.pop("image")
     page = Path(__file__).with_name("vinted_bands.html").read_text()
-    page = page.replace("__MODE__", mode).replace("__DATA__", json.dumps(data).replace("</", "<\\/"))
+    page = page.replace("__TITLE__", "Vinted Bands $50+" if mode == "over" else "Vinted Bands Under $50").replace("__MODE__", mode).replace("__DATA__", json.dumps(data).replace("</", "<\\/"))
     (OUT / f"{mode}.html").write_text(page)
     return data
 
