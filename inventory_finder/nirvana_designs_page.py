@@ -64,7 +64,7 @@ DES = [(n, re.compile(p, re.I)) for n, p in DESIGNS]
 COMMON = {"Smiley", "In Utero angel 1993", "Nevermind baby / album cover", "Bleach", "Beauty and Power / Wishkah / Sliver / Unplugged"}
 NIRV = re.compile(r"nirvana|cobain", re.I)
 NOT = re.compile(r"robert plant|manic nirvana|oh polly|saint james|asap|japan style|bik bok|kleiderpaket|field trip|"
-                 r"number \(?n\)?ine|undercover|swarovski|ixon", re.I)
+                 r"number \(?n\)?ine|undercover|swarovski|ixon|vinyle?|disque|\b33t\b|\blp\b|\bcd\b|poster|cassette", re.I)
 
 
 def design_of(title):
