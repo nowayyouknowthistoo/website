@@ -52,6 +52,7 @@ def build(rows, out_dir, prefix="sheet"):
         name = f"{prefix}{n // PER_SHEET + 1}.jpg"
         for i, (r, p) in enumerate(chunk):
             im = Image.open(p)
+            im.thumbnail((CELL, CELL))   # the cache holds 200px thumbs; a page may use smaller cells
             x, y = (i % PER_ROW) * CELL, (i // PER_ROW) * CELL
             sheet.paste(im, (x + (CELL - im.width) // 2, y + (CELL - im.height) // 2))
             r["sprite"] = [name, i % PER_ROW, i // PER_ROW, rows_n]
