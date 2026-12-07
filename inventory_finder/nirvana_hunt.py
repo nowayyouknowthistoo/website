@@ -8,9 +8,9 @@ from pathlib import Path
 
 from . import weekly_hunt as wh
 
-wh.DATA = Path("data/hunt_nov03")
-wh.TODAY = date(2026, 11, 3)
-wh.SINCE = wh.TODAY - timedelta(days=5)
+wh.DATA = Path("data/hunt_dec07")
+wh.TODAY = date(2026, 12, 7)
+wh.SINCE = wh.TODAY - timedelta(days=1)  # last 24 hours
 OUT = Path("output/nirvana_recent")
 NIRVANA = {"Nirvana": r"nirvana|kurt cobain|\bcobain\b"}
 MODERN_BRANDS = (r"abercrombie|\bh&?m\b|^hm |rock off|spencers?|daydreamer|six fifty one|s-xl|cotton on|bravado|"
