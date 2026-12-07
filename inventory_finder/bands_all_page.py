@@ -104,9 +104,9 @@ def results(files):
             yield from d.get("results", [])
 
 
-def vinted():
+def vinted(files=None):
     items, sites = {}, defaultdict(set)
-    files = glob.glob("data/vinted/**/*.json", recursive=True) + glob.glob("data/vinted/**/*.txt", recursive=True) + \
+    files = files or glob.glob("data/vinted/**/*.json", recursive=True) + glob.glob("data/vinted/**/*.txt", recursive=True) + \
         glob.glob("data/crawl2/*.txt")
     for r in results(files):
         m = re.search(r"vinted\.([a-z.]+)/(catalog|vetements|kleidung)", r.get("url", ""))
@@ -127,9 +127,9 @@ def vinted():
                "url": f"https://www.vinted.{s[0]}{x['path']}"}
 
 
-def depop():
+def depop(files=None):
     seen = set()
-    files = glob.glob("data/depop/*.json") + glob.glob("data/depop/*.txt") + glob.glob("data/crawl2/*.txt")
+    files = files or glob.glob("data/depop/*.json") + glob.glob("data/depop/*.txt") + glob.glob("data/crawl2/*.txt")
     for r in results(files):
         if "depop.com/search/" not in r.get("url", ""):
             continue
@@ -189,11 +189,11 @@ def shops():
                "where": f"{name} ({host}) · vintage shop website", "url": f"https://{host}/products/{p['handle']}"}
 
 
-def shown_before():
+def shown_before(skip=OUT):
     """Vinted item ids and Depop product slugs on every page built before this one (output/*)."""
     ids = set()
     for f in glob.glob("output/**/*.html", recursive=True):
-        if not f.startswith(str(OUT)):
+        if not f.startswith(str(skip)):
             t = open(f, errors="ignore").read()
             ids |= set(re.findall(r"vinted\.[a-z.]+\\?/items\\?/(\d+)", t))
             ids |= set(re.findall(r"depop\.com\\?/products\\?/([^\"\\/]+)", t))
