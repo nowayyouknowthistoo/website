@@ -49,6 +49,10 @@ BANDS = [
     ("Dr. Dre / Up in Smoke", r"\bdr\.? ?dre\b|up in smoke tour|the chronic|death row"),
 ]
 BAND_RE = [(n, re.compile(p, re.I)) for n, p in BANDS]
+# bags, hats and other non-shirts in the languages Vinted uses (titles often skip the English word)
+NOT_TOP = re.compile(r"\b(torebka|torba|borsa|borsetta|bolso|bolsa|sac à main|tasche|handtasche|kabelka|taske|mala|"
+                     r"gorro|gorra|cappello|czapka|mütze|hat|cap|beanie|louis vuitton|výmena|purse|clutch|wallet|"
+                     r"perfume|parfum|vase|lamp|figure|figurine|doll)\b", re.I)
 
 
 def bands_of(title, brand):
@@ -62,7 +66,7 @@ def rows():
     for gen in (A.vinted, A.depop):
         for r in gen(files):
             alt = r.pop("alt", "")
-            if r["usd"] < 50 or r["url"] in seen or A.junk(f"{r['title']} {alt}", r["brand"]):
+            if r["usd"] < 50 or r["url"] in seen or A.junk(f"{r['title']} {alt}", r["brand"]) or NOT_TOP.search(f"{r['title']} {alt}"):
                 continue
             seen.add(r["url"])
             level, notes = A.notes_for(r["title"], r["brand"])
