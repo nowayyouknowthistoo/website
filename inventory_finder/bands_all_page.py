@@ -140,7 +140,8 @@ def depop(files=None):
             title = " ".join(c["slug"].split("-")[1:-1])      # slug minus seller handle and hash suffix
             yield {"title": title, "brand": c["text"][0] if c["text"] else "", "size": c["text"][1] if len(c["text"]) > 1 else "",
                    "condition": "", "usd": round(c["price"]), "local": f"was ${c['orig']:g}" if c["orig"] else "",
-                   "image": c["image"], "src": "Depop", "where": "Depop US · ships within the US", "url": c["url"]}
+                   "image": c["image"], "src": "Depop", "where": "Depop US · ships within the US", "url": c["url"],
+                   "alt": c["alt"]}
 
 
 POSH_TILE = re.compile(r'<div class="tile-grid-redesign p--t')
@@ -210,7 +211,7 @@ def rows(new_only=False):
     old = shown_before() if new_only else set()
     for gen in (vinted, depop, poshmark, shops):
         for r in gen():
-            if listing_id(r["url"]) in old or junk(r["title"], r["brand"]):
+            if listing_id(r["url"]) in old or junk(f"{r['title']} {r.pop('alt', '')}", r["brand"]):
                 continue
             level, notes = notes_for(r["title"], r["brand"])
             for band in bands_of(r["title"], r["brand"]):     # a listing naming two of the bands shows in both tabs

@@ -21,13 +21,15 @@ from .vinted_bands import band_of
 from .vinted_parse import parse
 
 OUT = Path("output/fresh_listings")
+CRAWL, PREV = "data/crawl3", "data/crawl2"   # this run's pages, and the previous run (sets the 24h cutoff)
+DAY = "Dec 7, 2026"
 TABS = ["Nirvana", "Red Hot Chili Peppers"]
 
 
 def cutoff():
     """Highest Vinted item id in the Dec 6 crawl: anything above it was listed after that crawl."""
     top = 0
-    for r in A.results(glob.glob("data/crawl2/*.txt")):
+    for r in A.results(glob.glob(f"{PREV}/*.txt")):
         m = re.search(r"vinted\.([a-z.]+)/", r.get("url", ""))
         if m and r.get("text"):
             top = max([top, *map(int, parse(r["text"], m.group(1)))])
@@ -35,13 +37,13 @@ def cutoff():
 
 
 def rows():
-    files = glob.glob("data/crawl3/*.txt")
+    files = glob.glob(f"{CRAWL}/*.txt")
     old, top = A.shown_before(skip=OUT), cutoff()
     out = []
     for gen in (A.vinted, A.depop):
         for r in gen(files):
             lid = A.listing_id(r["url"])
-            if lid in old or A.junk(r["title"], r["brand"]):
+            if lid in old or A.junk(f"{r['title']} {r.pop('alt', '')}", r["brand"]):
                 continue
             bands = [b for b in A.bands_of(r["title"], r["brand"]) if b == "Nirvana"] + \
                 [b for b in band_of(r["title"], r["brand"]) if b == "Red Hot Chili Peppers"]
@@ -56,7 +58,7 @@ def rows():
     return out
 
 
-SUB = ("Nirvana / Kurt Cobain and Red Hot Chili Peppers clothing, searched newest-first on Dec 7, 2026 on Vinted (all "
+SUB = ("Nirvana / Kurt Cobain and Red Hot Chili Peppers clothing, searched newest-first on __DAY__ on Vinted (all "
        "of its country sites, first 2–8 result pages) and Depop US (newest listings, split by price). Only listings "
        "that weren't on any page I sent you before are here. Each card's last line starts with <b>NEW in the last 24h"
        "</b> (Vinted listing numbers newer than yesterday's crawl) or <i>Not seen before</i> (older listings, including "
@@ -75,7 +77,7 @@ def main():
         r.pop("fresh", None)
     page = Path(__file__).with_name("list_page.html").read_text()
     page = (page.replace("__TITLE__", "Fresh Band Listings").replace("__HEAD__", json.dumps("New Nirvana and Chili Peppers listings: last 24 hours and not seen before"))
-            .replace("__SUB__", json.dumps(SUB)).replace("__KINDS__", json.dumps(["all", *TABS]))
+            .replace("__SUB__", json.dumps(SUB.replace("__DAY__", DAY))).replace("__KINDS__", json.dumps(["all", *TABS]))
             .replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
     (OUT / "index.html").write_text(page)
     return data
@@ -83,6 +85,10 @@ def main():
 
 if __name__ == "__main__":
     import sys
+    # python -m inventory_finder.fresh_listings [--dry] [CRAWL PREV OUT "DAY"] e.g. data/crawl4 data/crawl3 output/fresh_listings_dec8 "Dec 8, 2026"
+    args = [a for a in sys.argv[1:] if a != "--dry"]
+    if args:
+        CRAWL, PREV, OUT, DAY = args[0], args[1], Path(args[2]), args[3]
     d = rows() if "--dry" in sys.argv else main()
     print(len(d), Counter(r["kind"] for r in d), Counter(r["src"] for r in d), Counter(r["level"] for r in d))
     print(sum(1 for r in d if r["where"].startswith("NEW")), "new in 24h;", sum(1 for r in d if r.get("sprite")), "with photos")

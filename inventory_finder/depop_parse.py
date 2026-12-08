@@ -7,7 +7,9 @@ import sys
 
 
 def cards(page_html):
-    for li in re.split(r'<li class="[^"]*listItem', page_html)[1:]:
+    # Depop's markup: <li class="...listItem"> cards until Dec 2026, then <div data-product-card="true"> cards
+    marker = r'<li class="[^"]*listItem' if re.search(r'<li class="[^"]*listItem', page_html) else r'data-product-card="true"'
+    for li in re.split(marker, page_html)[1:]:
         m = re.search(r'href="(/products/([^"/]+)/)"', li)
         if not m:
             continue
@@ -15,6 +17,8 @@ def cards(page_html):
         text = [t for t in text if t and not t.startswith(("M21", "(min"))]
         prices = [float(p.replace(",", "")) for p in re.findall(r'\$([\d,]+\.\d\d)', " ".join(text))]
         alt = re.search(r'aria-label="([^"]*)"', li)
+        if not alt or alt.group(1) == "Like Product":
+            alt = re.search(r'<img alt="([^"]*)"', li)
         img = re.search(r'src="(https://media-photos\.depop\.com/[^"]+/P0\.jpg)"', li)
         yield {
             "url": "https://www.depop.com" + m.group(1),
