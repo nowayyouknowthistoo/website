@@ -1,0 +1,148 @@
+"""Last-24-hours listings for Nirvana / Kurt Cobain, Red Hot Chili Peppers, Soundgarden, the other grunge bands,
+Sub Pop, Sonic Youth and the Melvins, from every Vinted country site, Depop US, Poshmark US and eBay (US and UK).
+
+Each term was searched newest-first. How "last 24 hours" is decided per site:
+  Vinted: item ids rise over time; a listing is kept when its id is above the highest id seen on any page fetched at
+          least 24 hours before this crawl (data/crawl8/cutoff.json, written by the planner).
+  eBay:   the results show each listing's start date; kept when it started today or yesterday.
+  Depop and Poshmark show no listing date: the newest-first results are kept when no earlier page showed them.
+All prices; nothing is dropped for looking modern.
+
+Usage: python -m inventory_finder.fresh24 [--dry]
+Input: data/crawl8/. Output: output/fresh24/index.html + photos/.
+"""
+import glob
+import json
+import re
+from collections import Counter
+from datetime import date, timedelta
+from pathlib import Path
+
+from . import bands_all_page as A
+from . import full_hunt as F
+from .bands90s_hunt import NOT_TOP
+
+OUT = Path("output/fresh24")
+FILES = glob.glob("data/crawl8/*.txt")
+CUT = Path("data/crawl8/cutoff.json")
+TODAY = date.today()
+GRUNGE = [
+    ("Alice In Chains", r"alice ?in ?chains|layne staley|jar of flies|facelift"),
+    ("Pearl Jam", r"pearl ?jam|eddie vedder|vitalogy"),
+    ("Mudhoney", r"mudhoney"),
+    ("Stone Temple Pilots", r"stone ?temple ?pilots|\bstp\b|scott weiland"),
+    ("Screaming Trees", r"screaming trees"),
+    ("Mother Love Bone", r"mother love bone|andrew wood"),
+    ("Temple of the Dog", r"temple of the dog"),
+    ("Hole", r"courtney love"),
+    ("L7", r"\bl-?7\b"),
+    ("Babes in Toyland", r"babes in toyland"),
+    ("Mad Season", r"mad season"),
+    ("Silverchair", r"silverchair"),
+    ("Tad", r"\btad\b(?=.*\b(sub ?pop|band|tour|8-way|god'?s balls|salt lick)\b)"),
+    ("Green River", r"green river\b(?=.*\b(band|sub ?pop|tour|grunge)\b)"),
+    ("grunge", r"\bgrunge\b.*\b(band|tour|concert)\b|\b(band|tour|concert)\b.*\bgrunge\b"),
+]
+TABS = [
+    ("Red Hot Chili Peppers", r"red ?hot ?chil+i|\brhcp\b|chili peppers|blood ?sugar ?sex"),
+    ("Soundgarden", r"sound ?garden|chris cornell|badmotorfinger|superunknown"),
+    ("Sub Pop", r"sub ?pop"),
+    ("Sonic Youth", r"sonic ?youth|thurston moore|kim gordon|goo\b.*sonic"),
+    ("Melvins", r"melvins|buzz osborne|king buzzo"),
+]
+TAB_RE = [(n, re.compile(p, re.I)) for n, p in TABS]
+GRUNGE_RE = [(n, re.compile(p, re.I)) for n, p in GRUNGE]
+
+
+def bands_of(title, brand):
+    out = [n for n in F.bands_of(title, brand) if n in ("Nirvana", "Kurt Cobain")]
+    out += [n for n, p in TAB_RE if p.search(title) or (brand and p.search(brand) and n != "Melvins")]
+    g = [n for n, p in GRUNGE_RE if p.search(title)]
+    if "Hole" in A.bands_of(title, brand) and "Hole" not in g:
+        g.append("Hole")
+    if g:
+        out.append("Other grunge bands")
+    return out, g
+
+
+def ebay(files):
+    """eBay newly-listed results started today or yesterday (eBay shows the start date, no year)."""
+    from .ebay_md import cards
+    for r in A.results(files):
+        if "ebay." not in r.get("url", ""):
+            continue
+        for c in cards(r, TODAY):
+            if not c["price"] or not c["listed"] or c["listed"] < TODAY - timedelta(days=1):
+                continue
+            uk = c["cur"] == "£"
+            yield {"title": c["title"], "brand": c["brand"], "size": c["size"], "condition": c["cond"],
+                   "usd": round(c["price"] / A.RATE["£"]) if uk else round(c["price"]),
+                   "local": f"£{c['price']:g}" if uk else "", "image": c.get("image", ""),
+                   "src": "eBay UK" if uk else "eBay US",
+                   "where": f"eBay {'UK' if uk else 'US'} · listed {c['listed']:%b %d}"
+                            + (f" · {c['bids']}" if c["bids"] else "") + (f" · {c['where']}" if c["where"] else ""),
+                   "url": c["url"], "fresh": True}
+
+
+def rows():
+    cut = json.loads(CUT.read_text())["id"]
+    old = A.shown_before(skip=OUT)
+    out, seen = [], set()
+    gens = [(A.vinted, FILES), (A.depop, FILES), (A.poshmark, FILES), (ebay, FILES)]
+    for gen, files in gens:
+        for r in gen(files):
+            alt = r.pop("alt", "")
+            text = f"{r['title']} {alt}"
+            if r["url"] in seen or r["usd"] > 50000 or A.junk(text, r["brand"]) or NOT_TOP.search(text):
+                continue
+            seen.add(r["url"])
+            lid = A.listing_id(r["url"])
+            if r["src"] == "Vinted":
+                if int(lid) <= cut:
+                    continue
+                r["where"] = "NEW in the last 24h · " + r["where"]
+            elif r["src"] in ("Depop", "Poshmark US", "Poshmark Canada"):
+                if lid in old:
+                    continue
+                r["where"] = "Newest on the site, not on any earlier page (no date shown) · " + r["where"]
+            bands, grunge = bands_of(r["title"], r["brand"])
+            if not bands:
+                continue
+            level, notes = A.notes_for(r["title"], r["brand"])
+            if F.LONG.search(text) and "long sleeve" not in notes:
+                notes[0] = "long sleeve"
+            if grunge:
+                notes = notes + [" / ".join(grunge)]
+            for band in dict.fromkeys(bands):
+                out.append({**r, "kind": band, "level": level, "notes": notes})
+            if notes[0] == "long sleeve":
+                out.append({**r, "kind": "Long sleeves (all bands)", "level": level,
+                            "notes": notes + [" / ".join(dict.fromkeys(bands))]})
+    out.sort(key=lambda r: -r["usd"])
+    return out
+
+
+SUB = ("Listings from the last 24 hours for Nirvana / Kurt Cobain, Red Hot Chili Peppers, Soundgarden, Sub Pop, Sonic "
+       "Youth, the Melvins and the other grunge bands (Alice in Chains, Pearl Jam, Mudhoney, Stone Temple Pilots, "
+       "Screaming Trees, Mother Love Bone, Temple of the Dog, Hole, L7, Babes in Toyland, Mad Season, Silverchair, "
+       "Tad, Green River), every price, read __WHEN__. Sources: Vinted on all of its country sites, Depop US, "
+       "Poshmark US and eBay US and UK, each searched newest first. <b>Vinted</b> and <b>eBay</b> listings are "
+       "dated: Vinted by item number against a crawl from 24 hours earlier, eBay by its listed date (today or "
+       "yesterday). <b>Depop</b> and <b>Poshmark</b> show no dates, so their newest results that weren't on any "
+       "page I sent you before are included and marked. Nothing is left out for looking modern; you decide. "
+       "<b>Long sleeves (all bands)</b> collects every long sleeve in one tab. The line under each listing gives "
+       "the garment and any 90s sign: <b style=\"color:var(--strong)\">strong</b>, <b style=\"color:var(--maybe)\">"
+       "possible</b>, or <i>looks modern</i>. Prices are the seller's price in USD before fees. Tap a photo to open "
+       "the listing.")
+
+
+def main(when="Dec 10, 2026"):
+    return F.main(rows(), OUT, "Last 24 Hours: Grunge", "Last 24 hours: Nirvana, Chili Peppers, Soundgarden, "
+                  "grunge, Sub Pop, Sonic Youth, Melvins", SUB.replace("__WHEN__", when), prefix="h")
+
+
+if __name__ == "__main__":
+    import sys
+    d = rows() if "--dry" in sys.argv else main()
+    print(len(d), len({r["url"] for r in d}), Counter(r["level"] for r in d), Counter(r["src"] for r in d))
+    print(Counter(r["kind"] for r in d).most_common())

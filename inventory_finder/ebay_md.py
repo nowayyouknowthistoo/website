@@ -26,6 +26,7 @@ def listed_on(text, today):
 
 def cards(result, today):
     text, links = result.get("text") or "", result.get("links") or []
+    host = "ebay.co.uk" if "ebay.co.uk" in result.get("url", "") else "ebay.com"
     ids = []
     for m in re.findall(r"/itm/(\d+)", " ".join(links)):
         if m not in ids:
@@ -37,11 +38,12 @@ def cards(result, today):
     for iid, b in zip(ids, blocks):
         lines = [x.strip() for x in b.split("\n") if x.strip()]
         title = lines[0].split("Opens in a new window")[0].strip()
-        prices = re.findall(r"^\$([\d,]+\.\d\d)$", "\n".join(lines), re.M)
+        prices = re.findall(r"^(?:\$|£|US \$)([\d,]+\.\d\d)$", "\n".join(lines), re.M)
         size = next((x.split(" · ")[0].removeprefix("Size ").strip() for x in lines if x.startswith("Size ")), "")
         brand = next((x.split(" · ", 1)[1] for x in lines if x.startswith("Size ") and " · " in x), "")
         out.append({
-            "site": "eBay", "id": iid, "url": f"https://www.ebay.com/itm/{iid}", "title": title,
+            "site": "eBay", "id": iid, "url": f"https://www.{host}/itm/{iid}", "title": title,
+            "cur": "£" if host == "ebay.co.uk" else "$",
             "price": float(prices[0].replace(",", "")) if prices else None, "size": size, "brand": brand,
             "cond": next((x for x in lines if x in ("Pre-Owned", "New (Other)", "Brand New", "New with tags")), ""),
             "bids": next((x for x in lines if re.fullmatch(r"\d+ bids?", x)), ""),

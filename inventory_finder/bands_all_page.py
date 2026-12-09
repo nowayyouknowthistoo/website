@@ -147,9 +147,9 @@ def depop(files=None):
 POSH_TILE = re.compile(r'<div class="tile-grid-redesign p--t')
 
 
-def poshmark():
+def poshmark(files=None):
     seen = set()
-    for r in results(glob.glob("data/crawl2/*.txt")):
+    for r in results(files or glob.glob("data/crawl2/*.txt")):
         u = r.get("url", "")
         if "poshmark." not in u:
             continue
