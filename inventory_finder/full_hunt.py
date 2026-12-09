@@ -57,6 +57,10 @@ BANDS = [
     ("Cocteau Twins", r"cocteau"),
 ]
 BAND_RE = [(n, re.compile(p, re.I)) for n, p in BANDS]
+# "metallica" is also Italian/Spanish for metallic (maglia metallica, tunica metallica ...)
+NOT_METALLICA = re.compile(r"(maglia|tunica|gonna|abito|vestito|camicetta|blusa|canotta|rete|filo|effetto|giacca|"
+                           r"chaqueta|falda|vestido|borsa)\s+(\w+\s+)?metallica|metallica\s+(oro|argento|"
+                           r"dorada|plateada|silver|gold)|lurex|lam[ée]\b|paillettes", re.I)
 COBAIN = re.compile(r"cobain|kobain", re.I)
 LONG = re.compile(r"long ?sleeve|longsleeve|\bl/?s\b|manches? longues?|manga (larga|comprida)|langarm|manica lunga|"
                   r"maniche lunghe|d(ł|l)ugi (r(ę|e)kaw|rekaw)|dlouh(ý|y) rukáv|lange mouw|langærm|pitkähihainen|"
@@ -64,7 +68,7 @@ LONG = re.compile(r"long ?sleeve|longsleeve|\bl/?s\b|manches? longues?|manga (la
 
 
 def bands_of(title, brand):
-    out = [n for n, p in BAND_RE if p.search(title)]
+    out = [n for n, p in BAND_RE if p.search(title) and not (n == "Metallica" and NOT_METALLICA.search(title))]
     if not out and brand:
         out = [n for n, p in BAND_RE if p.search(brand) and n not in ("Lush", "Helmet", "Marilyn Manson")]
     old = A.bands_of(title, brand)   # Nirvana and Hole with their false-positive guards
@@ -85,7 +89,7 @@ def rows():
         for r in gen(FILES):
             alt = r.pop("alt", "")
             text = f"{r['title']} {alt}"
-            if r["url"] in seen or A.junk(text, r["brand"]) or NOT_TOP.search(text):
+            if r["url"] in seen or r["usd"] > 50000 or A.junk(text, r["brand"]) or NOT_TOP.search(text):
                 continue
             seen.add(r["url"])
             bands = [b for b in bands_of(r["title"], r["brand"]) if not (b.startswith("Grateful") and r["usd"] > 60)]

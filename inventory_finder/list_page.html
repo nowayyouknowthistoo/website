@@ -53,8 +53,9 @@ const SRCS=[...new Set(DATA.map(r=>r.src).filter(Boolean))];
 const srcEl=document.getElementById("src");
 if(SRCS.length>1){srcEl.hidden=false;srcEl.innerHTML=`<option value="">Every site</option>`+SRCS.map(v=>`<option>${esc(v)}</option>`).join("")}
 let kind="all",shown=300;
+const SEEN=new Set(),FIRST=DATA.map(r=>!SEEN.has(r.url)&&SEEN.add(r.url));   // "all" lists each listing once
 const kEl=document.getElementById("kinds");
-kEl.innerHTML=KINDS.map(k=>{const n=k==="all"?DATA.length:DATA.filter(r=>r.kind===k).length;return `<button class="chip" data-k="${k}" aria-pressed="${k===kind}">${k} (${n})</button> `}).join("");
+kEl.innerHTML=KINDS.map(k=>{const n=k==="all"?SEEN.size:DATA.filter(r=>r.kind===k).length;return `<button class="chip" data-k="${k}" aria-pressed="${k===kind}">${k} (${n})</button> `}).join("");
 kEl.onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;kEl.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));shown=300;draw()};
 function eraLine(r){const n=r.notes.length?" · "+esc(r.notes.join(", ")):"";
  if(r.level==="strong"||r.level==="possible")return `<div class="era"><b class="${r.level}">90s: ${r.level}</b>${n}</div>`;
@@ -71,7 +72,7 @@ function card(r){const sp=r.sprite;
 function okEra(r,e){return e==="all"||(e==="90s"&&(r.level==="strong"||r.level==="possible"))||(e==="strong"&&r.level==="strong")||(e==="hide"&&r.level!=="modern")||(e==="search"&&r.level==="search")}
 function draw(){const q=document.getElementById("q").value.toLowerCase(),s=document.getElementById("sort").value,e=document.getElementById("era").value;
  const sv=srcEl.value;
- let rows=DATA.filter(r=>(kind==="all"||r.kind===kind)&&okEra(r,e)&&(!sv||r.src===sv)&&(!q||(r.title+" "+r.brand+" "+r.size+" "+(r.where||"")).toLowerCase().includes(q)));
+ let rows=DATA.filter((r,i)=>(kind==="all"?FIRST[i]:r.kind===kind)&&okEra(r,e)&&(!sv||r.src===sv)&&(!q||(r.title+" "+r.brand+" "+r.size+" "+(r.where||"")).toLowerCase().includes(q)));
  rows.sort((a,b)=>s==="hi"?b.usd-a.usd:a.usd-b.usd);
  document.getElementById("count").textContent=rows.length+" listings";
  document.getElementById("grid").innerHTML=rows.slice(0,shown).map(card).join("");
