@@ -83,16 +83,17 @@ def bands_of(title, brand):
     return out
 
 
-def rows():
+def rows(files=None, band_fn=None):
+    files, band_fn = files or FILES, band_fn or bands_of
     out, seen = [], set()
     for gen in (A.vinted, A.depop):
-        for r in gen(FILES):
+        for r in gen(files):
             alt = r.pop("alt", "")
             text = f"{r['title']} {alt}"
             if r["url"] in seen or r["usd"] > 50000 or A.junk(text, r["brand"]) or NOT_TOP.search(text):
                 continue
             seen.add(r["url"])
-            bands = [b for b in bands_of(r["title"], r["brand"]) if not (b.startswith("Grateful") and r["usd"] > 60)]
+            bands = [b for b in band_fn(r["title"], r["brand"]) if not (b.startswith("Grateful") and r["usd"] > 60)]
             if not bands:
                 continue
             level, notes = A.notes_for(r["title"], r["brand"])
@@ -121,13 +122,15 @@ SUB = ("Every price, every listing for the bands you listed, from Vinted on all 
        "Tap a photo to open the listing.")
 
 
-def main():
-    data = rows()
+def main(data=None, out=OUT, title="Full Band Shirt Hunt",
+         head="Your band list, every price: Vinted every country + Depop", sub=SUB, prefix="f"):
+    data = rows() if data is None else data
+    OUT = out
     OUT.mkdir(parents=True, exist_ok=True)
     sprites.CELL, sprites.PER_SHEET = 120, 200   # fewer sheet files: a publish takes at most 255
     uniq = list({r["url"]: r for r in data}.values())
     uniq = [dict(r) for r in uniq]
-    sprites.build(uniq, OUT / "photos", prefix="f")
+    sprites.build(uniq, OUT / "photos", prefix=prefix)
     sp = {r["url"]: r["sprite"] for r in uniq if r.get("sprite")}
     for r in data:
         r.pop("image", None)
@@ -137,9 +140,9 @@ def main():
     counts = Counter(r["kind"] for r in data)
     kinds = ["Long sleeves (all bands)"] + [k for k, _ in counts.most_common() if k != "Long sleeves (all bands)"]
     page = Path(__file__).with_name("list_page.html").read_text()
-    page = (page.replace("__TITLE__", "Full Band Shirt Hunt")
-            .replace("__HEAD__", json.dumps("Your band list, every price: Vinted every country + Depop"))
-            .replace("__SUB__", json.dumps(SUB)).replace("__KINDS__", json.dumps(["all", *kinds]))
+    page = (page.replace("__TITLE__", title)
+            .replace("__HEAD__", json.dumps(head))
+            .replace("__SUB__", json.dumps(sub)).replace("__KINDS__", json.dumps(["all", *kinds]))
             .replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
     (OUT / "index.html").write_text(page)
     return data
