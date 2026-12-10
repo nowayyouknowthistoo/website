@@ -168,3 +168,17 @@ if __name__ == "__main__":
     d = rows() if "--dry" in sys.argv else main()
     print(len(d), len({r["url"] for r in d}), Counter(r["level"] for r in d), Counter(r["src"] for r in d))
     print(Counter(r["kind"] for r in d).most_common())
+
+
+def vinted_abroad(when):
+    """The Vinted-only rerun (every country site except the US one): data/crawl9 -> output/fresh24_vinted.
+    Its cutoff.json is interpolated between two earlier crawls' newest item ids, since no crawl ran exactly 24h before."""
+    global FILES, CUT, OUT
+    FILES, CUT, OUT = glob.glob("data/crawl9/*.txt"), Path("data/crawl9/cutoff.json"), Path("output/fresh24_vinted")
+    sub = (SUB.replace("__WHEN__", when).replace("__EXTRA__", "")
+           .replace("Sources: Vinted on all of its country sites, Depop US, Poshmark US and eBay US and UK, each searched "
+                    "newest first.", "Source: Vinted only, every country site except the US one (Germany, Czechia, "
+                    "Denmark, Portugal, Ireland, Greece, Australia and the UK sites, which together cover all of "
+                    "Vinted's European countries), searched newest first."))
+    return F.main(rows(), OUT, "Last 24 Hours: Vinted Abroad", "Last 24 hours on Vinted outside the US: Nirvana, "
+                  "Chili Peppers, Soundgarden, grunge, Sub Pop, Sonic Youth, Melvins", sub, prefix="v")
