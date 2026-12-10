@@ -4,8 +4,9 @@ Sub Pop, Sonic Youth and the Melvins, from every Vinted country site, Depop US, 
 Each term was searched newest-first. How "last 24 hours" is decided per site:
   Vinted: item ids rise over time; a listing is kept when its id is above the highest id seen on any page fetched at
           least 24 hours before this crawl (data/crawl8/cutoff.json, written by the planner).
-  eBay:   the results show each listing's start date; kept when it started today or yesterday.
-  Depop and Poshmark show no listing date: the newest-first results are kept when no earlier page showed them.
+  eBay:   the results say "Listed 3h ago"; kept when under 24 hours.
+  Poshmark: listing ids are MongoDB ObjectIds whose first 8 hex digits are the creation time; kept when under 24h.
+  Depop shows no listing date: its newest-first results are kept when no earlier page showed them.
 All prices; nothing is dropped for looking modern.
 
 Usage: python -m inventory_finder.fresh24 [--dry]
@@ -14,6 +15,7 @@ Input: data/crawl8/. Output: output/fresh24/index.html + photos/.
 import glob
 import json
 import re
+import time
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
@@ -26,6 +28,12 @@ OUT = Path("output/fresh24")
 FILES = glob.glob("data/crawl8/*.txt")
 CUT = Path("data/crawl8/cutoff.json")
 TODAY = date.today()
+
+
+def crawl_time():
+    """When the crawl ran (latest fetch, from the tool-result file names' epoch ms): the 24h windows end here."""
+    ms = [int(m.group(1)) for f in FILES if (m := re.search(r"-(\d{13})-", f))]
+    return max(ms) / 1000 if ms else time.time()
 GRUNGE = [
     ("Alice In Chains", r"alice ?in ?chains|layne staley|jar of flies|facelift"),
     ("Pearl Jam", r"pearl ?jam|eddie vedder|vitalogy"),
@@ -66,22 +74,25 @@ def bands_of(title, brand):
 
 
 def ebay(files):
-    """eBay newly-listed results started today or yesterday (eBay shows the start date, no year)."""
-    from .ebay_md import cards
+    """eBay newly-listed results (clothing category) listed in the last 24 hours ("Listed 3h ago")."""
+    from datetime import datetime, timezone
+    from .ebay_html import age_hours, cards
+    now = datetime.fromtimestamp(crawl_time(), timezone.utc).replace(tzinfo=None)
     for r in A.results(files):
         if "ebay." not in r.get("url", ""):
             continue
-        for c in cards(r, TODAY):
-            if not c["price"] or not c["listed"] or c["listed"] < TODAY - timedelta(days=1):
+        for c in cards(r):
+            age = age_hours(c["listed"], now)
+            if not c["price"] or age is None or age >= 24:
                 continue
             uk = c["cur"] == "£"
-            yield {"title": c["title"], "brand": c["brand"], "size": c["size"], "condition": c["cond"],
+            yield {"title": c["title"], "brand": "", "size": "", "condition": c["cond"],
                    "usd": round(c["price"] / A.RATE["£"]) if uk else round(c["price"]),
-                   "local": f"£{c['price']:g}" if uk else "", "image": c.get("image", ""),
+                   "local": f"£{c['price']:g}" if uk else "", "image": c["image"],
                    "src": "eBay UK" if uk else "eBay US",
-                   "where": f"eBay {'UK' if uk else 'US'} · listed {c['listed']:%b %d}"
+                   "where": f"eBay {'UK' if uk else 'US'} · {c['listed']}"
                             + (f" · {c['bids']}" if c["bids"] else "") + (f" · {c['where']}" if c["where"] else ""),
-                   "url": c["url"], "fresh": True}
+                   "url": c["url"]}
 
 
 def rows():
@@ -101,7 +112,13 @@ def rows():
                 if int(lid) <= cut:
                     continue
                 r["where"] = "NEW in the last 24h · " + r["where"]
-            elif r["src"] in ("Depop", "Poshmark US", "Poshmark Canada"):
+            elif r["src"].startswith("Poshmark"):
+                # Poshmark listing ids are MongoDB ObjectIds: the first 8 hex digits are the creation time
+                oid = re.search(r"([0-9a-f]{24})$", r["url"])
+                if not oid or crawl_time() - int(oid.group(1)[:8], 16) > 86400:
+                    continue
+                r["where"] = "NEW in the last 24h · " + r["where"]
+            elif r["src"] == "Depop":
                 if lid in old:
                     continue
                 r["where"] = "Newest on the site, not on any earlier page (no date shown) · " + r["where"]
@@ -126,19 +143,24 @@ SUB = ("Listings from the last 24 hours for Nirvana / Kurt Cobain, Red Hot Chili
        "Youth, the Melvins and the other grunge bands (Alice in Chains, Pearl Jam, Mudhoney, Stone Temple Pilots, "
        "Screaming Trees, Mother Love Bone, Temple of the Dog, Hole, L7, Babes in Toyland, Mad Season, Silverchair, "
        "Tad, Green River), every price, read __WHEN__. Sources: Vinted on all of its country sites, Depop US, "
-       "Poshmark US and eBay US and UK, each searched newest first. <b>Vinted</b> and <b>eBay</b> listings are "
-       "dated: Vinted by item number against a crawl from 24 hours earlier, eBay by its listed date (today or "
-       "yesterday). <b>Depop</b> and <b>Poshmark</b> show no dates, so their newest results that weren't on any "
-       "page I sent you before are included and marked. Nothing is left out for looking modern; you decide. "
-       "<b>Long sleeves (all bands)</b> collects every long sleeve in one tab. The line under each listing gives "
-       "the garment and any 90s sign: <b style=\"color:var(--strong)\">strong</b>, <b style=\"color:var(--maybe)\">"
-       "possible</b>, or <i>looks modern</i>. Prices are the seller's price in USD before fees. Tap a photo to open "
-       "the listing.")
+       "Poshmark US and eBay US and UK, each searched newest first. <b>Vinted</b>, <b>Poshmark</b> and <b>eBay</b> "
+       "listings are dated (Vinted by item number against a crawl from 24 hours earlier, Poshmark by the time inside "
+       "its listing number, eBay by its \"listed 3h ago\"). <b>Depop</b> shows no dates, so its newest results that "
+       "weren't on any page I sent you before are included and marked. Nothing is left out for looking modern; you "
+       "decide. <b>Long sleeves (all bands)</b> collects every long sleeve in one tab; the grunge band is named on "
+       "each card in the Other grunge bands tab. The line under each listing gives the garment and any 90s sign: "
+       "<b style=\"color:var(--strong)\">strong</b>, <b style=\"color:var(--maybe)\">possible</b>, or <i>looks "
+       "modern</i>. Prices are the seller's price in USD before fees. Tap a photo to open the listing.__EXTRA__")
+
+
+EXTRA = ("<br><b>eBay is partial:</b> eBay started blocking the reader after the first few searches, so eBay here covers "
+         "Nirvana (newest 60 in clothing plus the newest across all of eBay), Kurt Cobain, Red Hot Chili Peppers (US), "
+         "Soundgarden and Sub Pop (US) only. Vinted, Poshmark and Depop are complete for every band.")   # "" when complete
 
 
 def main(when="Dec 10, 2026"):
     return F.main(rows(), OUT, "Last 24 Hours: Grunge", "Last 24 hours: Nirvana, Chili Peppers, Soundgarden, "
-                  "grunge, Sub Pop, Sonic Youth, Melvins", SUB.replace("__WHEN__", when), prefix="h")
+                  "grunge, Sub Pop, Sonic Youth, Melvins", SUB.replace("__WHEN__", when).replace("__EXTRA__", EXTRA), prefix="h")
 
 
 if __name__ == "__main__":
