@@ -1,0 +1,182 @@
+<title>Vinted grail search</title>
+<meta name="claude:search" content="A search box that looks through every Vinted country site at once and lists the matching listings in one grid, priciest first. Type a band or shirt, pick the category and sort, and it reads each site through the TinyFish connector, merges repeats and flags vintage clues like old tags, single stitch, promo and crew shirts. Like a meta-search or price comparison for secondhand clothes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a collector
+   IDEA a photocopied gig flyer pinned over a crate of shirts: black ink, safety orange, hard rules
+   PICTURE the results wall itself, fed live by nine site groups shown as a status strip
+   COLOUR newsprint white ground, ink black, safety orange accent, muted grey for chrome
+   TYPE Anton display + Inter text
+   LAYOUT laptop: title left, search bar spanning, options row, site strip, grid; phone: stacked, grid 2-up */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#111110);--ink:light-dark(#111,#f2f1ec);--mute:light-dark(#6a6a66,#a3a29c);--rule:light-dark(#111,#f2f1ec);--card:light-dark(#fff,#1b1b19);--line:light-dark(#dcdcd6,#34342f);--hot:#ff4f00;--hotink:#fff;--ok:light-dark(#0a7a3c,#5ed08f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;border-bottom:4px solid var(--rule);padding-bottom:12px}
+h1{font:400 clamp(40px,6vw,64px)/1.02 Anton,Impact,sans-serif;letter-spacing:.005em;margin:0;text-transform:uppercase}
+header p{margin:0;color:var(--mute);max-width:46ch;font-size:15px}
+form{margin-top:18px}
+.bar{display:flex;gap:10px}
+#q{flex:1;font:600 20px Inter,sans-serif;padding:12px 14px;border:3px solid var(--rule);border-radius:0;background:var(--card);color:var(--ink)}
+#go{font:400 22px Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:0 26px;border:3px solid var(--rule);background:var(--hot);color:var(--hotink);cursor:pointer;min-height:52px}
+#go:hover{filter:brightness(1.08)}#go:active{transform:translateY(1px)}#go:disabled{opacity:.6;cursor:progress}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;align-items:center;font-size:15px}
+.opts label{display:flex;gap:6px;align-items:center;white-space:nowrap}
+select,input[type=number],#filt{font:15px Inter,sans-serif;padding:7px 8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+input[type=number]{width:6.5em}
+#sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:16px}
+.site{display:flex;justify-content:space-between;gap:6px;align-items:center;border:1.5px solid var(--line);padding:6px 9px;font-size:13px;cursor:pointer;user-select:none;background:var(--card)}
+.site input{accent-color:var(--hot);margin:0}
+.site b{font-weight:600}.site .st{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.site.done .st{color:var(--ok)}.site.err .st{color:var(--bad)}.site.run{border-color:var(--hot)}
+.site.off{opacity:.45}
+#msg{margin-top:14px;padding:10px 12px;border-left:5px solid var(--hot);background:var(--card);font-size:15px}
+#msg:empty{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;border-top:1.5px solid var(--line);padding-top:12px;margin-top:18px}
+.tools .count{font:400 26px Anton,Impact,sans-serif;letter-spacing:.02em}
+.tools .count small{font:14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.tools .r{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--rule)}
+.ph{aspect-ratio:4/5;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--line) 60%,transparent) 0 6px,transparent 6px 14px);position:relative;display:grid;place-items:center;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph span{font:400 28px Anton,Impact,sans-serif;color:var(--mute);text-align:center;padding:8px}
+.ph .usd{position:absolute;left:0;bottom:0;background:var(--hot);color:var(--hotink);font:400 22px Anton,Impact,sans-serif;padding:3px 9px;letter-spacing:.02em}
+.body{padding:10px 11px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.t{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.m{font-size:13px;color:var(--mute)}
+.cues{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.cue{font-size:12.5px;border:1.5px solid var(--hot);padding:1px 6px;font-weight:600}
+.cue.tag{border-color:var(--line)}
+.where{margin-top:auto;padding-top:6px;font-size:13px;color:var(--mute)}
+.links{margin-top:20px;font-size:14px;color:var(--mute)}
+.links a{color:var(--ink);margin-right:10px;white-space:nowrap}
+#more{display:block;margin:22px auto 0;font:400 20px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:10px 26px;border:3px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.empty{border:3px dashed var(--line);padding:28px;text-align:center;color:var(--mute);margin-top:14px}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){.bar{flex-direction:column}#go{min-height:50px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ph .usd{font-size:18px}.t{font-size:14px}}
+</style>
+
+<header class="band"><div class="wrap">
+  <h1>Vinted grail search</h1>
+  <p>Searches all nine Vinted site groups (27 countries) at once and puts every listing in one wall, priciest first.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<form id="f" autocomplete="off">
+  <div class="bar"><input id="q" type="search" placeholder="e.g. nirvana in utero 1993" aria-label="Search" required><button id="go" type="submit">Search</button></div>
+  <div class="opts">
+    <label>Category <select id="cat"><option value="clothes">Men's + women's clothing</option><option value="all">Everything</option></select></label>
+    <label>Order <select id="order"><option value="price_high_to_low">Priciest first</option><option value="newest_first">Newest first</option><option value="price_low_to_high">Cheapest first</option><option value="relevance">Most relevant</option></select></label>
+    <label>Pages per site <select id="pages"><option>1</option><option>2</option><option>3</option></select></label>
+  </div>
+  <div id="sites"></div>
+</form>
+<div id="msg" role="status"></div>
+
+<div class="tools">
+  <div class="count" id="count">0<small>listings</small></div>
+  <div class="r">
+    <input id="filt" type="search" placeholder="Filter results" aria-label="Filter results">
+    <label>$ <input id="lo" type="number" min="0" placeholder="min" aria-label="Minimum price in US dollars"></label>
+    <label>to <input id="hi" type="number" min="0" placeholder="max" aria-label="Maximum price in US dollars"></label>
+    <label><input id="cueonly" type="checkbox"> vintage clues only</label>
+    <label>Sort <select id="sort"><option value="usd">Price high-low</option><option value="usdl">Price low-high</option><option value="seen">As found</option></select></label>
+  </div>
+</div>
+<div id="grid"></div>
+<div class="empty" id="empty">Type a search and press <b>Search</b>. Each site group is read once per page through your TinyFish connector; repeats across countries are merged.</div>
+<button id="more" hidden>Load the next page from every site</button>
+<div class="links" id="links"></div>
+</div></main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Reads Vinted through your TinyFish connector: one fetch per site per page (9 for a full search), counted against your TinyFish allowance. Prices are the seller's price, converted to US dollars at approximate December 2026 rates; open the listing for the exact price and shipping. Photos open on Vinted.</div></footer>
+
+<script>
+{
+const SITES=[["de","EU West","EUR","Germany, France, Spain, Italy, Netherlands, Belgium, Austria, Luxembourg"],["cz","EU Central","CZK","Czechia, Poland, Hungary, Romania, Croatia, Slovakia, Slovenia"],["dk","Nordic & Baltic","DKK","Denmark, Sweden, Finland, Estonia, Latvia, Lithuania"],["ie","Ireland","EUR","Ireland"],["pt","Portugal","EUR","Portugal"],["gr","Greece","EUR","Greece"],["co.uk","UK","GBP","United Kingdom"],["com","USA","USD","United States"],["com.au","Australia","AUD","Australia"]];
+const RATE={"€":0.92584,"A$":1.5225,"Kč":22.589,"kr":6.9189,"£":0.75,"$":1};
+const CUES=[[/poster ?print|jeff ross/i,"poster print"],[/sounds mag/i,"Sounds Magazine"],[/prototype|sample/i,"prototype / sample"],[/promo/i,"promo"],[/backstage pass|\bsogo\b/i,"Backstage Pass"],[/\bacme\b/i,"Acme"],[/muddy banks/i,"Muddy Banks"],[/sea ?horse/i,"seahorse"],[/pagan cross/i,"Pagan Cross"],[/\bcrew\b(?! ?neck| ?sweat)|\bstaff\b|all access/i,"crew / staff"],[/bootleg/i,"bootleg"],[/single ?stitch/i,"single stitch"],[/\b(tour|concert)\b/i,"tour"],[/\b19[89]\d\b|\b(80|90)'?s\b|\bvtg 9\d/i,"says 80s/90s"],[/tag ?(cut|removed|missing)|no tag/i,"tag removed"]];
+const TAGS=/\b(brockum|giant|tultex|screen ?stars|oneita|winterland|stedman|hanes beefy|fruit of the loom|anvil|signal|jerzees|murina|rockware|the house)\b/i;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let mcp=null,mcpTried=false,items=new Map(),seq=0,page=0,busy=false,stopAll=false,fetched=0;
+const state={};
+SITES.forEach(([s])=>state[s]={on:true,st:"ready",cls:""});
+try{const sv=JSON.parse(localStorage.getItem("vgs")||"{}");if(sv.q)$("q").value=sv.q;["cat","order","pages"].forEach(k=>{if(sv[k])$(k).value=sv[k]});if(sv.off)sv.off.forEach(s=>{if(state[s])state[s].on=false})}catch(e){}
+function drawSites(){$("sites").innerHTML=SITES.map(([s,n,,c])=>{const x=state[s];return `<label class="site ${x.on?"":"off"} ${x.cls}" title="${esc(c)}"><span><input type="checkbox" data-s="${s}" ${x.on?"checked":""}> <b>${esc(n)}</b></span><span class="st">${esc(x.on?x.st:"off")}</span></label>`}).join("")}
+$("sites").addEventListener("change",e=>{const s=e.target.dataset.s;if(s){state[s].on=e.target.checked;drawSites();save()}});
+function save(){try{localStorage.setItem("vgs",JSON.stringify({q:$("q").value,cat:$("cat").value,order:$("order").value,pages:$("pages").value,off:SITES.map(r=>r[0]).filter(s=>!state[s].on)}))}catch(e){}}
+function vurl(s,cur,q,p){const cat=$("cat").value==="clothes"?"&catalog[]=5&catalog[]=1904":"";return `https://www.vinted.${s}/catalog?search_text=${encodeURIComponent(q)}${cat}&currency=${cur}&order=${$("order").value}&page=${p}`}
+function drawLinks(){const q=$("q").value.trim();$("links").innerHTML=q?"Open this search on Vinted: "+SITES.map(([s,n,cur])=>`<a href="${esc(vurl(s,cur,q,1))}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join(""):""}
+function parse(text,site){
+  const doc=new DOMParser().parseFromString(text,"text/html"),out=[];
+  const href={};doc.querySelectorAll('a[data-testid$="--overlay-link"]').forEach(a=>{const m=a.dataset.testid.match(/product-item-id-(\d+)/);if(m)href[m[1]]=(a.getAttribute("href")||"").split("?")[0]});
+  doc.querySelectorAll('img[data-testid$="--image--img"]').forEach(img=>{
+    const m=img.dataset.testid.match(/product-item-id-(\d+)/);if(!m)return;const id=m[1],alt=img.getAttribute("alt")||"";
+    const pm=alt.match(/([\d.]+)\s*([^\d\s,][^,]*?),\s*[\d.]+\s*[^,]*$/);const head=pm?alt.slice(0,pm.index).replace(/[,\s]+$/,""):alt;
+    const f={};for(const x of head.matchAll(/(?:^|, )([^\W\d_][\wÀ-ſ]*): ([^,]+)/g))f[x[1].toLowerCase()]=x[2].trim();
+    const cut=head.search(/, (?:brand|marke|condition|zustand|size|größe): /);
+    let cur=pm?pm[2].trim().replace(/\.$/,""):"";const price=pm?parseFloat(pm[1]):null;
+    out.push({id,title:cut>0?head.slice(0,cut):head,brand:f.brand||f.marke||"",cond:f.condition||f.zustand||"",size:f.size||f["größe"]||"",price,cur,usd:price!=null&&RATE[cur]?Math.round(price/RATE[cur]):null,img:img.getAttribute("src")||"",path:href[id]||`/items/${id}`,site})});
+  return out}
+function cuesOf(it){const t=`${it.title} ${it.brand}`,c=CUES.filter(([r])=>r.test(t)).map(x=>x[1]);const tg=t.match(TAGS);return {c,tag:tg?tg[1]:""}}
+function say(html){$("msg").innerHTML=html}
+function render(){
+  const fq=$("filt").value.trim().toLowerCase(),lo=+$("lo").value||0,hi=+$("hi").value||Infinity,co=$("cueonly").checked,so=$("sort").value;
+  let list=[...items.values()].filter(it=>(!fq||`${it.title} ${it.brand} ${it.size}`.toLowerCase().includes(fq))&&(it.usd==null||(it.usd>=lo&&it.usd<=hi))&&(!co||it.cues.c.length||it.cues.tag));
+  if(so==="usd")list.sort((a,b)=>(b.usd??-1)-(a.usd??-1));else if(so==="usdl")list.sort((a,b)=>(a.usd??1e9)-(b.usd??1e9));else list.sort((a,b)=>a.seq-b.seq);
+  $("count").innerHTML=`${list.length.toLocaleString()}<small>${list.length===items.size?"listings":"of "+items.size.toLocaleString()+" listings"}</small>`;
+  $("empty").hidden=items.size>0;
+  $("grid").innerHTML=list.slice(0,600).map(it=>{const names=it.sites.map(s=>SITES.find(r=>r[0]===s)[1]).join(", ");
+    const img=/^https:\/\//.test(it.img)?`<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:"";
+    return `<a class="card" href="https://www.vinted.${esc(it.sites[0])}${esc(it.path)}" target="_blank" rel="noopener"><div class="ph"><span>${esc((it.brand||it.title).slice(0,22))}</span>${img}<div class="usd">${it.usd!=null?"$"+it.usd.toLocaleString():"?"}</div></div><div class="body"><div class="t">${esc(it.title)}</div><div class="m">${esc([it.brand,it.size&&"size "+it.size,it.cond].filter(Boolean).join(" · "))}</div><div class="m">${it.price!=null?esc(it.price.toLocaleString()+" "+it.cur):""}</div><div class="cues">${it.cues.c.map(c=>`<span class="cue">${esc(c)}</span>`).join("")}${it.cues.tag?`<span class="cue tag">${esc(it.cues.tag)} tag</span>`:""}</div><div class="where">Vinted ${esc(names)}</div></div></a>`}).join("")+(list.length>600?`<div class="empty" style="grid-column:1/-1">Showing the first 600. Narrow with the filter or price boxes.</div>`:"")}
+["filt","lo","hi","cueonly","sort"].forEach(id=>$(id).addEventListener("input",render));
+function explain(e){const c=e&&e.code;return ({server_not_connected:"TinyFish isn't connected to your Claude account. Add or connect it in claude.ai Settings → Connectors, then search again.",needs_reauth:"Your TinyFish connector needs signing in again: reconnect it in claude.ai Settings → Connectors.",not_in_manifest:"TinyFish isn't allowed for this page. Allow it from the page's Permissions menu, then search again.",blocked_by_policy:"TinyFish's fetch tool isn't available to this page for your account.",approval_required:"The search needs your approval to use TinyFish. Press Search again and choose Allow.",selection_required:"You have more than one TinyFish connector: pick one when Claude asks, then search again.",held_export:(e.message||"Connectors can't run on this copy of the page."),not_granted:"Connectors aren't available in this view."})[c]||null}
+async function fetchSite(s,cur,q,p,sel){
+  const input={urls:[vurl(s,cur,q,p)],format:"html",include_selectors:sel,per_url_timeout_ms:45000,purpose:"Read one Vinted search results page to list matching secondhand listings"};
+  const r=await mcp.callTool("TinyFish","fetch_content",input,{cache:{staleTime:600000,gcTime:1800000}});
+  let pl=r.payload;if(typeof pl==="string"){try{pl=JSON.parse(pl)}catch(e){}}
+  return pl}
+async function runSite(s,cur,q,p){
+  const x=state[s];x.st=`page ${p}…`;x.cls="run";drawSites();
+  let pl;
+  try{pl=await fetchSite(s,cur,q,p,["[data-testid='grid-item']"])}
+  catch(e){
+    if(e.code==="response_too_large"){try{pl=await fetchSite(s,cur,q,p,["img[data-testid$='--image--img']","a[data-testid$='--overlay-link']"])}catch(e2){e=e2}}
+    else if(e.code==="server_unavailable"||(e.retryable&&e.code==="upstream_error")){await new Promise(r=>setTimeout(r,(e.retryAfterMs||1500)+Math.random()*800));try{pl=await fetchSite(s,cur,q,p,["[data-testid='grid-item']"])}catch(e2){e=e2}}
+    if(!pl){const m=explain(e),allow=/allowance|limit/i.test((e.message||"")+JSON.stringify(e.result||""));
+      if(m||allow){stopAll=true;say(esc(allow?"TinyFish says your fetch allowance is used up for now. Searching stopped; it resets at 00:00 UTC. Results so far stay below, and the links at the bottom open the search on each Vinted site.":m))}
+      x.st=e.code==="tool_error"?"failed":"error";x.cls="err";drawSites();return}}
+  if(pl&&(pl.reason==="free_allowance_exhausted"||/allowance/i.test(pl.error||""))){stopAll=true;say("TinyFish says your free fetch allowance is used up for today (it resets at 00:00 UTC). Searching stopped and nothing was charged by this page. Results so far stay below, and the links at the bottom open the search on each Vinted site.");x.st="stopped";x.cls="err";drawSites();return}
+  fetched++;
+  const res=(pl&&pl.results)||[],errs=(pl&&pl.errors)||[];
+  if(!res.length){x.st=errs.some(z=>z.error==="selector_not_matched")?"0 found":"no answer";x.cls=x.st==="0 found"?"done":"err";drawSites();return}
+  let n=0;for(const it of parse(res[0].text||"",s)){const had=items.get(it.id);if(had){if(!had.sites.includes(s))had.sites.push(s)}else{it.sites=[s];it.seq=seq++;it.cues=cuesOf(it);items.set(it.id,it)}n++}
+  x.n=(p===1?0:x.n||0)+n;x.st=`${x.n} found`;x.cls="done";x.full=n>=80;drawSites();render()}
+async function search(next){
+  const q=$("q").value.trim();if(!q||busy)return;save();drawLinks();
+  if(!mcpTried){mcpTried=true;say("Connecting to TinyFish…");mcp=await window.claude?.use?.("mcp").catch(()=>null)??null}
+  if(!mcp){say("This view can't use connectors, so it can't read Vinted for you. Open the page on claude.ai with your TinyFish connector, or use the links at the bottom to run the same search on each Vinted site.");return}
+  busy=true;stopAll=false;$("go").disabled=true;$("more").hidden=true;say("");
+  if(!next){items=new Map();seq=0;page=0;render()}
+  const per=+$("pages").value,from=page+1,to=next?page+1:per;
+  const jobs=[];for(let p=from;p<=to;p++)for(const [s,,cur] of SITES)if(state[s].on&&(p===1||state[s].full))jobs.push([s,cur,p]);
+  if(!next)SITES.forEach(([s])=>{if(state[s].on){state[s].st="waiting";state[s].cls=""}});drawSites();
+  let i=0;const worker=async()=>{while(i<jobs.length&&!stopAll){const [s,cur,p]=jobs[i++];if(p>1&&!state[s].full)continue;await runSite(s,cur,q,p)}};
+  await Promise.all([worker(),worker(),worker()]);
+  page=to;busy=false;$("go").disabled=false;
+  $("more").hidden=stopAll||!SITES.some(([s])=>state[s].on&&state[s].full);
+  if(!stopAll&&!$("msg").textContent)say(`Read ${jobs.length} page${jobs.length===1?"":"s"}; ${items.size.toLocaleString()} different listings. Sites marked green answered.`)}
+$("f").addEventListener("submit",e=>{e.preventDefault();search(false)});
+$("more").addEventListener("click",()=>search(true));
+$("q").addEventListener("input",drawLinks);["cat","order"].forEach(id=>$(id).addEventListener("change",()=>{drawLinks();save()}));
+drawSites();drawLinks();render();
+window.__vgs={parse,render,items:()=>items};
+}
+</script>
