@@ -105,7 +105,7 @@ const CUES=[[/poster ?print|jeff ross/i,"poster print"],[/sounds mag/i,"Sounds M
 const TAGS=/\b(brockum|giant|tultex|screen ?stars|oneita|winterland|stedman|hanes beefy|fruit of the loom|anvil|signal|jerzees|murina|rockware|the house)\b/i;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let mcp=null,mcpTried=false,items=new Map(),seq=0,page=0,busy=false,stopAll=false,fetched=0;
+let lastErr="",mcp=null,mcpTried=false,items=new Map(),seq=0,page=0,busy=false,stopAll=false,fetched=0;
 const state={};
 SITES.forEach(([s])=>state[s]={on:true,st:"ready",cls:""});
 try{const sv=JSON.parse(localStorage.getItem("vgs")||"{}");if(sv.q)$("q").value=sv.q;["cat","order","pages"].forEach(k=>{if(sv[k])$(k).value=sv[k]});if(sv.off)sv.off.forEach(s=>{if(state[s])state[s].on=false})}catch(e){}
@@ -153,17 +153,19 @@ async function runSite(s,cur,q,p){
     if(!pl){const m=explain(e),allow=/allowance|limit/i.test((e.message||"")+JSON.stringify(e.result||""));
       if(m||allow){stopAll=true;say(esc(allow?"TinyFish says your fetch allowance is used up for now. Searching stopped; it resets at 00:00 UTC. Results so far stay below, and the links at the bottom open the search on each Vinted site.":m))}
       x.st=e.code==="tool_error"?"failed":"error";x.cls="err";drawSites();return}}
-  if(pl&&(pl.reason==="free_allowance_exhausted"||/allowance/i.test(pl.error||""))){stopAll=true;say("TinyFish says your free fetch allowance is used up for today (it resets at 00:00 UTC). Searching stopped and nothing was charged by this page. Results so far stay below, and the links at the bottom open the search on each Vinted site.");x.st="stopped";x.cls="err";drawSites();return}
+  const raw=typeof pl==="string"?pl:JSON.stringify(pl??"");
+  if(/free_allowance|daily free|allowance/i.test(raw)){stopAll=true;say("TinyFish says your free fetch allowance is used up for today (it resets at 00:00 UTC). Searching stopped and nothing was charged by this page. Results so far stay below, and the links at the bottom open the search on each Vinted site.");x.st="stopped";x.cls="err";drawSites();return}
   fetched++;
   const res=(pl&&pl.results)||[],errs=(pl&&pl.errors)||[];
+  if(!res.length&&!errs.some(z=>z.error==="selector_not_matched"))lastErr=raw.slice(0,300);
   if(!res.length){x.st=errs.some(z=>z.error==="selector_not_matched")?"0 found":"no answer";x.cls=x.st==="0 found"?"done":"err";drawSites();return}
   let n=0;for(const it of parse(res[0].text||"",s)){const had=items.get(it.id);if(had){if(!had.sites.includes(s))had.sites.push(s)}else{it.sites=[s];it.seq=seq++;it.cues=cuesOf(it);items.set(it.id,it)}n++}
   x.n=(p===1?0:x.n||0)+n;x.st=`${x.n} found`;x.cls="done";x.full=n>=80;drawSites();render()}
 async function search(next){
   const q=$("q").value.trim();if(!q||busy)return;save();drawLinks();
-  if(!mcpTried){mcpTried=true;say("Connecting to TinyFish…");mcp=await window.claude?.use?.("mcp").catch(()=>null)??null}
+  if(!mcpTried){mcpTried=true;say("Connecting to TinyFish…");const slow=setTimeout(()=>say("Still connecting to TinyFish. If Claude is showing a permission prompt, choose Allow."),12000);mcp=await window.claude?.use?.("mcp").catch(()=>null)??null;clearTimeout(slow)}
   if(!mcp){say("This view can't use connectors, so it can't read Vinted for you. Open the page on claude.ai with your TinyFish connector, or use the links at the bottom to run the same search on each Vinted site.");return}
-  busy=true;stopAll=false;$("go").disabled=true;$("more").hidden=true;say("");
+  busy=true;stopAll=false;lastErr="";$("go").disabled=true;$("more").hidden=true;say("");
   if(!next){items=new Map();seq=0;page=0;render()}
   const per=+$("pages").value,from=page+1,to=next?page+1:per;
   const jobs=[];for(let p=from;p<=to;p++)for(const [s,,cur] of SITES)if(state[s].on&&(p===1||state[s].full))jobs.push([s,cur,p]);
@@ -172,7 +174,8 @@ async function search(next){
   await Promise.all([worker(),worker(),worker()]);
   page=to;busy=false;$("go").disabled=false;
   $("more").hidden=stopAll||!SITES.some(([s])=>state[s].on&&state[s].full);
-  if(!stopAll&&!$("msg").textContent)say(`Read ${jobs.length} page${jobs.length===1?"":"s"}; ${items.size.toLocaleString()} different listings. Sites marked green answered.`)}
+  if(!stopAll&&!items.size&&lastErr)say("No Vinted pages came back. TinyFish answered: "+esc(lastErr));
+  else if(!stopAll&&!$("msg").textContent)say(`Read ${jobs.length} page${jobs.length===1?"":"s"}; ${items.size.toLocaleString()} different listings. Sites marked green answered.`)}
 $("f").addEventListener("submit",e=>{e.preventDefault();search(false)});
 $("more").addEventListener("click",()=>search(true));
 $("q").addEventListener("input",drawLinks);["cat","order"].forEach(id=>$(id).addEventListener("change",()=>{drawLinks();save()}));
