@@ -81,6 +81,9 @@ def junk(title, brand=""):
     return bool(NOT_APPAREL.search(t) or BAD_WORD.search(t) or BAD_BRAND.search(brand or ""))
 
 
+from .grail_cues import cues as grail_cues
+
+
 def notes_for(title, brand, extra=()):
     level, ev, tag = V.label(title, brand)
     notes = [next(k for k, p in KIND if re.search(p, title, re.I))]
@@ -91,6 +94,8 @@ def notes_for(title, brand, extra=()):
             notes.append(note)
     if TAG_GONE.search(title):
         notes.append("tag removed")
+    low = " ".join(notes).lower()
+    notes += [f"grail cue: {c}" for c in grail_cues(title) if c.split(" tag")[0].lower() not in low]
     return level, notes + list(extra)
 
 
