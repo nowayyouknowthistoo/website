@@ -70,8 +70,13 @@ def bands_of(title, brand):
     main = [n for n, p in MAIN_RE if p.search(text)]
     if "Kurt Cobain" in main and "Nirvana" not in main:
         main.append("Nirvana")
+    main += [n for n, p in EXTRA if p.search(title) and not (n == "Metallica" and F.NOT_METALLICA.search(title))]
     other = [n for n, p in OTHER if p.search(title)]
     return main, other
+
+
+SKIP_SEEN = False   # rerun(): also leave out Vinted listings already on an earlier page
+EXTRA = []   # more bands with their own tabs (rerun() fills this from full_hunt.BANDS)
 
 
 def rows(stats=None):
@@ -88,7 +93,7 @@ def rows(stats=None):
             seen.add(r["url"])
             lid = A.listing_id(r["url"])
             if r["src"] == "Vinted":
-                if int(lid) <= cut:
+                if int(lid) <= cut or (SKIP_SEEN and lid in old):
                     continue
                 r["where"] = "NEW in the last 24h · " + r["where"]
             else:
@@ -97,6 +102,8 @@ def rows(stats=None):
                 r["where"] = "Newest on Depop, not on any earlier page (Depop shows no date) · " + r["where"]
             main, other = bands_of(r["title"], r["brand"])
             if not main and not other:
+                continue
+            if main == ["Grateful Dead (under $60)"] and r["usd"] > 60:
                 continue
             stats["new for these bands"] += 1
             level, notes = A.notes_for(r["title"], r["brand"])
@@ -164,7 +171,51 @@ def main(when):
     return d, stats
 
 
+RERUN_SUB = ("Vinted only, every country site, newest first, read __WHEN__: only listings that weren't on any page "
+             "you've already seen. Nirvana / Kurt Cobain, Red Hot Chili Peppers, Soundgarden and Smashing Pumpkins: "
+             "what came in since the last run. The rest of your band list (Metallica, Nine Inch Nails, Foo Fighters, "
+             "Pixies, The Cure, Rage Against the Machine, Radiohead, Marilyn Manson, The Offspring, Dead Kennedys, "
+             "Grateful Dead under $60, Dinosaur Jr, Meat Puppets, Lollapalooza, The Smiths / Morrissey, Helmet, Lush, "
+             "The Sundays, Cocteau Twins, Freaknik, Mosquitohead): the last 24 hours; Metallica's big sites are "
+             "covered for about the newest 400 listings each. <b>Kept:</b> listings whose title or tag brand shows a "
+             "90s sign. <b>Moved to the Dropped tabs</b> (not in All): __DROPS__. The tag check reads the title and "
+             "brand only (it can't see the tag photo), so check the neck tag before buying. The line under each "
+             "listing gives the garment and the 90s sign: <b style=\"color:var(--strong)\">strong</b> or "
+             "<b style=\"color:var(--maybe)\">possible</b>. Prices are the seller's price in USD before fees. Tap a "
+             "photo to open the listing.")
+
+
+def rerun(when):
+    """Dec 12 rerun: Vinted only (data/crawl15), main bands since crawl14 plus the rest of full_hunt's band list."""
+    global FILES, CUT, OUT, EXTRA, SUB, SKIP_SEEN
+    SKIP_SEEN = True
+    FILES, CUT, OUT = glob.glob("data/crawl15/*.txt"), Path("data/crawl15/cutoff.json"), Path("output/fresh_rerun")
+    have = {n for n, _ in MAIN} | {n for n, _ in OTHER} | {"Alice In Chains"}
+    EXTRA = [(n, p) for n, p in F.BAND_RE if n not in have]
+    SUB = RERUN_SUB
+    stats = Counter()
+    d = rows(stats)
+    drops = (f"{stats['printed tag / modern blank / reprint']:,} with a printed tag, tagless or modern blank, reprint or "
+             f"2000s date; {stats['modern']:,} modern by brand or title; {stats['no 90s sign']:,} with no 90s sign in "
+             f"the title or tag; {stats['not band merch']:,} not band merch, of {stats['new for these bands']:,} new "
+             f"listings for these bands")
+    F.main(d, OUT, "Vinted: New Since Last Run", "Vinted, new since last run: 90s only, your bands", 
+           SUB.replace("__WHEN__", when).replace("__DROPS__", drops), prefix="r")
+    page = (OUT / "index.html").read_text()
+    m = re.search(r",KINDS=(\[[^\]]*\]),DATA=", page)
+    kinds = json.loads(m.group(1))
+    page = page.replace("FIRST=DATA.map(r=>!SEEN.has(r.url)", 'FIRST=DATA.map(r=>!r.kind.startsWith("Dropped")&&!SEEN.has(r.url)', 1)
+    new = [k for k in kinds if not k.startswith(DROP)] + sorted(k for k in kinds if k.startswith(DROP))
+    page = page[:m.start(1)] + json.dumps(new) + page[m.end(1):]
+    (OUT / "index.html").write_text(page)
+    return d, stats
+
+
 if __name__ == "__main__":
+    if "--rerun" in sys.argv:
+        d, st = rerun(sys.argv[-1])
+        print(st, Counter(r["kind"] for r in d).most_common())
+        sys.exit()
     st = Counter()
     d = rows(st) if "--dry" in sys.argv else main(sys.argv[-1])[0]
     print(st)
