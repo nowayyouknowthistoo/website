@@ -75,6 +75,8 @@ def bands_of(title, brand):
     return main, other
 
 
+TAG = "NEW in the last 24h"   # today_90s: "Listed today"
+MARK_SEEN = False   # today_90s: say on each Vinted listing whether an earlier page already showed it
 ALL_TIME = False   # alltime_90s: no date cut, nothing skipped for having been shown before
 SKIP_SEEN = False   # rerun(): also leave out Vinted listings already on an earlier page
 EXTRA = []   # more bands with their own tabs (rerun() fills this from full_hunt.BANDS)
@@ -98,7 +100,11 @@ def rows(stats=None):
             elif r["src"] == "Vinted":
                 if int(lid) <= cut or (SKIP_SEEN and lid in old):
                     continue
-                r["where"] = "NEW in the last 24h · " + r["where"]
+                r["where"] = TAG + " · " + r["where"]
+                if MARK_SEEN and lid in old:
+                    r["where"] = "already on an earlier page · " + r["where"]
+                elif MARK_SEEN:
+                    r["where"] = "NOT SEEN BEFORE · " + r["where"]
             else:
                 if lid in old:
                     continue
