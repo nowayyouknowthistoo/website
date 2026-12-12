@@ -75,14 +75,15 @@ def bands_of(title, brand):
     return main, other
 
 
+ALL_TIME = False   # alltime_90s: no date cut, nothing skipped for having been shown before
 SKIP_SEEN = False   # rerun(): also leave out Vinted listings already on an earlier page
 EXTRA = []   # more bands with their own tabs (rerun() fills this from full_hunt.BANDS)
 
 
 def rows(stats=None):
     stats = stats if stats is not None else Counter()
-    cut = json.loads(CUT.read_text())["id"]
-    old = A.shown_before(skip=OUT)
+    cut = 0 if ALL_TIME else json.loads(CUT.read_text())["id"]
+    old = set() if ALL_TIME else A.shown_before(skip=OUT)
     out, seen = [], set()
     for gen in (A.vinted, A.depop):
         for r in gen(FILES):
@@ -92,7 +93,9 @@ def rows(stats=None):
                 continue
             seen.add(r["url"])
             lid = A.listing_id(r["url"])
-            if r["src"] == "Vinted":
+            if ALL_TIME:
+                pass
+            elif r["src"] == "Vinted":
                 if int(lid) <= cut or (SKIP_SEEN and lid in old):
                     continue
                 r["where"] = "NEW in the last 24h · " + r["where"]
