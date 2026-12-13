@@ -36,18 +36,18 @@ SUB = ("Vinted (every country site for the five main bands; the big four sites, 
        "open the listing.")
 
 
-def main(when):
+def main(when, title="Today So Far: 90s Only", head="Today so far, 90s only: Nirvana, Chili Peppers, Soundgarden, "
+         "Smashing Pumpkins and the rest", tag="Listed today", prefix="t"):
     T.setup()
-    N.ALL_TIME, N.MARK_SEEN, N.TAG = False, True, "Listed today"
+    N.ALL_TIME, N.MARK_SEEN, N.TAG = False, True, tag
     N.FILES, N.CUT, N.OUT = FILES, CUT, OUT
     stats = Counter()
     d = N.rows(stats)
     drops = (f"{stats['printed tag / modern blank / reprint']:,} with a printed tag, tagless or modern blank, reprint or "
              f"2000s date; {stats['modern']:,} modern by brand or title; {stats['no 90s sign']:,} with no 90s sign in "
              f"the title or tag; {stats['not band merch']:,} not band merch, of {stats['new for these bands']:,} "
-             f"listings today for these bands")
-    F.main(d, OUT, "Today So Far: 90s Only", "Today so far, 90s only: Nirvana, Chili Peppers, Soundgarden, Smashing "
-           "Pumpkins and the rest", SUB.replace("__WHEN__", when).replace("__DROPS__", drops), prefix="t")
+             f"new listings for these bands")
+    F.main(d, OUT, title, head, SUB.replace("__WHEN__", when).replace("__DROPS__", drops), prefix=prefix)
     page = (OUT / "index.html").read_text()
     m = re.search(r",KINDS=(\[[^\]]*\]),DATA=", page)
     kinds = json.loads(m.group(1))
@@ -61,8 +61,21 @@ def main(when):
     return d, stats
 
 
+LAST15_SUB = SUB.replace("everything listed since midnight UTC today", "everything listed in the last 15 hours "
+                         "(item numbers past an id interpolated from the Dec 12 and Dec 13 crawls, data/crawl18/cut15h.json)")
+
+
+def last15(when):
+    """Dec 13: the last 15 hours (data/crawl17 + data/crawl18), same bands and rules as main()."""
+    global FILES, CUT, OUT, SUB
+    FILES = [f for d in (17, 18) for f in glob.glob(f"data/crawl{d}/*.txt")]
+    CUT, OUT, SUB = Path("data/crawl18/cut15h.json"), Path("output/last15h_90s"), LAST15_SUB
+    return main(when, title="Last 15 Hours: 90s Only", head="Last 15 hours, 90s only: Nirvana, Chili Peppers, "
+                "Soundgarden, Smashing Pumpkins and the rest", tag="Listed in the last 15h", prefix="h")
+
+
 if __name__ == "__main__":
-    d, st = main(sys.argv[-1])
+    d, st = last15(sys.argv[-1]) if "--15h" in sys.argv else main(sys.argv[-1])
     print(st)
     print(Counter(r["kind"] for r in d).most_common())
     print(Counter(r["where"].split(" · ")[0] for r in d if not r["kind"].startswith(N.DROP)))
