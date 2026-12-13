@@ -166,7 +166,8 @@ def poshmark(files=None):
             if not (href and title and price) or href.group(1) in seen:
                 continue
             seen.add(href.group(1))
-            img = re.search(r'<img alt="[^"]*" class="[^"]*" src="([^"]+)"', t)
+            img = re.search(r'<img alt="[^"]*" class="[^"]*" src="([^"]+)"', t) or \
+                re.search(r'<img [^>]*data-src="(https://di2ponv0v5otw[^"]+)"', t)   # lazy-loaded tiles
             size = re.search(r'tile-grid-redesign__size">([^<]+)<', t)
             p = float(price.group(1).replace(",", ""))
             nwt = re.search(r'aria-label="(NWT|Boutique)"', t)

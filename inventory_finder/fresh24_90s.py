@@ -53,7 +53,7 @@ PRINTED = re.compile(r"(?<!cut )(?<!removed )\btag ?less\b(?! ?\(?cut| ?\(?remov
 # "Kurt Cobain style" knitwear, cardigans and glasses (not band merch), unless the title also says Nirvana
 STYLE = re.compile(r"sweater|sweter|sweat ?er|knit|cardigan|pull\b|jumper|mohair|flannel|glasses|sunglasses|strick|"
                    r"pullover|grandpa|jacket|jacke", re.I)
-NOT_BAND = re.compile(r"breeders'? ?cup|churchill downs", re.I)
+NOT_BAND = re.compile(r"breeders'? ?cup|churchill downs|race for the cure|cure for (the|a|cancer)\b", re.I)
 PRINTED_BRAND = re.compile(r"gildan|next ?level|bella|canvas|comfort colou?rs|port ?(&|and) ?company|^district|"
                            r"\bdelta\b|alstyle|rock ?off|amplified|bravado|merch ?traffic|h ?& ?m|primark|zara|pull ?&|"
                            r"bershka|shein|uniqlo|divided|cotton ?on|new yorker|sinsay|reserved|c ?& ?a\b|stradivarius|"
@@ -80,14 +80,16 @@ MARK_SEEN = False   # today_90s: say on each Vinted listing whether an earlier p
 ALL_TIME = False   # alltime_90s: no date cut, nothing skipped for having been shown before
 SKIP_SEEN = False   # rerun(): also leave out Vinted listings already on an earlier page
 EXTRA = []   # more bands with their own tabs (rerun() fills this from full_hunt.BANDS)
+SOURCES = None   # listing generators to read (default: Vinted and Depop); allapps_90s adds Poshmark and Mercari
+WHEN = None   # allapps_90s: fn(row, earlier-page ids) -> keep?, replacing the Vinted id / Depop seen-before rules
 
 
 def rows(stats=None):
     stats = stats if stats is not None else Counter()
-    cut = 0 if ALL_TIME else json.loads(CUT.read_text())["id"]
-    old = set() if ALL_TIME else A.shown_before(skip=OUT)
+    cut = 0 if ALL_TIME or WHEN else json.loads(CUT.read_text())["id"]
+    old = set() if ALL_TIME or WHEN else A.shown_before(skip=OUT)
     out, seen = [], set()
-    for gen in (A.vinted, A.depop):
+    for gen in SOURCES or (A.vinted, A.depop):
         for r in gen(FILES):
             alt = r.pop("alt", "")
             text = f"{r['title']} {alt}"
@@ -95,7 +97,10 @@ def rows(stats=None):
                 continue
             seen.add(r["url"])
             lid = A.listing_id(r["url"])
-            if ALL_TIME:
+            if WHEN:
+                if not WHEN(r, old):
+                    continue
+            elif ALL_TIME:
                 pass
             elif r["src"] == "Vinted":
                 if int(lid) <= cut or (SKIP_SEEN and lid in old):
