@@ -90,7 +90,7 @@ main{padding:0 16px 40px}
 <main><button id="more" hidden></button><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Nothing new yet. Only shirts posted after the finder started show here: the first look at each search just learns what's already up. New ones collect in the red button at the top; click it (or press R) to see them.</div></main>
 <script>
 const $ = id => document.getElementById(id);
-let data = [], pending = [], band = "", since = 0, shownAt = 0, mode = "inbox", searchReport = null;
+let data = [], pending = [], band = "", since = 0, shownAt = 0, mode = "inbox", searchReport = null, showLimit = 600;
 let opened = new Set();
 try { opened = new Set(JSON.parse(localStorage.getItem("vf_opened") || "[]")); } catch (e) {}
 function saveOpened(){ try { localStorage.setItem("vf_opened", JSON.stringify([...opened].slice(-5000))); } catch (e) {} }
@@ -145,11 +145,13 @@ function render(){
     deal:(a,b)=>(b.flags.includes("underpriced")-a.flags.includes("underpriced"))||b.score-a.score||(a.price??1e9)-(b.price??1e9)}[s];
   rows.sort(by);
   let html="", lastSlot=null;
-  for(const r of rows.slice(0,600)){
+  for(const r of rows.slice(0,showLimit)){
     if(s==="new"){ const slot=Math.floor(r.first_seen/600); if(slot!==lastSlot){ html+=`<div class="batch">Found around ${clock(r.first_seen)}</div>`; lastSlot=slot; } }
     html+=card(r);
   }
+  if(rows.length>showLimit) html+=`<button class="go" id="showMore" style="grid-column:1/-1;padding:14px;margin:10px auto">Show ${Math.min(600,rows.length-showLimit)} more (${rows.length-showLimit} not shown yet)</button>`;
   $("grid").innerHTML=html;
+  if($("showMore"))$("showMore").addEventListener("click",()=>{showLimit+=600;render();});
   $("empty").hidden=rows.length>0;
   const st=window._status||[];
   const c=window._counts||{};
@@ -158,7 +160,7 @@ function render(){
     return `<span title="${esc(x.last_error||"")}">${esc(x.site)}: ${dead?`<b style="color:var(--accent)">nothing coming back${why?" ("+esc(why.slice(0,60))+")":" (blocked?)"}</b>`:`${x.found||0} seen, ${x.new||0} new`}${x.errors&&!dead?` · ${x.errors} errors`:""}</span>`;
   }).join(" · ");
   if(mode==="search"&&searchReport){
-    const parts=Object.entries(searchReport.sites).map(([k,v])=>`<span title="${esc(v.error)}">${esc(k)}: ${v.error?`<b style="color:var(--accent)">${esc(v.error.slice(0,70))}</b>`:v.found}</span>`);
+    const parts=Object.entries(searchReport.sites).map(([k,v])=>`<span title="${esc(v.error)}">${esc(k)}: ${v.found}${v.error?` <b style="color:var(--accent)">(${esc(v.error.slice(0,70))})</b>`:""}</span>`);
     $("status").innerHTML=`<b>${rows.length}</b> shown of ${data.length} found in ${searchReport.seconds}s · `+parts.join(" · ");
     return;
   }
@@ -198,19 +200,23 @@ $("more").addEventListener("click",showPending);
 
 async function searchAll(q){
   $("goBtn").disabled=true; $("goBtn").textContent="Searching…";
-  $("status").textContent=`Searching every site for “${q}”… (up to a minute)`;
+  $("status").textContent=`Searching every site for “${q}”, several pages each… (up to two minutes)`;
   try{
     const r=await fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q})});
     if(!r.ok) throw new Error(r.status);
     const j=await r.json();
     mode="search"; searchReport=j; data=j.listings; band=""; $("q").value="";
     $("mode").hidden=false; $("modeText").innerHTML=`Results for <b>${esc(j.query)}</b> on every site`;
-    $("sort").value="score"; chips(); tabs(); render(); window.scrollTo({top:0});
+    // show everything found: filters start off, you choose what to hide
+    ["hideModern","vintageOnly","dealsOnly","hideOpened"].forEach(id=>$(id).setAttribute("aria-pressed","false"));
+    $("tag").value=""; $("maxp").value=""; showLimit=600;
+    $("sort").value="new"; chips(); tabs(); render(); window.scrollTo({top:0});
   }catch(e){ $("status").textContent="The search didn't go through. Is Vintage Finder still running?"; }
   $("goBtn").disabled=false; $("goBtn").textContent="Search";
 }
 $("searchForm").addEventListener("submit",e=>{e.preventDefault();const v=$("searchIn").value.trim();if(v)searchAll(v);});
-$("back").addEventListener("click",()=>{mode="inbox";searchReport=null;$("mode").hidden=true;$("sort").value="new";full();});
+$("back").addEventListener("click",()=>{mode="inbox";searchReport=null;$("mode").hidden=true;$("sort").value="new";
+  $("hideModern").setAttribute("aria-pressed","true");showLimit=600;full();});
 $("quit").addEventListener("click",async()=>{
   if(!confirm("Stop Vintage Finder? Open it again from the Dock any time."))return;
   window._stopped=true;

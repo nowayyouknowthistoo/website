@@ -14,9 +14,10 @@ from . import config
 from .net import SiteError, session
 from .sources import depop, ebay, poshmark, vinted
 
+# Every source: (query, session, page=1) -> listings
 SOURCES = {"depop": depop.search, "ebay": ebay.search, "poshmark": poshmark.search}
 for _loop in vinted.COUNTRIES:  # one loop per Vinted country site
-    SOURCES[_loop] = (lambda loop: lambda q, s: vinted.search(q, s, loop))(_loop)
+    SOURCES[_loop] = (lambda loop: lambda q, s, page=1: vinted.search(q, s, loop, page))(_loop)
 
 
 def load_watches():

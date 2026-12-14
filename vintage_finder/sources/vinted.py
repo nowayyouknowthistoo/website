@@ -100,12 +100,14 @@ def parse(page, domain="com", cur="USD"):
     return out
 
 
-def search_url(q, domain="com", cur="USD"):
+def search_url(q, domain="com", cur="USD", page=1):
     params = [("search_text", q)] + [("catalog[]", c) for c in CLOTHES] + [("currency", cur), ("order", "newest_first")]
+    if page > 1:
+        params.append(("page", page))
     return f"https://www.vinted.{domain}/catalog?" + urlencode(params)
 
 
-def search(q, s, loop="vinted-us"):
+def search(q, s, loop="vinted-us", page=1):
     domain, _, cur = COUNTRIES[loop]
     if not getattr(s, "_vinted_ready", False):  # visit the homepage once per session for Vinted's visitor cookie
         r = s.get(f"https://www.vinted.{domain}/", headers=HEADERS, timeout=30)
@@ -114,7 +116,7 @@ def search(q, s, loop="vinted-us"):
             s._vinted_ready = True
         except AttributeError:
             pass
-    r = s.get(search_url(q, domain, cur), headers=HEADERS, timeout=30)
+    r = s.get(search_url(q, domain, cur, page), headers=HEADERS, timeout=30)
     SiteError.check(r, f"Vinted {domain}")
     items = parse(r.text, domain, cur)
     if not items:

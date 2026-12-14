@@ -57,6 +57,11 @@ REQUEST_GAP_SECONDS = 3   # pause between requests to the same site so it doesn'
 VINTED_GAP_SECONDS = 8    # Vinted blocks faster, so each Vinted country site goes slower
 BLOCKED_PAUSE_SECONDS = 120       # after a site blocks us, wait this long (doubling each time it happens again)
 BLOCKED_MAX_PAUSE_SECONDS = 1800  # ... up to this
+
+# The page's search box: how many result pages to read from each site (more = more results, slower)
+SEARCH_PAGES = {"vinted": 5, "ebay": 4, "poshmark": 5, "depop": 1}
+SEARCH_PAGE_GAP_SECONDS = 1.5   # pause between pages of the same site
+SEARCH_SECONDS = 120            # give up on whatever is still loading after this
 WATCHES_PATH = "data/watches.json"
 PORT = 8765
 DB_PATH = "data/vintage_finder.sqlite"

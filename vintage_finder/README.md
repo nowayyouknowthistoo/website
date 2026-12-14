@@ -8,7 +8,10 @@ the Desktop, then in Terminal `bash "Install Vintage Finder.command"` (drag the 
 `~/VintageFinder`, adds **Vintage Finder** to Applications (drag it to the Dock) and starts it. The app runs in the
 background with its window in front; the page's **Quit** button stops it. Details: `mac_app/READ ME FIRST.txt`.
 
-- **Search box:** searches every site right now and shows everything found, with photos.
+- **Search box:** searches every site right now and shows everything found, with photos and no filters on. It reads
+  several result pages per site (5 per Vinted country, 4 eBay, 5 Poshmark; Depop only lets its first page be read),
+  so a search takes up to two minutes and usually brings back thousands. 600 show at a time; "Show more" adds 600.
+  Pages per site: `SEARCH_PAGES` in `config.py`.
 - **Site tabs:** All · Vinted (with a country picker) · Depop · eBay · Poshmark.
 
 - **Only new posts.** The first time each search runs, it just learns what's already listed (hidden). From then on,

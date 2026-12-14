@@ -61,6 +61,9 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(400);
     r.search_cards = await p.locator('.card').count();
     r.search_status = await p.textContent('#status');
+    r.search_hide_modern = await p.getAttribute('#hideModern', 'aria-pressed');
+    r.show_more = await p.locator('#showMore').count();
+    if (r.show_more) { await p.click('#showMore'); await p.waitForTimeout(300); r.after_more = await p.locator('.card').count(); }
     for (const s of ['vinted', 'depop', 'ebay', 'poshmark']) {
       await p.click(`.tab[data-s="${s}"]`);
       await p.waitForTimeout(100);
@@ -103,6 +106,7 @@ def main(seed=1, shots=None):
     config.WATCHES_PATH = str(Path(d) / "w.json")
     netw = T.FakeNet(seed, fail_rate=0.25)
     search_now.session = lambda: T.FakeSession(netw)
+    config.SEARCH_PAGE_GAP_SECONDS = 0.05
     st = Store(str(Path(d) / "vf.sqlite"))
     # fill the inbox with real listings from every site, as "newly posted"
     s = T.FakeSession(T.FakeNet(seed, fail_rate=0))
@@ -141,6 +145,12 @@ def main(seed=1, shots=None):
                 problems.append(f"{name}: search {site} tab empty with no reason given")
         if len(x["countries"]) != 9 or sum(1 for v in x["countries"].values() if v) < 7:
             problems.append(f"{name}: Vinted country picker {x['countries']}")
+        if x["search_hide_modern"] != "false":
+            problems.append(f"{name}: search results start with 'hide modern' on")
+        if x["search_cards"] > 600 or (x["search_cards"] == 600) != bool(x["show_more"]):
+            problems.append(f"{name}: {x['search_cards']} cards but Show more button={x['show_more']}")
+        if x["show_more"] and x.get("after_more", 0) <= 600:
+            problems.append(f"{name}: Show more didn't show more ({x.get('after_more')})")
         if x["search_cards"] < 50:
             problems.append(f"{name}: search showed {x['search_cards']} cards")
         if x["overflow"] > 0:

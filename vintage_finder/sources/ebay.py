@@ -46,9 +46,10 @@ def _api_token(s):
     return _token["value"]
 
 
-def _api_search(q, s):
+def _api_search(q, s, page=1):
     r = s.get("https://api.ebay.com/buy/browse/v1/item_summary/search",
-              params={"q": q, "sort": "newlyListed", "limit": 200, "category_ids": "11450"},  # clothing
+              params={"q": q, "sort": "newlyListed", "limit": 200, "offset": (page - 1) * 200,
+                      "category_ids": "11450"},  # clothing
               headers={"Authorization": f"Bearer {_api_token(s)}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
               timeout=30)
     if r.status_code == 401:
@@ -92,10 +93,11 @@ def parse(page: str) -> list[dict]:
     return out
 
 
-def search(q, s):
+def search(q, s, page=1):
     if keys():
-        return _api_search(q, s)
-    r = s.get(f"https://www.ebay.com/sch/i.html?_nkw={quote(q)}&_sop=10&_ipg=120", headers=HEADERS, timeout=30)
+        return _api_search(q, s, page)
+    more = f"&_pgn={page}" if page > 1 else ""
+    r = s.get(f"https://www.ebay.com/sch/i.html?_nkw={quote(q)}&_sop=10&_ipg=240{more}", headers=HEADERS, timeout=30)
     SiteError.check(r, "eBay")
     items = parse(r.text)
     if not items:

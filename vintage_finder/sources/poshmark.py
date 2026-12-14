@@ -42,8 +42,9 @@ def parse(page: str) -> list[dict]:
     return out
 
 
-def search(q, s):
-    r = s.get(f"https://poshmark.com/search?query={quote(q)}&type=listings&sort_by=added_desc",
+def search(q, s, page=1):
+    more = f"&max_id={page}" if page > 1 else ""
+    r = s.get(f"https://poshmark.com/search?query={quote(q)}&type=listings&sort_by=added_desc{more}",
               headers=HEADERS, timeout=30)
     SiteError.check(r, "Poshmark")
     items = parse(r.text)

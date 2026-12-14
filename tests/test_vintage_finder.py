@@ -108,7 +108,8 @@ class FakeNet:
             if kind == "vinted":
                 for r in ps:
                     dom = re.search(r"vinted\.([a-z.]+)/", r["url"]).group(1)
-                    self.by_site.setdefault("vinted." + dom, []).append(r["text"])
+                    if vinted.parse(r["text"], dom):  # some saved searches genuinely found nothing
+                        self.by_site.setdefault("vinted." + dom, []).append(r["text"])
             else:
                 read = {"depop": depop.parse, "poshmark": poshmark.parse, "ebay": ebay.parse}[kind]
                 self.by_site[kind] = [r["text"] for r in ps[:60] if r["text"] and read(r["text"])]
@@ -654,6 +655,8 @@ class SearchNow(unittest.TestCase):
         self.sn = search_now
         self.saved = dict(poller.SOURCES)
         self.old_pause = config.BLOCKED_PAUSE_SECONDS
+        self.old_gap = config.SEARCH_PAGE_GAP_SECONDS
+        config.SEARCH_PAGE_GAP_SECONDS = 0
         search_now._sessions.clear()
         search_now._blocked_until.clear()
         search_now.session = lambda: object()
@@ -662,6 +665,7 @@ class SearchNow(unittest.TestCase):
         poller.SOURCES.clear()
         poller.SOURCES.update(self.saved)
         config.BLOCKED_PAUSE_SECONDS = self.old_pause
+        config.SEARCH_PAGE_GAP_SECONDS = self.old_gap
         self.sn.session = net.session
 
     def fake(self, site, n):
@@ -670,10 +674,10 @@ class SearchNow(unittest.TestCase):
 
     def test_mixed_results(self):
         poller.SOURCES.clear()
-        poller.SOURCES["depop"] = lambda q, s: self.fake("depop", 3)
-        poller.SOURCES["ebay"] = lambda q, s: (_ for _ in ()).throw(SiteError("eBay said 403 (blocked)", True))
-        poller.SOURCES["poshmark"] = lambda q, s: (_ for _ in ()).throw(TimeoutError("slow"))
-        poller.SOURCES["vinted-uk"] = lambda q, s: self.fake("vinted-uk", 5) + self.fake("vinted-uk", 2)  # dupes
+        poller.SOURCES["depop"] = lambda q, s, page=1: self.fake("depop", 3)
+        poller.SOURCES["ebay"] = lambda q, s, page=1: (_ for _ in ()).throw(SiteError("eBay said 403 (blocked)", True))
+        poller.SOURCES["poshmark"] = lambda q, s, page=1: (_ for _ in ()).throw(TimeoutError("slow"))
+        poller.SOURCES["vinted-uk"] = lambda q, s, page=1: self.fake("vinted-uk", 5) + self.fake("vinted-uk", 2)  # dupes
         st = Store(":memory:")
         out = self.sn.search("  kurt   cobain ", st, sites=["depop", "ebay", "poshmark", "vinted-uk"])
         self.assertEqual(out["query"], "kurt cobain")
@@ -686,17 +690,45 @@ class SearchNow(unittest.TestCase):
         self.assertEqual(st.counts()["total"], 8)
         self.assertEqual(st.counts()["new"], 0, "search results aren't 'newly posted'")
         self.sn.search("kurt cobain", st, sites=["depop", "vinted-uk"])
-        poller.SOURCES["depop"] = lambda q, s: self.fake("depop", 6)
+        poller.SOURCES["depop"] = lambda q, s, page=1: self.fake("depop", 6)
         self.sn.search("kurt cobain", st, sites=["depop"])
         self.assertEqual(st.counts()["new"], 0, "searching again must not fill the new-posts inbox")
         self.assertEqual(st.listings(), [])
         again = self.sn.search("kurt cobain", st, sites=["ebay"])
         self.assertIn("paused", again["sites"]["ebay"]["error"], "a blocked site rests instead of being hit again")
 
+    def test_reads_several_pages(self):
+        asked = []
+
+        def pages(q, s, page=1):
+            asked.append(page)
+            if page == 4:
+                raise SiteError("eBay said 500", False)
+            return [{"site": "ebay", "id": f"p{page}-{i}", "url": f"https://x/{page}/{i}", "title": "Nirvana tee",
+                     "price": 20.0} for i in range(50)]
+        poller.SOURCES.clear()
+        poller.SOURCES["ebay"] = pages
+        poller.SOURCES["depop"] = lambda q, s, page=1: self.fake("depop", 40)  # repeats itself: stop at page 2
+        out = self.sn.search("nirvana", Store(":memory:"), sites=["ebay", "depop"])
+        self.assertEqual(asked, [1, 2, 3, 4])
+        self.assertEqual(out["sites"]["ebay"]["found"], 150, "a later-page error keeps what was found")
+        self.assertIn("stopped at page 4", out["sites"]["ebay"]["error"])
+        self.assertEqual(out["sites"]["depop"]["found"], 40)
+        self.assertEqual(len(out["listings"]), 190)
+
+    def test_page_limit_per_site(self):
+        asked = []
+        poller.SOURCES.clear()
+        poller.SOURCES["vinted-de"] = lambda q, s, page=1: asked.append(page) or [
+            {"site": "vinted", "id": f"{page}-{i}", "url": f"https://x/{page}/{i}", "title": "t"} for i in range(96)]
+        out = self.sn.search("x", None, sites=["vinted-de"])
+        self.assertEqual(asked, list(range(1, config.SEARCH_PAGES["vinted"] + 1)))
+        self.assertEqual(out["sites"]["vinted-de"]["found"], 96 * config.SEARCH_PAGES["vinted"])
+
     def test_slow_site_is_skipped_not_waited_for(self):
         poller.SOURCES.clear()
-        poller.SOURCES["depop"] = lambda q, s: self.fake("depop", 2)
-        poller.SOURCES["ebay"] = lambda q, s: time.sleep(3) or self.fake("ebay", 1)
+        poller.SOURCES["depop"] = lambda q, s, page=1: self.fake("depop", 2)
+        poller.SOURCES["ebay"] = lambda q, s, page=1: time.sleep(3) or self.fake("ebay", 1)
         t = time.time()
         out = self.sn.search("x", None, sites=["depop", "ebay"], timeout=1)
         self.assertLess(time.time() - t, 2.5)

@@ -17,7 +17,9 @@ _guard = threading.Lock()
 POOL = ThreadPoolExecutor(max_workers=16)
 
 
-def _one(site, q):
+def _one(site, q, deadline):
+    """All result pages of one site, as many as config.SEARCH_PAGES allows before the deadline.
+    Returns (listings, problem): a problem on a later page keeps what the earlier pages found."""
     from .poller import SOURCES
     with _guard:
         lock = _locks.setdefault(site, threading.Lock())
@@ -25,27 +27,48 @@ def _one(site, q):
         if time.time() < _blocked_until.get(site, 0):
             mins = int((_blocked_until[site] - time.time()) // 60) + 1
             return [], f"paused for {mins} more min (it blocked us)"
-        s = _sessions.get(site) or session()
-        _sessions[site] = s
-        try:
-            return SOURCES[site](q, s), ""
-        except SiteError as e:
-            if e.blocked:
-                _blocked_until[site] = time.time() + config.BLOCKED_PAUSE_SECONDS
+        pages = config.SEARCH_PAGES.get(site.split("-")[0], 1)
+        out, seen, problem = [], set(), ""
+        for page in range(1, pages + 1):
+            if page > 1:
+                if time.time() + config.SEARCH_PAGE_GAP_SECONDS > deadline:
+                    problem = f"stopped after page {page - 1} (time limit)"
+                    break
+                time.sleep(config.SEARCH_PAGE_GAP_SECONDS)
+            s = _sessions.get(site) or session()
+            _sessions[site] = s
+            try:
+                got = SOURCES[site](q, s, page=page)
+            except SiteError as e:
+                if e.blocked:
+                    _blocked_until[site] = time.time() + config.BLOCKED_PAUSE_SECONDS
+                    _sessions.pop(site, None)
+                problem = str(e) if page == 1 else f"stopped at page {page}: {e}"
+                break
+            except Exception as e:
                 _sessions.pop(site, None)
-            return [], str(e)
-        except Exception as e:
-            _sessions.pop(site, None)
-            return [], f"{type(e).__name__}: {str(e)[:150]}"
+                msg = f"{type(e).__name__}: {str(e)[:150]}"
+                problem = msg if page == 1 else f"stopped at page {page}: {msg}"
+                break
+            fresh = []
+            for it in got:
+                if it.get("id") not in seen:
+                    seen.add(it.get("id"))
+                    fresh.append(it)
+            out += fresh
+            if len(fresh) < 10:  # last page (or the site repeats itself)
+                break
+        return out, problem
 
 
-def search(q, store=None, sites=None, timeout=60):
+def search(q, store=None, sites=None, timeout=None):
     """Returns {"listings": [...], "sites": {site: {"found": n, "error": "..."}}, "seconds": t}."""
     from .poller import loops
     q = " ".join(str(q).split())[:100]
     started = time.time()
+    timeout = timeout or config.SEARCH_SECONDS
     sites = sites or loops()
-    futures = {site: POOL.submit(_one, site, q) for site in sites}
+    futures = {site: POOL.submit(_one, site, q, started + timeout - 3) for site in sites}
     wait(futures.values(), timeout=timeout)
     out, report = [], {}
     for site, f in futures.items():

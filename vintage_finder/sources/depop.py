@@ -41,7 +41,9 @@ def parse(page: str) -> list[dict]:
     return out
 
 
-def search(q, s):
+def search(q, s, page=1):
+    if page > 1:  # Depop loads further results with its own scripts; only the first page can be read
+        return []
     r = s.get(search_url(q), headers=HEADERS, timeout=30)
     SiteError.check(r, "Depop")
     items = parse(r.text)
