@@ -63,7 +63,7 @@ CURRENCY = {"de": "EUR", "cz": "CZK", "dk": "DKK", "ie": "EUR", "pt": "EUR", "gr
             "com.au": "AUD"}
 
 
-VERSION = "6 (Dec 14, reads the normal search page)"
+VERSION = "7 (Dec 14, shows what Vinted sent)"
 SAVED_ERRORS = set()
 
 
@@ -236,6 +236,11 @@ def search_page(op, base, domain, query, order, page, clothes):
         dump = Path(__file__).resolve().parent / "vinted_results" / f"debug_page_{domain}.html"
         dump.parent.mkdir(exist_ok=True)
         dump.write_text(text, encoding="utf-8")
+        title = re.search(r"<title[^>]*>([^<]*)", text)
+        print(f"\n      [what Vinted sent: {len(text):,} characters, title '{html.unescape(title.group(1)).strip()[:60] if title else '-'}'"
+              f", listing marks {text.count('product-item-id')}, photo links {text.count('images1.vinted.net')}"
+              f"{', CHALLENGE PAGE' if re.search(r'cf-chl|challenge-platform|captcha|datadome', text, re.I) else ''}"
+              f"; saved to {dump}]\n     ", end="")
         if "product-item-id" in text or '"items"' in text:
             raise Blocked(f"the page has listings I couldn't read yet (saved as {dump.name}, send it to Claude)")
     return got
