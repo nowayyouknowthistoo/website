@@ -66,6 +66,10 @@ CARD = re.compile(r'<img alt="([^"]+)"[^>]*?data-testid="product-item-id-(\d+)--
 CARD_HREF = re.compile(r'data-testid="product-item-id-(\d+)--overlay-link"[^>]*?href="([^"]+)"')
 
 
+VERSION = "4 (Dec 14, search-page backup + error details)"
+SAVED_ERRORS = set()
+
+
 class Blocked(Exception):
     pass
 
@@ -107,7 +111,16 @@ def get(op, url, accept):
     if chrome:
         r = op.get(url, headers={"Accept": accept, "Accept-Language": "en-GB,en;q=0.9"}, timeout=30)
         if r.status_code >= 400:
-            raise urllib.error.HTTPError(url, r.status_code, r.reason or "", None, None)
+            host = urllib.parse.urlsplit(url).hostname or "vinted"
+            where = urllib.parse.urlsplit(str(getattr(r, "url", "") or url))
+            key = (r.status_code, host)
+            if key not in SAVED_ERRORS:      # keep one copy of what Vinted sent back, to work out what went wrong
+                SAVED_ERRORS.add(key)
+                dump = Path(__file__).resolve().parent / "vinted_results" / f"error_{r.status_code}_{host}.html"
+                dump.parent.mkdir(exist_ok=True)
+                dump.write_text(f"<!-- asked for: {url}\n     ended at: {where.geturl()} -->\n" + (r.text or ""),
+                                encoding="utf-8")
+            raise urllib.error.HTTPError(url, r.status_code, f"{r.reason or ''} at {where.path or '/'}", None, None)
         return r.text
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept, "Accept-Language": "en-GB,en;q=0.9"})
     with op.open(req, timeout=30) as r:
@@ -304,6 +317,7 @@ def ask(prompt, default=""):
 
 
 def main():
+    print(f"Vinted finder version {VERSION}\n")
     query = " ".join(sys.argv[1:]).strip() or ask("What should I search Vinted for? ")
     if not query:
         print("Nothing to search for.")
