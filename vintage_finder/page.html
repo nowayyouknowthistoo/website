@@ -42,8 +42,20 @@ main{padding:0 16px 40px}
 #watchForm{display:flex;gap:8px;flex:1;min-width:220px}#watchIn{flex:1;min-width:0}
 .watch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:4px 6px 4px 11px;font-size:13px}
 .watch button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;font-size:15px;line-height:1;padding:0 4px}
+.tabs{gap:0;border-bottom:1px solid var(--line);margin:0;padding:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
+.tabs::-webkit-scrollbar{display:none}.tab{flex:none}
+.tab{border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);padding:6px 14px 7px;font:600 14px var(--font);cursor:pointer}
+.tab[aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent)}
+.tab span{font-weight:400;font-size:12px;margin-left:4px}
+#country{margin-left:10px}
+#searchForm{display:flex;gap:8px;flex:1;min-width:260px}#searchIn{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:2px solid var(--fg)}
+.go{background:var(--fg);color:var(--bg);border:0;border-radius:8px;padding:0 18px;font:600 15px var(--font);cursor:pointer}
+.go[disabled]{opacity:.5;cursor:wait}
+#mode{display:flex;gap:8px;align-items:center;padding:8px 16px 0;font-size:14px}#mode[hidden]{display:none}
+#quit{margin-left:auto}
 .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 #more{position:sticky;top:8px;z-index:6;display:block;margin:10px auto;background:var(--accent);color:#fff;border:0;padding:10px 18px;border-radius:999px;font:600 14px var(--font);cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#more[hidden]{display:none}
 .card.opened{opacity:.45}.card.opened:hover{opacity:.8}
 .batch{grid-column:1/-1;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
 @media (max-width:600px){header{position:static}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}main{padding:0 8px 40px}
@@ -52,14 +64,17 @@ main{padding:0 16px 40px}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Vintage Finder</h1><input id="q" type="search" placeholder="Filter what's shown: sliver, giant tag, xl…" aria-label="Search titles">
+  <div class="row tabs" id="sites" role="tablist" aria-label="Site"></div>
+  <div class="row"><h1>Vintage Finder</h1>
+    <form id="searchForm"><input id="searchIn" type="search" placeholder="Search every site now: kurt cobain, nirvana 1993, sade…" aria-label="Search every site now" enterkeyhint="search"><button class="go" id="goBtn" type="submit">Search</button></form>
+    <button class="chip" id="quit" type="button" title="Stop Vintage Finder">Quit</button></div>
+  <div class="row"><input id="q" type="search" placeholder="Filter what's shown: sliver, giant tag, xl…" aria-label="Filter what's shown">
     <select id="sort" aria-label="Sort"><option value="new">Newest posted first</option><option value="deal">Best deals</option><option value="score">Most vintage</option><option value="low">Price: low</option><option value="high">Price: high</option></select></div>
   <div class="row"><span class="lbl">Watch</span>
     <form id="watchForm"><input id="watchIn" placeholder="Search new posts for anything: t shirt, band shirt, metallica, pink floyd…" aria-label="Add a search to watch"><button class="chip" type="submit">Watch</button></form>
     <span id="watches" class="row"></span></div>
   <div class="row" id="bands"></div>
   <div class="row">
-    <select id="site" aria-label="Site"><option value="">All sites</option><option>depop</option><option>ebay</option><option>poshmark</option><option>vinted</option></select>
     <select id="tag" aria-label="Tag"><option value="">Any tag</option><option value="old tag">Old tag (Giant, Brockum…)</option><option value="no tag">No tag / cut tag</option></select>
     <input id="maxp" type="number" min="0" placeholder="Max $" aria-label="Max price" style="width:90px">
     <button class="chip" id="hideModern" aria-pressed="true">Hide reprints &amp; modern</button>
@@ -70,11 +85,12 @@ main{padding:0 16px 40px}
     <button class="chip" id="ping" aria-pressed="false">Sound on new</button>
   </div>
 </header>
+<div id="mode" hidden><button class="chip" id="back" type="button">← Back to new posts</button><span id="modeText"></span></div>
 <div id="status">Loading…</div>
 <main><button id="more" hidden></button><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Nothing new yet. Only shirts posted after the finder started show here: the first look at each search just learns what's already up. New ones collect in the red button at the top; click it (or press R) to see them.</div></main>
 <script>
 const $ = id => document.getElementById(id);
-let data = [], pending = [], band = "", since = 0, shownAt = 0;
+let data = [], pending = [], band = "", since = 0, shownAt = 0, mode = "inbox", searchReport = null;
 let opened = new Set();
 try { opened = new Set(JSON.parse(localStorage.getItem("vf_opened") || "[]")); } catch (e) {}
 function saveOpened(){ try { localStorage.setItem("vf_opened", JSON.stringify([...opened].slice(-5000))); } catch (e) {} }
@@ -86,20 +102,40 @@ const on = id => $(id).getAttribute("aria-pressed")==="true";
 function toggle(el, fn){el.addEventListener("click",()=>{el.setAttribute("aria-pressed",!on(el.id));(fn||render)();});}
 function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.15);}catch(e){}}
 
+const SITES=[["","All"],["vinted","Vinted"],["depop","Depop"],["ebay","eBay"],["poshmark","Poshmark"]];
+let siteTab="", country="";
+try{ siteTab=localStorage.getItem("vf_site")||""; country=localStorage.getItem("vf_country")||""; }catch(e){}
+function countryOf(r){const m=/vinted\.([a-z.]+)\//.exec(r.url||"");return m?m[1]:"";}
+function tabs(){
+  const n={"":data.length},c={};
+  data.forEach(r=>{n[r.site]=(n[r.site]||0)+1;if(r.site==="vinted"){const k=countryOf(r);c[k]=(c[k]||0)+1;}});
+  let h=SITES.map(([k,label])=>`<button class="tab" role="tab" data-s="${k}" aria-selected="${k===siteTab}">${label}<span>${n[k]||0}</span></button>`).join("");
+  if(siteTab==="vinted") h+=`<select id="country" aria-label="Vinted country"><option value="">Every country</option>${
+    Object.entries(VINTED).map(([k,v])=>`<option value="${k}"${k===country?" selected":""}>${v} (${c[k]||0})</option>`).join("")}</select>`;
+  $("sites").innerHTML=h;
+  $("sites").querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{siteTab=b.dataset.s;if(siteTab!=="vinted")country="";
+    try{localStorage.setItem("vf_site",siteTab);localStorage.setItem("vf_country",country);}catch(e){} tabs();render();}));
+  if($("country"))$("country").addEventListener("input",e=>{country=e.target.value;try{localStorage.setItem("vf_country",country);}catch(x){} render();});
+}
+const VINTED={"com":"US","co.uk":"UK","de":"EU","cz":"EU Central","dk":"Nordic","ie":"Ireland","pt":"Portugal","gr":"Greece","com.au":"Australia"};
+function siteName(r){
+  if(r.site!=="vinted")return r.site;
+  const m=/vinted\.([a-z.]+)\//.exec(r.url||"");return "vinted "+(m&&VINTED[m[1]]||"");
+}
 function card(r){
   const fl=r.flags.map(f=>`<span class="f ${f==="underpriced"?"deal":f==="modern / reprint"?"bad":""}">${esc(f)}</span>`).join("");
   const price=r.price!=null?`$${r.price.toFixed(r.price%1?2:0)}${r.was&&r.was>r.price?` <s>$${r.was.toFixed(0)}</s>`:""}`:"?";
   return `<a class="card${opened.has(r.key)?" opened":""}" data-k="${esc(r.key)}" href="${esc(r.url)}" target="_blank" rel="noopener">${shownAt&&r.first_seen>=shownAt?'<span class="new">NEW</span>':""}
     ${r.image?`<img class="img" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.image)}" alt="" onerror="this.outerHTML='<div class=noimg>photo on site</div>'">`:'<div class="noimg">no photo</div>'}
-    <div class="body"><div class="top"><span class="price">${price}</span><span class="site">${esc(r.site)}</span></div>
+    <div class="body"><div class="top"><span class="price">${price}</span><span class="site">${esc(siteName(r))}</span></div>
     <div class="title">${esc(r.title)}</div>
     <div class="meta">${esc([r.size&&"Size "+r.size,r.brand,"found "+ago(r.first_seen)].filter(Boolean).join(" · "))}</div>
     <div class="flags">${fl}</div></div></a>`;
 }
 
 function render(){
-  const q=$("q").value.toLowerCase().trim(), site=$("site").value, tag=$("tag").value, maxp=parseFloat($("maxp").value);
-  let rows=data.filter(r=>(!band||r.band===band)&&(!site||r.site===site)&&(!tag||r.tag===tag)
+  const q=$("q").value.toLowerCase().trim(), site=siteTab, tag=$("tag").value, maxp=parseFloat($("maxp").value);
+  let rows=data.filter(r=>(!band||r.band===band)&&(!site||r.site===site)&&(!country||countryOf(r)===country)&&(!tag||r.tag===tag)
     &&!(maxp>=0&&(r.price??1e9)>maxp)&&!(on("hideModern")&&r.modern)&&!(on("vintageOnly")&&r.score<3)
     &&!(on("dealsOnly")&&!r.flags.includes("underpriced"))&&!(on("hideOpened")&&opened.has(r.key))
     &&(!q||(r.title+" "+r.brand+" "+r.descr).toLowerCase().includes(q)));
@@ -118,9 +154,14 @@ function render(){
   const st=window._status||[];
   const c=window._counts||{};
   const sites=st.map(x=>{
-    const dead=x.runs>=3&&!x.found;
-    return `<span title="${esc(x.last_error||"")}">${esc(x.site)}: ${dead?'<b style="color:var(--accent)">nothing coming back (blocked?)</b>':`${x.found||0} seen, ${x.new||0} new`}${x.errors&&!dead?` · ${x.errors} errors`:""}</span>`;
+    const dead=x.runs>=3&&!x.found, why=x.last_error?String(x.last_error).replace(/^[^ ]+ (said|sent)/,"$1"):"";
+    return `<span title="${esc(x.last_error||"")}">${esc(x.site)}: ${dead?`<b style="color:var(--accent)">nothing coming back${why?" ("+esc(why.slice(0,60))+")":" (blocked?)"}</b>`:`${x.found||0} seen, ${x.new||0} new`}${x.errors&&!dead?` · ${x.errors} errors`:""}</span>`;
   }).join(" · ");
+  if(mode==="search"&&searchReport){
+    const parts=Object.entries(searchReport.sites).map(([k,v])=>`<span title="${esc(v.error)}">${esc(k)}: ${v.error?`<b style="color:var(--accent)">${esc(v.error.slice(0,70))}</b>`:v.found}</span>`);
+    $("status").innerHTML=`<b>${rows.length}</b> shown of ${data.length} found in ${searchReport.seconds}s · `+parts.join(" · ");
+    return;
+  }
   $("status").innerHTML=`<b>${rows.length}</b> ${on("showOld")?"listings":"newly posted shirts"} · ${c.already_up||0} already-up listings learned`+
     (st.length?` · last 10 min — ${sites}`:" · starting up: the first look at each search learns what's already up, new posts start showing after that");
 }
@@ -147,35 +188,59 @@ function updateMore(){
   document.title=(pending.length?`(${pending.length}) `:"")+"Vintage Finder";
 }
 function showPending(){
+  if(mode==="search"){ mode="inbox"; $("mode").hidden=true; full(); return; }
   shownAt=Math.min(...pending.map(r=>r.first_seen));
   const known=new Set(data.map(r=>r.key));
   data=pending.filter(r=>!known.has(r.key)).concat(data); pending=[];
-  updateMore(); chips(); $("sort").value="new"; render(); window.scrollTo({top:0,behavior:"smooth"});
+  updateMore(); chips(); tabs(); $("sort").value="new"; render(); window.scrollTo({top:0,behavior:"smooth"});
 }
 $("more").addEventListener("click",showPending);
+
+async function searchAll(q){
+  $("goBtn").disabled=true; $("goBtn").textContent="Searching…";
+  $("status").textContent=`Searching every site for “${q}”… (up to a minute)`;
+  try{
+    const r=await fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q})});
+    if(!r.ok) throw new Error(r.status);
+    const j=await r.json();
+    mode="search"; searchReport=j; data=j.listings; band=""; $("q").value="";
+    $("mode").hidden=false; $("modeText").innerHTML=`Results for <b>${esc(j.query)}</b> on every site`;
+    $("sort").value="score"; chips(); tabs(); render(); window.scrollTo({top:0});
+  }catch(e){ $("status").textContent="The search didn't go through. Is Vintage Finder still running?"; }
+  $("goBtn").disabled=false; $("goBtn").textContent="Search";
+}
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();const v=$("searchIn").value.trim();if(v)searchAll(v);});
+$("back").addEventListener("click",()=>{mode="inbox";searchReport=null;$("mode").hidden=true;$("sort").value="new";full();});
+$("quit").addEventListener("click",async()=>{
+  if(!confirm("Stop Vintage Finder? Open it again from the Dock any time."))return;
+  window._stopped=true;
+  try{await fetch("/api/quit",{method:"POST"});}catch(e){}
+  document.body.innerHTML='<p style="padding:40px;font:16px system-ui">Vintage Finder has stopped. You can close this window.</p>';
+});
 
 async function full(){  // first load, or after switching "include ones already up"
   try{
     const j=await (await fetch("/api/listings"+(on("showOld")?"?old=1":""))).json();
-    data=j.listings; pending=[]; since=j.now-5; window._status=j.status; window._counts=j.counts; showWatches(j.watches);
-    updateMore(); chips(); render();
+    mode="inbox"; $("mode").hidden=true; data=j.listings; pending=[]; since=j.now-5; window._status=j.status; window._counts=j.counts; showWatches(j.watches);
+    updateMore(); chips(); tabs(); render();
   }catch(e){$("status").textContent="Can't reach the finder. Is it still running?";}
 }
 async function poll(){  // every few seconds: collect what's new, but don't move the page until you ask
+  if(window._stopped)return;
   try{
     const j=await (await fetch("/api/listings?after="+since)).json();
     since=j.now-5; window._status=j.status; window._counts=j.counts; showWatches(j.watches);
     const known=new Set(data.map(r=>r.key).concat(pending.map(r=>r.key)));
     const fresh=j.listings.filter(r=>!known.has(r.key));
     if(fresh.length){ pending=fresh.concat(pending); updateMore(); if(on("ping"))beep(); }
-    if(!data.length&&pending.length) showPending(); else render();
+    if(mode==="inbox"&&!data.length&&pending.length) showPending(); else if(mode==="inbox") render();
   }catch(e){$("status").textContent="Can't reach the finder. Is it still running?";}
 }
 $("grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c){opened.add(c.dataset.k);saveOpened();c.classList.add("opened");}});
 document.addEventListener("keydown",e=>{if((e.key==="r"||e.key==="R")&&!/input|select/i.test(document.activeElement.tagName)&&pending.length)showPending();});
-["q","site","tag","maxp","sort"].forEach(id=>$(id).addEventListener("input",render));
+["q","tag","maxp","sort"].forEach(id=>$(id).addEventListener("input",render));
 ["hideModern","vintageOnly","dealsOnly","hideOpened","ping"].forEach(id=>toggle($(id)));
-toggle($("showOld"), full);
+toggle($("showOld"), ()=>mode==="search"?render():full());
 full(); setInterval(poll,3000);
 </script>
 </body>

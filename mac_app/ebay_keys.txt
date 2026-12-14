@@ -1,0 +1,4 @@
+# Optional: free eBay developer keys make eBay searches use eBay's official API (allowed by eBay's rules).
+# Get them at https://developer.ebay.com (create a "Production" keyset), then replace the two lines below
+# with your App ID (Client ID) and Cert ID (Client Secret), save, and restart Vintage Finder.
+# Leave this file as it is to use eBay's public search page instead.

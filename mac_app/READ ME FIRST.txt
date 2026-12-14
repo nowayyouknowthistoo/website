@@ -1,0 +1,30 @@
+VINTAGE FINDER: new vintage band shirts from Depop, eBay, Poshmark and Vinted (9 countries), on your Mac
+
+INSTALL (once)
+  1. Move this VintageFinder folder onto your Desktop.
+  2. Open Terminal (Cmd+Space, type Terminal, press Enter).
+  3. Type   bash   and a space, drag "Install Vintage Finder.command" into the Terminal window, press Enter.
+  4. Wait about a minute. When it says Done, Vintage Finder opens by itself, and a Finder window shows the
+     "Vintage Finder" app: drag it onto your Dock.
+  After that you can delete this folder. The app lives in your home folder, in VintageFinder.
+
+USE
+  Click Vintage Finder in the Dock. Its window opens in a few seconds (it keeps running quietly in the background).
+  - SEARCH: type anything in the big search box (kurt cobain, nirvana 1993, sade...) and press Enter. It searches
+    Vinted (9 countries), Depop, eBay and Poshmark at once and shows everything with photos.
+  - TABS at the top keep the sites apart: All, Vinted (pick a country), Depop, eBay, Poshmark.
+  - NEW POSTS: the start page is an inbox of shirts posted since it started watching. Type a search in the
+    Watch box to have it checked on every site every minute or so. New finds collect in the red button.
+  - To stop: the Quit button at the top right. Closing the window alone keeps it watching in the background;
+    click the Dock icon to open the window again.
+
+IF SOMETHING GOES WRONG
+  - The status line at the top of the page says which sites are working and why one isn't (e.g. "said 403").
+    A blocked site is paused automatically for a few minutes and then tried again.
+  - If it can't start, a pop-up says why. The details are in log.txt in the VintageFinder folder in your home
+    folder: send that file to Claude. To watch it work in a Terminal window instead, open run.command there.
+  - To update: run the installer from a new download the same way. Your listings are kept.
+
+EBAY (optional)
+  Free eBay developer keys make eBay use its official, allowed search: see ebay_keys.txt in the VintageFinder
+  folder in your home folder.

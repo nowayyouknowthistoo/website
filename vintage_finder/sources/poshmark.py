@@ -4,7 +4,7 @@ from urllib.parse import quote
 
 from bs4 import BeautifulSoup
 
-from ..net import HEADERS
+from ..net import HEADERS, SiteError
 
 
 def _price(t):
@@ -17,7 +17,7 @@ def _price(t):
 
 def parse(page: str) -> list[dict]:
     soup = BeautifulSoup(page, "html.parser")
-    out = []
+    out, seen = [], set()
     for card in soup.select("div.tile-grid-redesign, div[data-et-name='listing']"):
         a = card.select_one("a[href*='/listing/']")
         title = card.select_one(".tile-grid-redesign__title, .tile__title")
@@ -28,7 +28,10 @@ def parse(page: str) -> list[dict]:
         size = card.select_one(".tile-grid-redesign__size, .tile__details__pipe__size")
         brand = card.select_one(".tile-grid-redesign__brand, .tile__details__pipe__brand")
         img = card.select_one("img")
-        href = a["href"].split("?")[0]
+        href = (a.get("href") or "").split("?")[0]
+        if not href or href in seen:
+            continue
+        seen.add(href)
         out.append({
             "site": "poshmark", "id": href.rsplit("-", 1)[-1], "url": "https://poshmark.com" + href,
             "title": title.get_text(" ", strip=True), "price": _price(price.get_text() if price else ""),
@@ -42,5 +45,8 @@ def parse(page: str) -> list[dict]:
 def search(q, s):
     r = s.get(f"https://poshmark.com/search?query={quote(q)}&type=listings&sort_by=added_desc",
               headers=HEADERS, timeout=30)
-    r.raise_for_status()
-    return parse(r.text)
+    SiteError.check(r, "Poshmark")
+    items = parse(r.text)
+    if not items:
+        SiteError.check_page(r.text, "Poshmark", "/listing/")
+    return items

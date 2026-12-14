@@ -11,17 +11,20 @@ import traceback
 from pathlib import Path
 
 from . import config
-from .net import session
+from .net import SiteError, session
 from .sources import depop, ebay, poshmark, vinted
 
-SOURCES = {"depop": depop, "ebay": ebay, "poshmark": poshmark, "vinted": vinted}
+SOURCES = {"depop": depop.search, "ebay": ebay.search, "poshmark": poshmark.search}
+for _loop in vinted.COUNTRIES:  # one loop per Vinted country site
+    SOURCES[_loop] = (lambda loop: lambda q, s: vinted.search(q, s, loop))(_loop)
 
 
 def load_watches():
     try:
-        return [w for w in json.loads(Path(config.WATCHES_PATH).read_text()) if isinstance(w, str) and w.strip()]
+        got = json.loads(Path(config.WATCHES_PATH).read_text())
     except (OSError, ValueError):
         return []
+    return [w for w in got if isinstance(w, str) and w.strip()] if isinstance(got, list) else []
 
 
 def save_watches(watches):
@@ -39,24 +42,31 @@ def jobs():
 
 
 def run_one(store, site, s, q, band, log=print):
+    """Run one search. Returns the number of new listings, or -1 when the site blocked us (so slow down)."""
     try:
-        items = SOURCES[site].search(q, s)
+        items = SOURCES[site](q, s)
         new = store.save(items, query=q, band_hint=band, site=site)
         store.log_run(site, q, len(items), new)
         if new:
-            log(f"  {site:8} +{new:3} new  '{q}'")
-        elif not items:
-            log(f"  {site:8} got 0 listings for '{q}' (blocked or nothing listed)")
+            log(f"  {site:9} +{new:3} new  '{q}'")
         return new
+    except SiteError as e:
+        store.log_run(site, q, 0, 0, str(e)[:300])
+        log(f"  {site:9} '{q}': {e}")
+        return -1 if e.blocked else 0
     except Exception as e:  # one bad site or search shouldn't stop the rest
         store.log_run(site, q, 0, 0, f"{type(e).__name__}: {e}"[:300])
-        log(f"  {site:8} failed '{q}': {type(e).__name__}: {str(e)[:120]}")
+        log(f"  {site:9} failed '{q}': {type(e).__name__}: {str(e)[:120]}")
         return 0
 
 
-def site_loop(store, site, log=print):
-    s, last_run = session(), {}
-    while True:
+def gap(site):
+    return config.VINTED_GAP_SECONDS if site.startswith("vinted") else config.REQUEST_GAP_SECONDS
+
+
+def site_loop(store, site, log=print, stop=None):
+    s, last_run, pause = session(), {}, 0
+    while not (stop and stop.is_set()):
         try:
             now = time.time()
             # Most overdue first; a search never run (e.g. a watch you just added) is the most overdue of all.
@@ -65,27 +75,47 @@ def site_loop(store, site, log=print):
                 time.sleep(1)
                 continue
             last_run[q] = now
-            run_one(store, site, s, q, band, log)
+            if run_one(store, site, s, q, band, log) == -1:
+                # Blocked: wait 2 min, then 4, 8 ... up to 30, with a fresh connection, so the site calms down
+                pause = min(max(pause * 2, config.BLOCKED_PAUSE_SECONDS), config.BLOCKED_MAX_PAUSE_SECONDS)
+                log(f"  {site:9} pausing {pause // 60} min because it blocked us")
+                s = session()
+                (stop.wait if stop else time.sleep)(pause)
+            else:
+                pause = 0
         except Exception:
             traceback.print_exc()
-        time.sleep(config.REQUEST_GAP_SECONDS)
+        (stop.wait if stop else time.sleep)(gap(site))
 
 
-def forever(store, log=print):
+def loops():
+    """The site loops to run: config.SITES, with "vinted" meaning every Vinted country in config.VINTED."""
+    out = []
     for site in config.SITES:
-        threading.Thread(target=site_loop, args=(store, site, log), daemon=True).start()
-    while True:  # a one-line health check per site every minute
-        time.sleep(60)
+        out += [f"vinted-{c}" for c in config.VINTED if f"vinted-{c}" in SOURCES] if site == "vinted" else [site]
+    return [x for x in out if x in SOURCES]
+
+
+def forever(store, log=print, stop=None):
+    for site in loops():
+        threading.Thread(target=site_loop, args=(store, site, log, stop), daemon=True).start()
+    while not (stop and stop.is_set()):  # a one-line health check per site every minute
+        (stop.wait if stop else time.sleep)(60)
         for st in store.status():
             note = "  <- nothing coming back, probably blocked" if st["runs"] >= 3 and not st["found"] else ""
-            log(f"[last 10 min] {st['site']:8} {st['runs']} searches, {st['found'] or 0} listings seen, "
+            log(f"[last 10 min] {st['site']:9} {st['runs']} searches, {st['found'] or 0} listings seen, "
                 f"{st['new'] or 0} new, {st['errors'] or 0} errors{note}")
 
 
 def run_once(store, sites=None, log=print):
-    s, total = session(), 0
-    for site in sites or config.SITES:
+    total = 0
+    for site in sites or loops():
+        s = session()
         for q, band, _ in jobs():
-            total += run_one(store, site, s, q, band, log)
-            time.sleep(config.REQUEST_GAP_SECONDS)
+            got = run_one(store, site, s, q, band, log)
+            if got == -1:
+                log(f"  {site:9} blocked, skipping the rest of its searches this time")
+                break
+            total += got
+            time.sleep(gap(site))
     return total

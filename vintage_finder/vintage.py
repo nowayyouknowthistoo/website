@@ -33,7 +33,7 @@ BANDS = {  # first match wins: specific bands first, Nirvana and RHCP (broad pat
 NOT_THE_BAND = r"manic nirvana|robert plant|hot stuff|kurt adler|kurt s\.? adler|philly peppers"
 NOT_A_SHIRT = (r"\b(cd|vinyl|lp|cassette|vhs|dvd|poster|keychain|patch|magazine|sticker|pin|mug|signed|framed|cardigan|"
                r"sweater|knit|corset|skirt|dress|ornament|lighter|flag|tapestry|book|pants|jeans|shorts|leggings|"
-               r"shoes|sneakers|boots|hat|cap(?! ?sleeve)|snapback|beanie|bucket hat|jacket|coat|windbreaker|bag|backpack|"
+               r"shoes|sneakers|trainers|boots|sandals?|loafers?|heels|stilettos?|pumps|flats|sliders|clogs|flip ?flops|slippers|mules|espadrilles|stan smiths?|hat|cap(?! ?sleeve)|snapback|beanie|bucket hat|jacket|coat|windbreaker|bag|backpack|"
                r"tote|wallet|socks|bra|swimsuit|bikini|necklace|bracelet|earrings|ring|figure|funko|plush|toy|"
                r"blanket|towel|mask|phone case|bandana|scarf|belt|lanyard|ticket|program|tour book|guitar pick)s?\b")
 

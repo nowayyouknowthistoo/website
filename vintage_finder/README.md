@@ -1,6 +1,15 @@
 # Vintage Finder
 
-An inbox of **newly posted** vintage shirts from Depop, eBay, Poshmark and Vinted, running on your own computer.
+Search Depop, eBay, Poshmark and Vinted (9 country sites) at once, and keep an inbox of **newly posted** vintage
+shirts, running on your own computer as a Mac app.
+
+**Mac app:** `python3 mac_app/build_zip.py` builds `VintageFinder.zip` (installer + app). On the Mac: unzip it on
+the Desktop, then in Terminal `bash "Install Vintage Finder.command"` (drag the file in). It installs to
+`~/VintageFinder`, adds **Vintage Finder** to Applications (drag it to the Dock) and starts it. The app runs in the
+background with its window in front; the page's **Quit** button stops it. Details: `mac_app/READ ME FIRST.txt`.
+
+- **Search box:** searches every site right now and shows everything found, with photos.
+- **Site tabs:** All · Vinted (with a country picker) · Depop · eBay · Poshmark.
 
 - **Only new posts.** The first time each search runs, it just learns what's already listed (hidden). From then on,
   anything that shows up is a fresh post and lands in your inbox. "Include ones already up" shows the rest.
@@ -16,7 +25,7 @@ An inbox of **newly posted** vintage shirts from Depop, eBay, Poshmark and Vinte
   Pink Floyd, Wu-Tang, Tupac and other rap tees, and more) are each checked about every 2 minutes.
 - Filters: hide reprints & modern, looks 90s only, underpriced only, old tag / no tag, site, max price, sound on new.
 
-## Start it
+## Start it without the Mac app
 
 1. Install Python 3.10+ from python.org if you don't have it.
 2. Double-click **start-mac.command** (Mac) or **start-windows.bat** (Windows) in the repo folder.
@@ -44,3 +53,11 @@ The rules for what counts as vintage, modern or underpriced are in `vintage_find
 
 Sites sometimes rate-limit. The finder keeps going with the other sites and retries next pass.
 Each site gets one request every `REQUEST_GAP_SECONDS` (3 s). If a site is blocked often, raise it to 5–8.
+
+## Tests
+
+    python3 -m pytest tests/test_vintage_finder.py tests/test_vintage_finder_basics.py   # readers, failures, chaos run, installer
+    python3 tests/page_check.py                                                         # the page in headless Chrome
+
+Tests use saved pages from `data/` and a fake internet that fails on purpose (403/404/429/500, timeouts, bot-check
+pages, garbage). Nothing touches the real sites. `VF_SEED=n` changes the chaos run.

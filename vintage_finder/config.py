@@ -45,6 +45,8 @@ FRESH = [
 ]
 
 SITES = ["depop", "ebay", "poshmark", "vinted"]
+# Vinted country sites to search ("vinted" above means all of these). Remove any you don't want.
+VINTED = ["us", "uk", "de", "cz", "dk", "ie", "pt", "gr", "au"]
 
 # Each site runs in its own loop, one request every REQUEST_GAP_SECONDS. Searches are re-run on these timers:
 WATCH_SECONDS = 45        # searches you add in the page's Watch box (top priority)
@@ -52,6 +54,9 @@ FRESH_SECONDS = 90        # the broad FRESH searches
 MAIN_SECONDS = 120        # the first search listed for each band
 BAND_SECONDS = 900        # that band's other searches (misspellings, years, tags)
 REQUEST_GAP_SECONDS = 3   # pause between requests to the same site so it doesn't block you
+VINTED_GAP_SECONDS = 8    # Vinted blocks faster, so each Vinted country site goes slower
+BLOCKED_PAUSE_SECONDS = 120       # after a site blocks us, wait this long (doubling each time it happens again)
+BLOCKED_MAX_PAUSE_SECONDS = 1800  # ... up to this
 WATCHES_PATH = "data/watches.json"
 PORT = 8765
 DB_PATH = "data/vintage_finder.sqlite"
