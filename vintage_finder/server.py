@@ -1,7 +1,8 @@
 """Local web page: http://localhost:<PORT>/ shows the listings.
 
   GET  /api/listings[?after=<unix time>][&old=1]   newly posted listings (only newer ones with after;
-                                                   old=1 adds what was already up), status and watches
+                                                   old=1: everything kept, including what was already up),
+                                                   status, watches, and which copy of the app this is
   POST /api/watch    {"add": "..."} or {"remove": "..."}   change the Watch list
   POST /api/search   {"q": "..."}   search every site right now, return everything found
   POST /api/quit     stop the app
@@ -14,7 +15,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import search_now
+import os
+
+from . import VERSION, config, search_now
 from .poller import load_watches, save_watches
 
 PAGE = (Path(__file__).parent / "page.html").read_text()
@@ -47,8 +50,12 @@ def make_server(store, port):
                 except ValueError:
                     after = 0.0
                 old = (qs.get("old") or ["0"])[0] == "1"
-                self.reply(json.dumps({"listings": store.listings(after=after, include_old=old), "status": store.status(), "counts": store.counts(),
-                                       "watches": load_watches(), "now": time.time()}).encode())
+                rows = (store.listings(since_days=config.EVERYTHING_DAYS, limit=config.EVERYTHING_LIMIT, after=after,
+                                       include_old=True) if old else store.listings(after=after))
+                self.reply(json.dumps({"listings": rows, "status": store.status(), "counts": store.counts(),
+                                       "watches": load_watches(), "now": time.time(),
+                                       "version": VERSION, "home": os.getcwd(),
+                                       "code": str(Path(__file__).resolve().parent)}).encode())
             elif u.path in ("/", "/index.html"):
                 self.reply(PAGE.encode(), "text/html; charset=utf-8")
             else:

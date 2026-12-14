@@ -34,6 +34,7 @@ from vintage_finder.sources import depop, ebay, poshmark, vinted  # noqa: E402
 from vintage_finder.store import Store  # noqa: E402
 
 SEED = int(os.environ.get("VF_SEED", "1"))
+config.VINTED_ANY_GAP_SECONDS = 0  # the shared Vinted pace has its own test; elsewhere it would only slow tests down
 
 
 # ---------------------------------------------------------------- saved real pages
@@ -504,11 +505,11 @@ def free_port():
     return p
 
 
-def http(url, data=None, raw=None, headers=None):
+def http(url, data=None, raw=None, headers=None, timeout=10):
     req = urllib.request.Request(url, data=raw if raw is not None else (json.dumps(data).encode() if data is not None else None),
                                  headers=headers or {"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=10) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
@@ -771,7 +772,7 @@ class Program(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             base = f"http://127.0.0.1:{port}"
             self.assertTrue(wait_for(lambda: http(base + "/api/listings")[0] == 200), "background copy isn't answering")
-            code, body = http(base + "/api/search", {"q": "nirvana"})
+            code, body = http(base + "/api/search", {"q": "nirvana"}, timeout=90)  # Vinted countries take turns
             self.assertEqual(code, 200)
             j = json.loads(body)
             self.assertEqual(j["listings"], [])
@@ -793,6 +794,154 @@ class Program(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
 
 
+class AlwaysOn(unittest.TestCase):
+    """The parts that make it an always-on app: replacing an old copy, notifications, the shared Vinted pace."""
+
+    def test_new_version_replaces_old_copy_and_keeps_its_listings(self):
+        import subprocess
+        old_dir, new_dir = tempfile.mkdtemp(), tempfile.mkdtemp()
+        port = free_port()
+        old_store = Store(os.path.join(old_dir, "old.sqlite"))
+        items = [{"site": "depop", "id": f"x{i}", "url": f"https://www.depop.com/products/x{i}/",
+                  "title": f"Vintage 1993 Nirvana tee {i}", "price": 40.0 + i, "image": "https://x/i.jpg"} for i in range(25)]
+        old_store.save(items, query="nirvana", site="depop", old=True)
+        saved_version = server.VERSION
+        server.VERSION = "an-old-version"  # (put back below, once the old copy has been replaced)
+        srv = server.make_server(old_store, port)
+
+        def serve():
+            srv.serve_forever()
+            srv.server_close()
+        t = threading.Thread(target=serve, daemon=True)
+        t.start()
+        env = dict(os.environ, VF_OFFLINE="1", PYTHONPATH=str(ROOT))
+        try:
+            r = subprocess.run([sys.executable, "-m", "vintage_finder", "--background", "--no-browser", "--port", str(port)],
+                               cwd=new_dir, env=env, capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("older copy", r.stdout)
+            t.join(15)
+            server.VERSION = saved_version
+            self.assertFalse(t.is_alive(), "the old copy wasn't stopped")
+            new = Store(os.path.join(new_dir, config.DB_PATH))
+            self.assertEqual(new.counts()["total"], 25, "listings found by the old copy were lost")
+            row = new.db.execute("select * from listings where key='depop:x3'").fetchone()
+            self.assertEqual(row["price"], 43.0)
+            self.assertEqual(row["baseline"], 1)
+            info = __import__("vintage_finder.__main__", fromlist=["x"]).running_copy(port)
+            if info is None:  # took the next port because the old socket was slow to close
+                info = __import__("vintage_finder.__main__", fromlist=["x"]).running_copy(port + 1)
+                port += 1
+            self.assertEqual(info["version"], saved_version)
+        finally:
+            server.VERSION = saved_version
+            for p in (port, port + 1):
+                try:
+                    http(f"http://127.0.0.1:{p}/api/quit", {})
+                except Exception:
+                    pass
+            shutil.rmtree(old_dir, ignore_errors=True)
+            shutil.rmtree(new_dir, ignore_errors=True)
+
+    def test_current_copy_detection(self):
+        main = __import__("vintage_finder.__main__", fromlist=["x"])
+        from vintage_finder import VERSION
+        code = str(ROOT / "vintage_finder")
+        self.assertTrue(main.is_current({"version": VERSION, "home": str(ROOT), "code": code}))
+        self.assertFalse(main.is_current({"version": "old", "home": str(ROOT), "code": code}))
+        self.assertFalse(main.is_current({"version": None, "home": None, "code": None}), "pre-versioning copies")
+        gone = tempfile.mkdtemp()
+        shutil.rmtree(gone)
+        self.assertFalse(main.is_current({"version": VERSION, "home": gone, "code": gone + "/vintage_finder"}),
+                         "a copy whose folder was deleted must be replaced")
+
+    def test_notifications(self):
+        from vintage_finder import notify
+        self.assertIsNone(notify.summary([]))
+        self.assertIsNone(notify.summary([{"title": "Nirvana reprint", "modern": 1, "site": "ebay"}]))
+        title, text = notify.summary([
+            {"title": "Vintage 1992 Nirvana Nevermind tee", "price": 80.0, "site": "depop", "score": 5, "modern": 0},
+            {"title": 'Sade "Love Deluxe" 1992 \\ tour', "price": None, "site": "vinted", "score": 3, "modern": 0},
+            {"title": "2023 reprint", "price": 20, "site": "ebay", "score": 0, "modern": 1}])
+        self.assertEqual(title, "2 new shirts posted")
+        self.assertIn("Nirvana Nevermind", text)
+        self.assertIn("$80", text)
+        self.assertTrue(text.index("Nirvana") < text.index("Sade"), "most vintage first")
+        sent = []
+        st = Store(":memory:")
+        stop = threading.Event()
+        old = config.NOTIFY_EVERY_SECONDS
+        config.NOTIFY_EVERY_SECONDS = 0.3
+        try:
+            t = threading.Thread(target=notify.watch, args=(st, stop, lambda *a: sent.append(a)), daemon=True)
+            t.start()
+            st.save(items := [{"site": "depop", "id": "a", "url": "https://x/a", "title": "Vintage Nirvana 1993 tee"}],
+                    query="q", site="depop")  # first look: already up, no notification
+            time.sleep(0.8)
+            self.assertEqual(sent, [])
+            st.save([{"site": "depop", "id": "b", "url": "https://x/b", "title": "Vintage Nirvana 1993 tee",
+                      "price": 30.0}], query="q", site="depop")
+            self.assertTrue(wait_for(lambda: sent, 5), "no notification for a newly posted shirt")
+            self.assertEqual(sent[0][0], "1 new shirt posted")
+            n = len(sent)
+            time.sleep(0.8)
+            self.assertEqual(len(sent), n, "told twice about the same shirt")
+        finally:
+            stop.set()
+            config.NOTIFY_EVERY_SECONDS = old
+        self.assertFalse(notify.send("t", "x") and sys.platform != "darwin")
+
+    def test_vinted_countries_share_one_pace(self):
+        old = config.VINTED_ANY_GAP_SECONDS
+        config.VINTED_ANY_GAP_SECONDS = 0.25
+        vinted._pace["next"] = 0.0
+        times = []
+        try:
+            def go():
+                vinted._wait_turn()
+                times.append(time.time())
+            ts = [threading.Thread(target=go) for _ in range(6)]
+            [t.start() for t in ts]
+            [t.join() for t in ts]
+        finally:
+            config.VINTED_ANY_GAP_SECONDS = old
+        times.sort()
+        gaps = [b - a for a, b in zip(times, times[1:])]
+        self.assertTrue(all(g >= 0.2 for g in gaps), gaps)
+
+    def test_status_covers_the_last_hour(self):
+        st = Store(":memory:")
+        st.log_run("depop", "q", 0, 0, "Depop said 403 (blocked)")
+        st.db.execute("update runs set at = at - 1800")
+        st.log_run("ebay", "q", 0, 0, "old")
+        st.db.execute("update runs set at = at - 7200 where site = 'ebay'")
+        got = {r["site"]: r for r in st.status()}
+        self.assertIn("depop", got, "a site paused for 30 minutes must still show why")
+        self.assertIn("403", got["depop"]["last_error"])
+        self.assertNotIn("ebay", got)
+
+    def test_everything_view_api(self):
+        st = Store(":memory:")
+        st.save([{"site": "depop", "id": f"o{i}", "url": f"https://x/o{i}", "title": "Vintage Nirvana 1993 tee"}
+                 for i in range(5)], query="q", site="depop")   # already up
+        st.save([{"site": "depop", "id": "n1", "url": "https://x/n1", "title": "Vintage Nirvana 1993 tee"}],
+                query="q", site="depop")                        # newly posted
+        port = free_port()
+        srv = server.make_server(st, port)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            base = f"http://127.0.0.1:{port}"
+            new = json.loads(http(base + "/api/listings")[1])
+            every = json.loads(http(base + "/api/listings?old=1")[1])
+            self.assertEqual([r["key"] for r in new["listings"]], ["depop:n1"])
+            self.assertEqual(len(every["listings"]), 6)
+            self.assertEqual(sum(r["baseline"] == 0 for r in every["listings"]), 1)
+            self.assertTrue(every["version"] and every["home"] and every["code"])
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
 def Server_up(base):
     try:
         return http(base + "/api/listings?after=9e12")[0] == 200
@@ -809,6 +958,7 @@ class Installer(unittest.TestCase):
         import build_zip
         cls.tmp = Path(tempfile.mkdtemp())
         cls.zip = build_zip.build(cls.tmp / "VintageFinder.zip")
+        cls.TOP = build_zip.TOP
         cls.desk = cls.tmp / "home/My Desktop"   # a space in the path on purpose
         cls.desk.mkdir(parents=True)
         subprocess.run(["unzip", "-q", str(cls.zip), "-d", str(cls.desk)], check=True)
@@ -819,6 +969,7 @@ class Installer(unittest.TestCase):
             (cls.bin / name).chmod(0o755)
         cls.home = cls.tmp / "home"
         cls.env = dict(os.environ, HOME=str(cls.home), VF_APPS=str(cls.home / "Applications"), VF_NO_LAUNCH="1",
+                       VF_AGENTS=str(cls.home / "Library/LaunchAgents"),
                        PATH=f"{cls.bin}:{os.environ['PATH']}", VF_OFFLINE="1", VF_NO_TERMINAL="1")
         cls.env.pop("PYTHONPATH", None)
 
@@ -828,7 +979,7 @@ class Installer(unittest.TestCase):
 
     def run_installer(self):
         import subprocess
-        return subprocess.run(["bash", str(self.desk / "VintageFinder/Install Vintage Finder.command")], env=self.env,
+        return subprocess.run(["bash", str(self.desk / self.TOP / "Install Vintage Finder.command")], env=self.env,
                               capture_output=True, text=True, timeout=900, stdin=subprocess.DEVNULL)
 
     def test_1_zip_contents(self):
@@ -836,14 +987,16 @@ class Installer(unittest.TestCase):
         with zipfile.ZipFile(self.zip) as z:
             names = z.namelist()
             modes = {i.filename: (i.external_attr >> 16) & 0o777 for i in z.infolist()}
-        for must in ("VintageFinder/Install Vintage Finder.command", "VintageFinder/READ ME FIRST.txt",
-                     "VintageFinder/app/run.command", "VintageFinder/app/launch.sh", "VintageFinder/app/requirements.txt",
-                     "VintageFinder/app/vintage_finder/__main__.py", "VintageFinder/app/vintage_finder/page.html",
-                     "VintageFinder/app/vintage_finder/sources/vinted.py", "VintageFinder/app/vintage_finder/search_now.py"):
-            self.assertIn(must, names)
+        top = self.TOP
+        self.assertNotEqual(top, "VintageFinder", "the download must not share a name with the installed folder")
+        for must in ("Install Vintage Finder.command", "READ ME FIRST.txt", "app/run.command", "app/launch.sh",
+                     "app/requirements.txt", "app/vintage_finder/__main__.py", "app/vintage_finder/page.html",
+                     "app/vintage_finder/notify.py", "app/vintage_finder/sources/vinted.py",
+                     "app/vintage_finder/search_now.py"):
+            self.assertIn(f"{top}/{must}", names)
         self.assertFalse([n for n in names if "__pycache__" in n or n.endswith(".pyc") or "/tests/" in n])
         for x in ("Install Vintage Finder.command", "app/run.command", "app/launch.sh"):
-            self.assertEqual(modes["VintageFinder/" + x] & 0o111, 0o111, x)
+            self.assertEqual(modes[f"{self.TOP}/{x}"] & 0o111, 0o111, x)
         self.assertLess(self.zip.stat().st_size, 2_000_000)
 
     def test_2_install_update_launch(self):
@@ -861,6 +1014,9 @@ class Installer(unittest.TestCase):
         exe = app / "Contents/MacOS" / info["CFBundleExecutable"]
         self.assertTrue(os.access(exe, os.X_OK))
         self.assertIn(str(dest / "launch.sh"), exe.read_text())
+        agent = plistlib.loads((self.home / "Library/LaunchAgents/local.vintagefinder.plist").read_bytes())
+        self.assertEqual(agent["ProgramArguments"], ["/bin/bash", str(dest / "launch.sh"), "--no-browser"])
+        self.assertTrue(agent["RunAtLoad"] and agent["AbandonProcessGroup"])
         self.assertEqual(subprocess.run([str(dest / ".venv/bin/python"), "-c", "import curl_cffi, bs4, requests"]).returncode, 0)
 
         # your data survives an update
@@ -911,7 +1067,7 @@ class Installer(unittest.TestCase):
         import subprocess
         lone = self.tmp / "lone"
         lone.mkdir()
-        shutil.copy(self.desk / "VintageFinder/Install Vintage Finder.command", lone)
+        shutil.copy(self.desk / self.TOP / "Install Vintage Finder.command", lone)
         r = subprocess.run(["bash", str(lone / "Install Vintage Finder.command")], env=self.env, capture_output=True,
                            text=True, timeout=60, stdin=subprocess.DEVNULL)
         self.assertEqual(r.returncode, 1)

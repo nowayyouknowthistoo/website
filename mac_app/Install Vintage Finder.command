@@ -6,6 +6,7 @@
 SRC="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
 DEST="${VF_HOME:-$HOME/VintageFinder}"
 APPS="${VF_APPS:-/Applications}"
+AGENTS="${VF_AGENTS:-$HOME/Library/LaunchAgents}"
 
 say() { printf '%s\n' "$*"; }
 finish() {
@@ -17,7 +18,7 @@ fail() { say ""; say "STOPPED: $*"; finish 1; }
 
 say "Installing Vintage Finder..."
 [ -n "$SRC" ] && [ -f "$SRC/app/vintage_finder/__main__.py" ] ||
-  fail "Can't read the app files next to this installer. Unzip VintageFinder.zip, move the VintageFinder
+  fail "Can't read the app files next to this installer. Unzip VintageFinder.zip, move the 'Vintage Finder Download'
 folder into your home folder (Shift+Cmd+H in Finder), then run the installer from inside it. (macOS stops Terminal
 reading the Desktop, Documents and Downloads folders.)"
 
@@ -34,7 +35,7 @@ say "  Python: $("$PY" --version 2>&1)"
 mkdir -p "$DEST" || fail "Couldn't create $DEST"
 if [ "$SRC/app" != "$DEST" ]; then
   PRIVACY="macOS didn't let Terminal read the folder this installer is in (privacy protection on Desktop,
-Documents and Downloads). Fix: in Finder press Shift+Cmd+H to open your home folder, drag the VintageFinder
+Documents and Downloads). Fix: in Finder press Shift+Cmd+H to open your home folder, drag the 'Vintage Finder Download'
 folder into it, then run the installer again from there."
   # copy without macOS extra file info (quarantine/provenance tags), which can also make cp refuse
   copy() { if command -v ditto >/dev/null 2>&1; then ditto --norsrc --noextattr --noqtn --noacl "$1" "$2"; else cp -R "$1" "$2"; fi; }
@@ -107,10 +108,30 @@ fi
 touch "$APP"
 say "  App: $APP"
 
+# 5. Start by itself when you log in (quietly, no window), so it never stops watching
+mkdir -p "$AGENTS" 2>/dev/null
+AGENT="$AGENTS/local.vintagefinder.plist"
+if cat > "$AGENT" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>local.vintagefinder</string>
+  <key>ProgramArguments</key><array><string>/bin/bash</string><string>$DEST/launch.sh</string><string>--no-browser</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>AbandonProcessGroup</key><true/>
+  <key>EnvironmentVariables</key><dict><key>VF_NO_TERMINAL</key><string>1</string></dict>
+</dict>
+</plist>
+PLIST
+then say "  Starts by itself when you log in (to stop that: delete $AGENT)"
+else say "  (Couldn't set it to start at login; open it from the Dock instead.)"
+fi
+
 say ""
 say "Done! Vintage Finder is starting now: its window opens in a few seconds."
 say "To keep it in your Dock: in the Finder window that opens, drag 'Vintage Finder' onto the Dock."
-say "(If it was already running, use its Quit button and open it again to get the new version.)"
+say "(If an older copy was running, the new one replaces it and keeps what it found.)"
 if [ -z "$VF_NO_LAUNCH" ]; then
   open -R "$APP" 2>/dev/null
   open "$APP" 2>/dev/null || "$DEST/launch.sh"

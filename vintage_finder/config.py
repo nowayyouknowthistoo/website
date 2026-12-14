@@ -55,13 +55,20 @@ MAIN_SECONDS = 120        # the first search listed for each band
 BAND_SECONDS = 900        # that band's other searches (misspellings, years, tags)
 REQUEST_GAP_SECONDS = 3   # pause between requests to the same site so it doesn't block you
 VINTED_GAP_SECONDS = 8    # Vinted blocks faster, so each Vinted country site goes slower
+VINTED_ANY_GAP_SECONDS = 1.0  # ... and all Vinted countries together make at most one request this often
+                              # (they share one block list: going faster gets "429 too many requests")
 BLOCKED_PAUSE_SECONDS = 120       # after a site blocks us, wait this long (doubling each time it happens again)
 BLOCKED_MAX_PAUSE_SECONDS = 1800  # ... up to this
 
 # The page's search box: how many result pages to read from each site (more = more results, slower)
-SEARCH_PAGES = {"vinted": 5, "ebay": 4, "poshmark": 5, "depop": 1}
+SEARCH_PAGES = {"vinted": 3, "ebay": 4, "poshmark": 5, "depop": 1}
 SEARCH_PAGE_GAP_SECONDS = 1.5   # pause between pages of the same site
 SEARCH_SECONDS = 120            # give up on whatever is still loading after this
 WATCHES_PATH = "data/watches.json"
 PORT = 8765
 DB_PATH = "data/vintage_finder.sqlite"
+EVERYTHING_DAYS = 365     # the Everything view: listings seen in this many days ...
+EVERYTHING_LIMIT = 20000  # ... up to this many, newest first
+STATUS_SECONDS = 3600     # the page's per-site status line covers this long
+NOTIFY = True             # Mac notifications when new shirts are posted
+NOTIFY_EVERY_SECONDS = 60

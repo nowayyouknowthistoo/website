@@ -37,6 +37,12 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(800);
     const r = {};
     r.cards_all = await p.locator('.card').count();
+    r.view_all_on = await p.getAttribute('#viewAll', 'aria-pressed');
+    await p.click('#viewNew'); await p.waitForTimeout(800);
+    r.cards_new = await p.locator('.card').count();
+    await p.click('#viewAll'); await p.waitForTimeout(800);
+    r.cards_all_again = await p.locator('.card').count();
+    r.badges_new = await p.locator('.card .new').count();  // in Everything, NEW marks the newly posted ones
     for (const s of ['vinted', 'depop', 'ebay', 'poshmark']) {
       await p.click(`.tab[data-s="${s}"]`);
       await p.waitForTimeout(150);
@@ -73,7 +79,7 @@ const { chromium } = require('playwright');
     if (name === 'desktop') await p.screenshot({path: shots + '/search.png'});
     if (name === 'phone') await p.screenshot({path: shots + '/phone.png'});
     // filters
-    for (const id of ['vintageOnly', 'dealsOnly', 'hideModern', 'hideOpened', 'showOld']) { await p.click('#' + id); await p.waitForTimeout(150); }
+    for (const id of ['vintageOnly', 'dealsOnly', 'hideModern', 'hideOpened']) { await p.click('#' + id); await p.waitForTimeout(150); }
     await p.fill('#q', 'single stitch'); await p.waitForTimeout(100);
     await p.fill('#maxp', '50'); await p.waitForTimeout(100);
     await p.selectOption('#sort', 'low');
@@ -107,6 +113,7 @@ def main(seed=1, shots=None):
     netw = T.FakeNet(seed, fail_rate=0.25)
     search_now.session = lambda: T.FakeSession(netw)
     config.SEARCH_PAGE_GAP_SECONDS = 0.05
+    config.VINTED_ANY_GAP_SECONDS = 0
     st = Store(str(Path(d) / "vf.sqlite"))
     # fill the inbox with real listings from every site, as "newly posted"
     s = T.FakeSession(T.FakeNet(seed, fail_rate=0))
@@ -121,6 +128,12 @@ def main(seed=1, shots=None):
             items = got if len(got) > len(items) else items
         st.db.execute("insert or ignore into searched values (?,?)", (loop, "x"))
         st.save(items[:40], query="nirvana", site=None)
+    # and listings that were already up when it first looked (the Everything view shows these too)
+    for loop in ("depop", "vinted-uk"):
+        try:
+            st.save(poller.SOURCES[loop]("band shirt", s)[:30], query="already up", site=loop, old=True)
+        except Exception:
+            pass
     port = T.free_port()
     srv = server.make_server(st, port)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -135,6 +148,12 @@ def main(seed=1, shots=None):
     problems = list(res["errors"])
     for name in ("desktop", "phone"):
         x = o[name]
+        if x["view_all_on"] != "true":
+            problems.append(f"{name}: doesn't start on Everything")
+        if not (x["cards_all"] > x["cards_new"] > 0 and x["cards_all_again"] == x["cards_all"]):
+            problems.append(f"{name}: Everything {x['cards_all']} / New only {x['cards_new']} / again {x['cards_all_again']}")
+        if x["cards_all"] < 600 and x["badges_new"] != x["cards_new"]:  # (later checks add search results on top)
+            problems.append(f"{name}: {x['badges_new']} NEW badges in Everything for {x['cards_new']} new posts")
         if x["cards_all"] < 50:
             problems.append(f"{name}: inbox shows only {x['cards_all']} cards")
         for site in ("vinted", "depop", "ebay", "poshmark"):

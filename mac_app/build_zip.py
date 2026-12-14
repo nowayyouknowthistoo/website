@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "mac_app"
-TOP = "VintageFinder"
+TOP = "Vintage Finder Download"  # not "VintageFinder": that is the installed app's folder, and replacing it deletes it
 
 
 def add(z, src, arc, mode=0o644):

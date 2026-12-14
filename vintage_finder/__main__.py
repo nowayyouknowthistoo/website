@@ -11,9 +11,10 @@ import json
 import os
 import sys
 import threading
+import time
 import webbrowser
 
-from . import config
+from . import VERSION, config
 from .net import CHROME
 from .poller import forever, loops, run_once
 from .seed import import_saved
@@ -22,18 +23,61 @@ from .sources.ebay import keys
 from .store import Store
 
 
-def already_running(port):
+def _ask(port, path, method="GET", timeout=3):
     # http.client rather than urllib: urllib asks macOS for proxy settings, which can crash the copy that
     # carries on in the background (macOS dislikes that lookup happening before a fork)
     import http.client
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
-        c = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
-        c.request("GET", "/api/listings?after=9e12")
-        ok = "listings" in json.loads(c.getresponse().read())
+        c.request(method, path, body=b"{}" if method == "POST" else None)
+        return json.loads(c.getresponse().read())
+    finally:
         c.close()
-        return ok
+
+
+def running_copy(port):
+    """What Vintage Finder already answers on this port: {"version", "home"}, or None."""
+    try:
+        j = _ask(port, "/api/listings?after=9e12")
+        return {"version": j.get("version"), "home": j.get("home"), "code": j.get("code")} if "listings" in j else None
     except Exception:
-        return False
+        return None
+
+
+def already_running(port):
+    return running_copy(port) is not None
+
+
+def is_current(info):
+    """The running copy is this version and its folder still exists (replacing the VintageFinder folder in
+    Finder deletes it from under a running copy, which then keeps going with nowhere to save)."""
+    return (info.get("version") == VERSION and os.path.isdir(info.get("home") or "/nonexistent")
+            and os.path.isfile(os.path.join(info.get("code") or "/nonexistent", "__main__.py")))
+
+
+def take_over(port, store, log=print):
+    """An older or orphaned copy is running: copy what it found into this one's database, then stop it."""
+    try:
+        rows = _ask(port, "/api/listings?old=1", timeout=60).get("listings") or []
+        by_site = {}
+        for r in rows:
+            site, _, lid = str(r.get("key", "")).partition(":")
+            if lid:
+                by_site.setdefault(site, []).append({**r, "id": lid, "desc": r.get("descr", "")})
+        for site, items in by_site.items():
+            store.save(items, site=site, old=True)
+        log(f"  Took over from an older copy: kept {len(rows)} listings it had found")
+    except Exception as e:
+        log(f"  Couldn't copy listings from the older copy ({type(e).__name__})")
+    try:
+        _ask(port, "/api/quit", "POST")
+    except Exception:
+        pass
+    for _ in range(50):
+        if not already_running(port):
+            return True
+        time.sleep(0.2)
+    return False
 
 
 def open_window(url):
@@ -63,7 +107,8 @@ def main(argv=None):
     if args.sites:
         config.SITES = args.sites
 
-    if not args.once and already_running(args.port):
+    running = None if args.once else running_copy(args.port)
+    if running and is_current(running):
         url = f"http://localhost:{args.port}/"
         print(f"Vintage Finder is already running: opening {url}")
         if not args.no_browser:
@@ -77,6 +122,9 @@ def main(argv=None):
     print("  eBay: " + ("official API (your keys)" if keys() else "public search page (add ebay_keys.txt to use the official API)"))
     store = Store(config.DB_PATH)
     import_saved(store)
+    if running:
+        print(f"  An older copy is running (from {running.get('home') or '?'}): replacing it")
+        take_over(args.port, store)
     if args.once:
         print(f"{run_once(store)} new listings")
         return

@@ -98,13 +98,15 @@ def loops():
 
 
 def forever(store, log=print, stop=None):
+    from . import notify
     for site in loops():
         threading.Thread(target=site_loop, args=(store, site, log, stop), daemon=True).start()
+    threading.Thread(target=notify.watch, args=(store, stop), daemon=True).start()
     while not (stop and stop.is_set()):  # a one-line health check per site every minute
         (stop.wait if stop else time.sleep)(60)
         for st in store.status():
             note = "  <- nothing coming back, probably blocked" if st["runs"] >= 3 and not st["found"] else ""
-            log(f"[last 10 min] {st['site']:9} {st['runs']} searches, {st['found'] or 0} listings seen, "
+            log(f"[last hour] {st['site']:9} {st['runs']} searches, {st['found'] or 0} listings seen, "
                 f"{st['new'] or 0} new, {st['errors'] or 0} errors{note}")
 
 

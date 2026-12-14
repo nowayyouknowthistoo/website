@@ -1,21 +1,28 @@
 # Vintage Finder
 
-Search Depop, eBay, Poshmark and Vinted (9 country sites) at once, and keep an inbox of **newly posted** vintage
-shirts, running on your own computer as a Mac app.
+Search Depop, eBay, Poshmark and Vinted (9 country sites) at once, keep **every listing it finds**, and tell you
+about **newly posted** vintage shirts, running on your own computer as an always-on Mac app.
 
 **Mac app:** `python3 mac_app/build_zip.py` builds `VintageFinder.zip` (installer + app). On the Mac: unzip it on
-the Desktop, then in Terminal `bash "Install Vintage Finder.command"` (drag the file in). It installs to
-`~/VintageFinder`, adds **Vintage Finder** to Applications (drag it to the Dock) and starts it. The app runs in the
-background with its window in front; the page's **Quit** button stops it. Details: `mac_app/READ ME FIRST.txt`.
+the home folder (it unzips as "Vintage Finder Download", never the same name as the installed folder), then in
+Terminal `bash "Install Vintage Finder.command"` (drag the file in). It installs to `~/VintageFinder`, adds **Vintage
+Finder** to Applications (drag it to the Dock), sets it to start quietly at login (`~/Library/LaunchAgents/
+local.vintagefinder.plist`) and starts it. The page's **Quit** button stops it. Opening a newer version replaces an
+older copy that's still running and copies over what it found. Details: `mac_app/READ ME FIRST.txt`.
+
+- **Everything** (the start view): every listing ever found, from searches and background checks, kept and added
+  to as it runs (last `EVERYTHING_DAYS`, up to `EVERYTHING_LIMIT`). Newly posted ones carry a NEW badge.
+  **New posts only** switches to just shirts posted since it started watching.
+- **Mac notifications** when new shirts are posted (`NOTIFY` in `config.py`).
 
 - **Search box:** searches every site right now and shows everything found, with photos and no filters on. It reads
-  several result pages per site (5 per Vinted country, 4 eBay, 5 Poshmark; Depop only lets its first page be read),
+  several result pages per site (3 per Vinted country, 4 eBay, 5 Poshmark; Depop only lets its first page be read),
   so a search takes up to two minutes and usually brings back thousands. 600 show at a time; "Show more" adds 600.
   Pages per site: `SEARCH_PAGES` in `config.py`.
 - **Site tabs:** All · Vinted (with a country picker) · Depop · eBay · Poshmark.
 
 - **Only new posts.** The first time each search runs, it just learns what's already listed (hidden). From then on,
-  anything that shows up is a fresh post and lands in your inbox. "Include ones already up" shows the rest.
+  anything that shows up is a fresh post: it gets a NEW badge, a notification, and a place in "New posts only".
 - **Look, then refresh.** The page checks every 3 seconds but doesn't move while you're looking. New finds collect in
   the red **▲ N new shirts posted — show** button at the top (and the tab title). Click it, or press **R**, to see them.
   Listings you've opened are dimmed; "Hide ones I opened" removes them.

@@ -53,6 +53,9 @@ main{padding:0 16px 40px}
 .go[disabled]{opacity:.5;cursor:wait}
 #mode{display:flex;gap:8px;align-items:center;padding:8px 16px 0;font-size:14px}#mode[hidden]{display:none}
 #quit{margin-left:auto}
+#views{gap:0}.view{border:1px solid var(--line);background:var(--chip);color:var(--fg);padding:7px 16px;font:600 14px var(--font);cursor:pointer}
+.view:first-child{border-radius:8px 0 0 8px}.view:nth-child(2){border-radius:0 8px 8px 0;border-left:0;margin-right:12px}
+.view[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}#viewHint{text-transform:none;letter-spacing:0}
 .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 #more{position:sticky;top:8px;z-index:6;display:block;margin:10px auto;background:var(--accent);color:#fff;border:0;padding:10px 18px;border-radius:999px;font:600 14px var(--font);cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 #more[hidden]{display:none}
@@ -64,6 +67,7 @@ main{padding:0 16px 40px}
 </head>
 <body>
 <header>
+  <div class="row" id="views" role="group" aria-label="What to show"><button class="view" id="viewAll" type="button">Everything</button><button class="view" id="viewNew" type="button">New posts only</button><span class="lbl" id="viewHint"></span></div>
   <div class="row tabs" id="sites" role="tablist" aria-label="Site"></div>
   <div class="row"><h1>Vintage Finder</h1>
     <form id="searchForm"><input id="searchIn" type="search" placeholder="Search every site now: kurt cobain, nirvana 1993, sade…" aria-label="Search every site now" enterkeyhint="search"><button class="go" id="goBtn" type="submit">Search</button></form>
@@ -77,21 +81,22 @@ main{padding:0 16px 40px}
   <div class="row">
     <select id="tag" aria-label="Tag"><option value="">Any tag</option><option value="old tag">Old tag (Giant, Brockum…)</option><option value="no tag">No tag / cut tag</option></select>
     <input id="maxp" type="number" min="0" placeholder="Max $" aria-label="Max price" style="width:90px">
-    <button class="chip" id="hideModern" aria-pressed="true">Hide reprints &amp; modern</button>
+    <button class="chip" id="hideModern" aria-pressed="false">Hide reprints &amp; modern</button>
     <button class="chip" id="vintageOnly" aria-pressed="false">Looks 90s only</button>
     <button class="chip" id="dealsOnly" aria-pressed="false">Underpriced only</button>
     <button class="chip" id="hideOpened" aria-pressed="false">Hide ones I opened</button>
-    <button class="chip" id="showOld" aria-pressed="false">Include ones already up</button>
     <button class="chip" id="ping" aria-pressed="false">Sound on new</button>
   </div>
 </header>
-<div id="mode" hidden><button class="chip" id="back" type="button">← Back to new posts</button><span id="modeText"></span></div>
+<div id="mode" hidden><button class="chip" id="back" type="button">← Back</button><span id="modeText"></span></div>
 <div id="status">Loading…</div>
-<main><button id="more" hidden></button><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Nothing new yet. Only shirts posted after the finder started show here: the first look at each search just learns what's already up. New ones collect in the red button at the top; click it (or press R) to see them.</div></main>
+<main><button id="more" hidden></button><div class="grid" id="grid"></div><div class="empty" id="empty" hidden></div></main>
 <script>
 const $ = id => document.getElementById(id);
-let data = [], pending = [], band = "", since = 0, shownAt = 0, mode = "inbox", searchReport = null, showLimit = 600;
-let opened = new Set();
+let bootAt = Date.now()/1000 - 86400, data = [], pending = [], band = "", since = 0, shownAt = 0, mode = "inbox", searchReport = null, showLimit = 600;
+let opened = new Set(), view = "all";
+try { view = localStorage.getItem("vf_view") === "new" ? "new" : "all"; } catch (e) {}
+const everything = () => view === "all";
 try { opened = new Set(JSON.parse(localStorage.getItem("vf_opened") || "[]")); } catch (e) {}
 function saveOpened(){ try { localStorage.setItem("vf_opened", JSON.stringify([...opened].slice(-5000))); } catch (e) {} }
 
@@ -125,7 +130,7 @@ function siteName(r){
 function card(r){
   const fl=r.flags.map(f=>`<span class="f ${f==="underpriced"?"deal":f==="modern / reprint"?"bad":""}">${esc(f)}</span>`).join("");
   const price=r.price!=null?`$${r.price.toFixed(r.price%1?2:0)}${r.was&&r.was>r.price?` <s>$${r.was.toFixed(0)}</s>`:""}`:"?";
-  return `<a class="card${opened.has(r.key)?" opened":""}" data-k="${esc(r.key)}" href="${esc(r.url)}" target="_blank" rel="noopener">${shownAt&&r.first_seen>=shownAt?'<span class="new">NEW</span>':""}
+  return `<a class="card${opened.has(r.key)?" opened":""}" data-k="${esc(r.key)}" href="${esc(r.url)}" target="_blank" rel="noopener">${mode!=="search"&&r.baseline!==1&&(everything()?r.first_seen>=bootAt:shownAt&&r.first_seen>=shownAt)?'<span class="new">NEW</span>':""}
     ${r.image?`<img class="img" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.image)}" alt="" onerror="this.outerHTML='<div class=noimg>photo on site</div>'">`:'<div class="noimg">no photo</div>'}
     <div class="body"><div class="top"><span class="price">${price}</span><span class="site">${esc(siteName(r))}</span></div>
     <div class="title">${esc(r.title)}</div>
@@ -153,6 +158,9 @@ function render(){
   $("grid").innerHTML=html;
   if($("showMore"))$("showMore").addEventListener("click",()=>{showLimit+=600;render();});
   $("empty").hidden=rows.length>0;
+  $("empty").textContent=data.length?"Nothing matches these filters.":everything()?
+    "Nothing found yet. Vintage Finder is searching every site; listings appear here within a minute or two and keep adding up the longer it runs.":
+    "No new posts yet. This shows only shirts posted after Vintage Finder first looked; they collect in the red button at the top (click it or press R).";
   const st=window._status||[];
   const c=window._counts||{};
   const sites=st.map(x=>{
@@ -164,8 +172,8 @@ function render(){
     $("status").innerHTML=`<b>${rows.length}</b> shown of ${data.length} found in ${searchReport.seconds}s · `+parts.join(" · ");
     return;
   }
-  $("status").innerHTML=`<b>${rows.length}</b> ${on("showOld")?"listings":"newly posted shirts"} · ${c.already_up||0} already-up listings learned`+
-    (st.length?` · last 10 min — ${sites}`:" · starting up: the first look at each search learns what's already up, new posts start showing after that");
+  $("status").innerHTML=`<b>${rows.length}</b> shown · ${everything()?`${c.total||0} listings kept, ${c.new||0} posted since it started watching`:`${c.new||0} newly posted, ${c.already_up||0} already-up listings learned`}`+
+    (st.length?` · last hour — ${sites}`:" · starting up");
 }
 
 function chips(){
@@ -186,7 +194,8 @@ $("watchForm").addEventListener("submit",e=>{e.preventDefault();const v=$("watch
 
 function updateMore(){
   $("more").hidden=!pending.length;
-  $("more").textContent=`▲ ${pending.length} new shirt${pending.length===1?"":"s"} posted — show`;
+  const posted=pending.filter(r=>r.baseline!==1).length;
+  $("more").textContent=everything()?`▲ ${pending.length} more found${posted?` (${posted} newly posted)`:""} — show`:`▲ ${pending.length} new shirt${pending.length===1?"":"s"} posted — show`;
   document.title=(pending.length?`(${pending.length}) `:"")+"Vintage Finder";
 }
 function showPending(){
@@ -215,8 +224,7 @@ async function searchAll(q){
   $("goBtn").disabled=false; $("goBtn").textContent="Search";
 }
 $("searchForm").addEventListener("submit",e=>{e.preventDefault();const v=$("searchIn").value.trim();if(v)searchAll(v);});
-$("back").addEventListener("click",()=>{mode="inbox";searchReport=null;$("mode").hidden=true;$("sort").value="new";
-  $("hideModern").setAttribute("aria-pressed","true");showLimit=600;full();});
+$("back").addEventListener("click",()=>{mode="inbox";searchReport=null;$("mode").hidden=true;$("sort").value="new";showLimit=600;full();});
 $("quit").addEventListener("click",async()=>{
   if(!confirm("Stop Vintage Finder? Open it again from the Dock any time."))return;
   window._stopped=true;
@@ -224,9 +232,14 @@ $("quit").addEventListener("click",async()=>{
   document.body.innerHTML='<p style="padding:40px;font:16px system-ui">Vintage Finder has stopped. You can close this window.</p>';
 });
 
-async function full(){  // first load, or after switching "include ones already up"
+function setView(v){
+  view=v; try{localStorage.setItem("vf_view",v);}catch(e){}
+  $("viewAll").setAttribute("aria-pressed",v==="all"); $("viewNew").setAttribute("aria-pressed",v==="new");
+  $("viewHint").textContent=v==="all"?"every listing found, kept and added to as it runs":"only shirts posted since it started watching";
+}
+async function full(){  // first load, or after switching view
   try{
-    const j=await (await fetch("/api/listings"+(on("showOld")?"?old=1":""))).json();
+    const j=await (await fetch("/api/listings"+(everything()?"?old=1":""))).json();
     mode="inbox"; $("mode").hidden=true; data=j.listings; pending=[]; since=j.now-5; window._status=j.status; window._counts=j.counts; showWatches(j.watches);
     updateMore(); chips(); tabs(); render();
   }catch(e){$("status").textContent="Can't reach the finder. Is it still running?";}
@@ -234,7 +247,7 @@ async function full(){  // first load, or after switching "include ones already 
 async function poll(){  // every few seconds: collect what's new, but don't move the page until you ask
   if(window._stopped)return;
   try{
-    const j=await (await fetch("/api/listings?after="+since)).json();
+    const j=await (await fetch("/api/listings?after="+since+(everything()?"&old=1":""))).json();
     since=j.now-5; window._status=j.status; window._counts=j.counts; showWatches(j.watches);
     const known=new Set(data.map(r=>r.key).concat(pending.map(r=>r.key)));
     const fresh=j.listings.filter(r=>!known.has(r.key));
@@ -246,8 +259,9 @@ $("grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c){o
 document.addEventListener("keydown",e=>{if((e.key==="r"||e.key==="R")&&!/input|select/i.test(document.activeElement.tagName)&&pending.length)showPending();});
 ["q","tag","maxp","sort"].forEach(id=>$(id).addEventListener("input",render));
 ["hideModern","vintageOnly","dealsOnly","hideOpened","ping"].forEach(id=>toggle($(id)));
-toggle($("showOld"), ()=>mode==="search"?render():full());
-full(); setInterval(poll,3000);
+["viewAll","viewNew"].forEach(id=>$(id).addEventListener("click",()=>{setView(id==="viewAll"?"all":"new");showLimit=600;
+  if(mode==="search"){mode="inbox";searchReport=null;$("mode").hidden=true;} full();}));
+setView(view); full(); setInterval(poll,3000);
 </script>
 </body>
 </html>

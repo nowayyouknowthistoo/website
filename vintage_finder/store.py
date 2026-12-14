@@ -96,10 +96,12 @@ class Store:
             r = self.db.execute("select count(*) n, sum(baseline = 1) old from listings").fetchone()
         return {"total": r["n"] or 0, "already_up": r["old"] or 0, "new": (r["n"] or 0) - (r["old"] or 0)}
 
-    def status(self):
+    def status(self, window=None):
+        from . import config
+        window = window or config.STATUS_SECONDS
         with self.lock:
             rows = self.db.execute(
                 "select site, max(at) at, sum(new) new, sum(found) found, sum(error != '') errors, count(*) runs, "
                 "(select error from runs r2 where r2.site = runs.site and r2.error != '' order by at desc limit 1) "
-                "last_error from runs where at > ? group by site", (time.time() - 600,)).fetchall()
+                "last_error from runs where at > ? group by site", (time.time() - window,)).fetchall()
         return [dict(r) for r in rows]

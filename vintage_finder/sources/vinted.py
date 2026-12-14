@@ -7,8 +7,11 @@ same search page a browser shows. Each country site runs as its own site loop ("
 import html
 import json
 import re
+import threading
+import time
 from urllib.parse import urlencode
 
+from .. import config
 from ..net import HEADERS, SiteError
 
 # loop name -> (domain, label, currency, countries it covers)
@@ -107,15 +110,31 @@ def search_url(q, domain="com", cur="USD", page=1):
     return f"https://www.vinted.{domain}/catalog?" + urlencode(params)
 
 
+_pace = {"next": 0.0}
+_pace_lock = threading.Lock()
+
+
+def _wait_turn():
+    """All Vinted countries together make at most one request every config.VINTED_ANY_GAP_SECONDS."""
+    with _pace_lock:
+        now = time.time()
+        start = max(now, _pace["next"])
+        _pace["next"] = start + config.VINTED_ANY_GAP_SECONDS
+    if start > now:
+        time.sleep(start - now)
+
+
 def search(q, s, loop="vinted-us", page=1):
     domain, _, cur = COUNTRIES[loop]
     if not getattr(s, "_vinted_ready", False):  # visit the homepage once per session for Vinted's visitor cookie
+        _wait_turn()
         r = s.get(f"https://www.vinted.{domain}/", headers=HEADERS, timeout=30)
         SiteError.check(r, f"Vinted {domain}")
         try:
             s._vinted_ready = True
         except AttributeError:
             pass
+    _wait_turn()
     r = s.get(search_url(q, domain, cur, page), headers=HEADERS, timeout=30)
     SiteError.check(r, f"Vinted {domain}")
     items = parse(r.text, domain, cur)
