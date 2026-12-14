@@ -17,9 +17,9 @@ fail() { say ""; say "STOPPED: $*"; finish 1; }
 
 say "Installing Vintage Finder..."
 [ -n "$SRC" ] && [ -f "$SRC/app/vintage_finder/__main__.py" ] ||
-  fail "Can't read the app files next to this installer. Unzip VintageFinder.zip onto your Desktop, then run
-the installer from inside the unzipped VintageFinder folder. (If it says 'Operation not permitted', allow Terminal
-in System Settings > Privacy & Security > Files and Folders.)"
+  fail "Can't read the app files next to this installer. Unzip VintageFinder.zip, move the VintageFinder
+folder into your home folder (Shift+Cmd+H in Finder), then run the installer from inside it. (macOS stops Terminal
+reading the Desktop, Documents and Downloads folders.)"
 
 # 1. Python 3.10 or newer
 PY=""
@@ -33,12 +33,19 @@ say "  Python: $("$PY" --version 2>&1)"
 # 2. Copy the app (keeping your data, watches and eBay keys)
 mkdir -p "$DEST" || fail "Couldn't create $DEST"
 if [ "$SRC/app" != "$DEST" ]; then
+  PRIVACY="macOS didn't let Terminal read the folder this installer is in (privacy protection on Desktop,
+Documents and Downloads). Fix: in Finder press Shift+Cmd+H to open your home folder, drag the VintageFinder
+folder into it, then run the installer again from there."
+  # copy without macOS extra file info (quarantine/provenance tags), which can also make cp refuse
+  copy() { if command -v ditto >/dev/null 2>&1; then ditto --norsrc --noextattr --noqtn --noacl "$1" "$2"; else cp -R "$1" "$2"; fi; }
+  ls "$SRC/app" >/dev/null 2>&1 || fail "$PRIVACY"
   rm -rf "$DEST/vintage_finder.new"
-  cp -R "$SRC/app/vintage_finder" "$DEST/vintage_finder.new" || fail "Couldn't copy the app into $DEST"
+  copy "$SRC/app/vintage_finder" "$DEST/vintage_finder.new" || fail "$PRIVACY"
   rm -rf "$DEST/vintage_finder" && mv "$DEST/vintage_finder.new" "$DEST/vintage_finder" || fail "Couldn't update $DEST"
-  cp "$SRC/app/requirements.txt" "$SRC/app/run.command" "$SRC/app/launch.sh" "$SRC/app/icon.png" "$DEST/" ||
-    fail "Couldn't copy files into $DEST"
-  [ -f "$DEST/ebay_keys.txt" ] || cp "$SRC/app/ebay_keys.txt" "$DEST/ebay_keys.txt"
+  for f in requirements.txt run.command launch.sh icon.png; do
+    copy "$SRC/app/$f" "$DEST/$f" || fail "$PRIVACY"
+  done
+  [ -f "$DEST/ebay_keys.txt" ] || copy "$SRC/app/ebay_keys.txt" "$DEST/ebay_keys.txt"
 fi
 find "$DEST/vintage_finder" -name "__pycache__" -type d -prune -exec rm -rf {} + 2>/dev/null
 chmod +x "$DEST/run.command" "$DEST/launch.sh"

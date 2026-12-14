@@ -1,7 +1,8 @@
 VINTAGE FINDER: new vintage band shirts from Depop, eBay, Poshmark and Vinted (9 countries), on your Mac
 
 INSTALL (once)
-  1. Move this VintageFinder folder onto your Desktop.
+  1. Move this VintageFinder folder into your HOME folder (in Finder press Shift+Cmd+H, drag it in).
+     Not the Desktop, Documents or Downloads: macOS stops Terminal reading those.
   2. Open Terminal (Cmd+Space, type Terminal, press Enter).
   3. Type   bash   and a space, drag "Install Vintage Finder.command" into the Terminal window, press Enter.
   4. Wait about a minute. When it says Done, Vintage Finder opens by itself, and a Finder window shows the
