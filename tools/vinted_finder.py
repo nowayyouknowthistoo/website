@@ -7,14 +7,16 @@ How to use
   * Your browser opens a results page with photos, sorted priciest first. The page and a .json copy are saved in
     the "vinted_results" folder next to this file (send the .json to Claude to build a full report).
 
-Only uses what comes with Python, so there is nothing to install. It asks Vinted the same questions its own
-website asks, slowly (about one request a second), from your own internet connection.
+Vinted's bot check refuses plain Python, so the first run offers to install one free add-on (curl_cffi), which
+lets it connect the way Chrome does. It asks Vinted the same questions its own website asks, slowly (about one
+request a second), from your own internet connection.
 """
 import html
 import http.cookiejar
 import json
 import re
 import ssl
+import subprocess
 import sys
 import time
 import urllib.error
@@ -23,6 +25,11 @@ import urllib.request
 import webbrowser
 from datetime import datetime
 from pathlib import Path
+
+try:
+    from curl_cffi import requests as chrome   # connects the way Chrome does, so Vinted's bot check lets it in
+except ImportError:
+    chrome = None
 
 SITES = [  # (domain ending, short name, countries it covers)
     ("de", "EU West", "Germany, France, Spain, Italy, Netherlands, Belgium, Austria, Luxembourg"),
@@ -56,12 +63,45 @@ class Blocked(Exception):
     pass
 
 
+def load_chrome():
+    """Offer to install curl_cffi once if it's missing. Returns True when it's ready to use."""
+    global chrome
+    if chrome:
+        return True
+    print("Vinted blocks plain Python, so this needs one free add-on (curl_cffi). It installs once, in about 10 s.")
+    if ask("Install it now? (y/n) [y]: ", "y").lower() == "n":
+        return False
+    for extra in ([], ["--user"]):
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
+                            *extra, "curl_cffi"])
+        if r.returncode == 0:
+            break
+    try:
+        import importlib, site
+        importlib.invalidate_caches()
+        if site.ENABLE_USER_SITE and site.getusersitepackages() not in sys.path:
+            sys.path.append(site.getusersitepackages())
+        from curl_cffi import requests as chrome
+        print("Add-on installed.\n")
+        return True
+    except ImportError:
+        print("\nThe add-on didn't install. In Terminal run:  python3 -m pip install curl_cffi   then try again.\n")
+        return False
+
+
 def opener():
+    if chrome:
+        return chrome.Session(impersonate="chrome")
     jar = http.cookiejar.CookieJar()
     return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
 
 
 def get(op, url, accept):
+    if chrome:
+        r = op.get(url, headers={"Accept": accept, "Accept-Language": "en-GB,en;q=0.9"}, timeout=30)
+        if r.status_code >= 400:
+            raise urllib.error.HTTPError(url, r.status_code, r.reason or "", None, None)
+        return r.text
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept, "Accept-Language": "en-GB,en;q=0.9"})
     with op.open(req, timeout=30) as r:
         return r.read().decode("utf-8", "replace")
@@ -92,7 +132,14 @@ def photo(item):
 def search_site(domain, query, order, pages, clothes, log):
     base = f"https://www.vinted.{domain}"
     op = opener()
-    get(op, base + "/", "text/html")      # picks up the visitor cookie Vinted's own pages use
+    try:
+        get(op, base + "/", "text/html")      # picks up the visitor cookie Vinted's own pages use
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 429):
+            raise Blocked(f"Vinted said {e.code} ({'blocked' if e.code == 403 else 'too many requests'})")
+        if e.code == 404:
+            raise Blocked("this Vinted site isn't open right now (404)")
+        raise
     time.sleep(PAUSE)
     found = []
     for page in range(1, pages + 1):
@@ -195,6 +242,7 @@ def main():
         print("Nothing to search for.")
         return
     interactive = len(sys.argv) <= 1
+    load_chrome()
     pages = int(ask("How many pages per site (1-10) [3]: ", "3")) if interactive else 3
     pages = max(1, min(10, pages))
     order, how = ORDERS[ask("Order: 1 priciest, 2 newest, 3 cheapest, 4 relevant [1]: ", "1") if interactive else "1"]
