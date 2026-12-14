@@ -66,7 +66,7 @@ CARD = re.compile(r'<img alt="([^"]+)"[^>]*?data-testid="product-item-id-(\d+)--
 CARD_HREF = re.compile(r'data-testid="product-item-id-(\d+)--overlay-link"[^>]*?href="([^"]+)"')
 
 
-VERSION = "4 (Dec 14, search-page backup + error details)"
+VERSION = "5 (Dec 14, double-checks empty results)"
 SAVED_ERRORS = set()
 
 
@@ -185,7 +185,8 @@ def search_page(op, base, domain, query, order, page, clothes):
         dump = Path(__file__).resolve().parent / "vinted_results" / f"debug_{domain}.html"
         dump.parent.mkdir(exist_ok=True)
         dump.write_text(text, encoding="utf-8")
-        raise Blocked(f"the page loaded but had no listings I could read (saved as {dump.name} - send it to Claude)")
+        raise Blocked(f"no listings on the normal search page either (saved as {dump.name}; if you expected some, "
+                      "send it to Claude)")
     return got
 
 
@@ -240,6 +241,19 @@ def search_site(domain, query, order, pages, clothes, log):
             time.sleep(PAUSE)
             continue
         items = data.get("items") or []
+        if not items and page == 1:        # nothing back: keep Vinted's reply, and double-check on the normal page
+            dump = Path(__file__).resolve().parent / "vinted_results" / f"debug_api_{domain}.json"
+            dump.parent.mkdir(exist_ok=True)
+            dump.write_text(json.dumps(data, indent=1)[:200000], encoding="utf-8")
+            log("(0 from the quick way, checking the normal search page)")
+            use_page = True
+            items = search_page(op, base, domain, query, order, page, clothes)
+            found += items
+            log(f"page {page}: {len(items)}")
+            if len(items) < 20:
+                break
+            time.sleep(PAUSE)
+            continue
         for it in items:
             amount, cur, usd = money(it)
             path = it.get("url") or f"{base}/items/{it.get('id')}"
