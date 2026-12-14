@@ -61,12 +61,9 @@ TAGS = re.compile(r"\b(brockum|giant|tultex|screen ?stars|oneita|winterland|sted
 
 CURRENCY = {"de": "EUR", "cz": "CZK", "dk": "DKK", "ie": "EUR", "pt": "EUR", "gr": "EUR", "co.uk": "GBP", "com": "USD",
             "com.au": "AUD"}
-# One result card on Vinted's normal search page: <img alt="TITLE, brand: B, condition: C, size: S, 9.00 $, 10.15 $" ...>
-CARD = re.compile(r'<img alt="([^"]+)"[^>]*?data-testid="product-item-id-(\d+)--image--img"[^>]*?src="([^"]+)"')
-CARD_HREF = re.compile(r'data-testid="product-item-id-(\d+)--overlay-link"[^>]*?href="([^"]+)"')
 
 
-VERSION = "5 (Dec 14, double-checks empty results)"
+VERSION = "6 (Dec 14, reads the normal search page)"
 SAVED_ERRORS = set()
 
 
@@ -149,24 +146,78 @@ def photo(item):
     return ph.get("url") or ""
 
 
+def tag_attr(tag, name):
+    m = re.search(r'\s' + name + r'="([^"]*)"', tag)
+    return html.unescape(m.group(1)) if m else ""
+
+
+def from_alt(alt):
+    """'TITLE, brand: B, condition: C, size: S, 9.00 $, 10.15 $' -> (title, brand, condition, size, price)"""
+    m = re.search(r",\s*([\d.,]+)\s*[^\d,]+,\s*[\d.,]+\s*[^\d,]+$", alt) or re.search(r",\s*([\d.,]+)\s*[^\d,]+$", alt)
+    head = alt[:m.start()] if m else alt
+    fields = dict((k.lower(), v.strip()) for k, v in re.findall(r", (brand|condition|size): ([^,]+)", head))
+    cut = re.search(r", (?:brand|condition|size): ", head)
+    price = None
+    if m:
+        try:
+            price = float(m.group(1).replace(",", ""))
+        except ValueError:
+            pass
+    return (head[:cut.start()] if cut else head).strip(), fields.get("brand", ""), fields.get("condition", ""), \
+        fields.get("size", ""), price
+
+
+def card(base, domain, iid, title, brand, condition, size, amount, photo_url, path, cur=None):
+    cur = cur or CURRENCY.get(domain, "")
+    path = (path or f"/items/{iid}").split("?")[0]
+    return {"id": str(iid), "title": title, "brand": brand, "size": size, "condition": condition, "price": amount,
+            "currency": cur, "usd": round(amount / PER_USD[cur]) if amount and cur in PER_USD else None,
+            "photo": photo_url, "url": path if path.startswith("http") else base + path, "site": domain}
+
+
 def read_cards(text, base, domain):
-    """Listings from Vinted's normal search page (used when its hidden results address doesn't answer)."""
-    hrefs = dict(CARD_HREF.findall(text))
-    out = []
-    for alt, iid, src in CARD.findall(text):
-        alt = html.unescape(alt)
-        m = re.search(r",\s*([\d.]+)\s*[^\d,]+,\s*[\d.]+\s*[^\d,]+$", alt) or re.search(r",\s*([\d.]+)\s*[^\d,]+$", alt)
-        head = alt[:m.start()] if m else alt
-        fields = dict((k.lower(), v.strip()) for k, v in re.findall(r", (brand|condition|size): ([^,]+)", head))
-        cut = re.search(r", (?:brand|condition|size): ", head)
-        amount = float(m.group(1)) if m else None
-        cur = CURRENCY.get(domain, "")
-        path = hrefs.get(iid, f"/items/{iid}").split("?")[0]
-        out.append({"id": iid, "title": (head[:cut.start()] if cut else head).strip(), "brand": fields.get("brand", ""),
-                    "size": fields.get("size", ""), "condition": fields.get("condition", ""), "price": amount,
-                    "currency": cur, "usd": round(amount / PER_USD[cur]) if amount and cur in PER_USD else None,
-                    "photo": html.unescape(src), "url": path if path.startswith("http") else base + path,
-                    "site": domain})
+    """Listings from Vinted's normal search page. Reads the photo tags in whatever order their parts come,
+    and falls back to the listing data Vinted embeds in the page for its own scripts."""
+    out, seen = [], set()
+    links = {}
+    for tag in re.findall(r"<a\b[^>]*product-item-id-\d+--overlay-link[^>]*>", text):
+        iid = re.search(r"product-item-id-(\d+)--", tag).group(1)
+        links[iid] = tag_attr(tag, "href")
+    for tag in re.findall(r"<img\b[^>]*product-item-id-\d+--image--img[^>]*>", text):
+        iid = re.search(r"product-item-id-(\d+)--", tag).group(1)
+        alt, src = tag_attr(tag, "alt"), tag_attr(tag, "src")
+        if iid in seen or not alt:
+            continue
+        seen.add(iid)
+        out.append(card(base, domain, iid, *from_alt(alt), src, links.get(iid)))
+    if out:
+        return out
+    # Listing data embedded in the page (often inside escaped script strings)
+    once = re.sub(r'\\(["\\/])', r"\1", text)      # the same data with one layer of script escaping removed
+    for plain, m in [(t, m) for t in (text, once) for m in re.finditer(r'\{"id":\s*(\d{6,}),\s*"title":\s*"((?:[^"\\]|\\.)*)"', t)]:
+        iid = m.group(1)
+        if iid in seen:
+            continue
+        chunk = plain[m.start(): m.start() + 4000]
+        nxt = re.search(r'\{"id":\s*\d{6,},\s*"title":', chunk[10:])
+        if nxt:
+            chunk = chunk[:nxt.start() + 10]
+        amt = re.search(r'"price":\s*\{"amount":\s*"([\d.]+)",\s*"currency_code":\s*"([A-Z]{3})"', chunk)
+        if not amt:
+            continue
+        seen.add(iid)
+        try:
+            title = json.loads('"' + m.group(2) + '"')
+        except ValueError:
+            title = m.group(2)
+        ph = re.search(r'"url":\s*"(https://images[^"]+)"', chunk)
+        url = re.search(r'"url":\s*"(https://www\.vinted\.[^"]+/items/[^"]+)"', chunk)
+        brand = re.search(r'"brand_title":\s*"([^"]*)"', chunk)
+        size = re.search(r'"size_title":\s*"([^"]*)"', chunk)
+        cond = re.search(r'"status":\s*"([^"]*)"', chunk)
+        out.append(card(base, domain, iid, title, brand.group(1) if brand else "", cond.group(1) if cond else "",
+                        size.group(1) if size else "", float(amt.group(1)), ph.group(1) if ph else "",
+                        url.group(1) if url else None, amt.group(2)))
     return out
 
 
@@ -181,12 +232,12 @@ def search_page(op, base, domain, query, order, page, clothes):
             raise Blocked(f"Vinted said {e.code} ({'blocked' if e.code == 403 else 'too many requests'})")
         raise
     got = read_cards(text, base, domain)
-    if not got and page == 1 and "product-item-id" not in text:
-        dump = Path(__file__).resolve().parent / "vinted_results" / f"debug_{domain}.html"
+    if not got and page == 1:
+        dump = Path(__file__).resolve().parent / "vinted_results" / f"debug_page_{domain}.html"
         dump.parent.mkdir(exist_ok=True)
         dump.write_text(text, encoding="utf-8")
-        raise Blocked(f"no listings on the normal search page either (saved as {dump.name}; if you expected some, "
-                      "send it to Claude)")
+        if "product-item-id" in text or '"items"' in text:
+            raise Blocked(f"the page has listings I couldn't read yet (saved as {dump.name}, send it to Claude)")
     return got
 
 
@@ -202,67 +253,12 @@ def search_site(domain, query, order, pages, clothes, log):
             raise Blocked("this Vinted site isn't open right now (404)")
         raise
     time.sleep(PAUSE)
-    found, use_page = [], False
-    for page in range(1, pages + 1):
-        if use_page:
-            items = search_page(op, base, domain, query, order, page, clothes)
-            found += items
-            log(f"page {page}: {len(items)}")
-            if len(items) < 20:
-                break
-            time.sleep(PAUSE)
-            continue
-        params = {"search_text": query, "order": order, "page": page, "per_page": PER_PAGE}
-        if clothes:
-            params["catalog_ids"] = CLOTHES
-        url = f"{base}/api/v2/catalog/items?" + urllib.parse.urlencode(params)
-        for attempt in (1, 2):
-            try:
-                data = json.loads(get(op, url, "application/json, text/plain, */*"))
-                break
-            except urllib.error.HTTPError as e:
-                if e.code == 401 and attempt == 1:     # visitor cookie expired: get a new one and retry once
-                    get(op, base + "/", "text/html")
-                    time.sleep(PAUSE)
-                    continue
-                if e.code in (403, 429):
-                    raise Blocked(f"Vinted said {e.code} ({'blocked' if e.code == 403 else 'too many requests'})")
-                if e.code in (404, 410):          # hidden address moved: read the normal search page instead
-                    data = None
-                    break
-                raise
-        if data is None:
-            use_page = True
-            items = search_page(op, base, domain, query, order, page, clothes)
-            found += items
-            log(f"page {page}: {len(items)}")
-            if len(items) < 20:
-                break
-            time.sleep(PAUSE)
-            continue
-        items = data.get("items") or []
-        if not items and page == 1:        # nothing back: keep Vinted's reply, and double-check on the normal page
-            dump = Path(__file__).resolve().parent / "vinted_results" / f"debug_api_{domain}.json"
-            dump.parent.mkdir(exist_ok=True)
-            dump.write_text(json.dumps(data, indent=1)[:200000], encoding="utf-8")
-            log("(0 from the quick way, checking the normal search page)")
-            use_page = True
-            items = search_page(op, base, domain, query, order, page, clothes)
-            found += items
-            log(f"page {page}: {len(items)}")
-            if len(items) < 20:
-                break
-            time.sleep(PAUSE)
-            continue
-        for it in items:
-            amount, cur, usd = money(it)
-            path = it.get("url") or f"{base}/items/{it.get('id')}"
-            found.append({"id": str(it.get("id")), "title": it.get("title") or "", "brand": it.get("brand_title") or "",
-                          "size": it.get("size_title") or "", "condition": it.get("status") or "",
-                          "price": amount, "currency": cur, "usd": usd, "photo": photo(it),
-                          "url": path if path.startswith("http") else base + path, "site": domain})
+    found = []
+    for page in range(1, pages + 1):      # Vinted closed its old results address, so read the normal search page
+        items = search_page(op, base, domain, query, order, page, clothes)
+        found += items
         log(f"page {page}: {len(items)}")
-        if len(items) < PER_PAGE:
+        if len(items) < 20:
             break
         time.sleep(PAUSE)
     return found
