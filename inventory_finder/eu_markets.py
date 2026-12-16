@@ -10,7 +10,7 @@ import re
 from . import bands_all_page as A
 
 EUR = A.RATE["€"]
-PRICE = re.compile(r"(\d{1,3}(?:[ .\u202f\u00a0]\d{3})*|\d+)(?:,(\d{1,2}))?\s*(?:&nbsp;)?\s*€")
+PRICE = re.compile(r"(\d{1,3}(?:[.\u202f\u00a0]\d{3})*|\d+)(?:,(\d{1,2}))?\s*(?:&nbsp;)?\s*€")
 
 
 def text(s):
