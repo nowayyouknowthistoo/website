@@ -60,7 +60,7 @@ SUB = ("Every listing found for your list: Nirvana / Kurt Cobain, Red Hot Chili 
        "__WHEN__; listings from the last week of crawls are included and marked (may have sold). Sort by newest, highest "
        "or lowest price. The 90s label comes from title words only, so trust your eyes. Prices are the seller's price "
        "in USD before fees. Tap a photo to open the listing.")
-WHEN = "Dec 17"
+WHEN = "Dec 18"
 
 
 def rows():
