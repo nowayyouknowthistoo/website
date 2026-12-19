@@ -17,19 +17,20 @@ from .newest_sort import add_new, patch_page, collapse
 
 OUT = Path("output/seven_bands_alltime")
 BANDS = [
-    ("Sade", r"\bsade\b|sade adu|sweetest taboo|smooth operator|love deluxe|diamond life|lovers rock|promise tour|"
+    ("Sade", r"\bsade\b(?!-)|sade adu|sweetest taboo|smooth operator|love deluxe|(?<!the )diamond life(?!.{0,30}(tyga|yacht))|lovers rock|promise tour|"
              r"stronger than pride|soldier of love"),
     ("The Sundays", r"the sundays|harriet wheeler|reading,? writing (and|&) arithmetic|blind.{0,8}sundays"),
     ("Catherine Wheel", r"catherine wheel|rob dickinson"),
     ("Hole", r"courtney love|\bhole\b.{0,15}(band|live through this|celebrity skin|courtney|pretty on the inside|doll parts|"
-             r"tour|199\d)|(live through this|celebrity skin|pretty on the inside)"),
+             r"tour|199\d)|(live through this|celebrity skin|pretty on the inside).{0,40}(\bhole\b|courtney|band|tour|tee\b|t-?shirt|shirt)|"
+             r"(\bhole\b|courtney|band|tour).{0,40}(live through this|celebrity skin|pretty on the inside)"),
     ("Cranberries", r"cranberries|dolores o.?riordan"),
     ("Ride", r"\bride\b.{0,15}(band|shoegaze|nowhere|going blank|creation records|vapour trail|twisterella|carnival of light|"
              r"leave them all behind|smile|199\d)|(shoegaze|creation records).{0,15}\bride\b"),
-    ("Slowdive", r"slowdive|souvlaki|pygmalion|neil halstead"),
+    ("Slowdive", r"slowdive|neil halstead|(souvlaki|pygmalion).{0,40}(band|tour|shoegaze|tee\b|t-?shirt)"),
 ]
 JUNK = re.compile(r"carla sade|marquis de sade|de sade|bolso|back ?pack|von furstenberg|\bdvf\b|grove press|\bbook\b|"
-                  r"paperback|\bcd\b|vinyl|\blp\b|cassette|poster|ride the lightning|mcbride and the ride|links of london|\bcharm\b", re.I)
+                  r"paperback|\bcd\b|vinyl|\blp\b|cassette|poster|ride the lightning|mcbride and the ride|palette|eyeshadow|lipstick|make-?up|konturow|blush|mascara|links of london|diamond supply|sadetakki|tuulitakki|sadeasu|jakke |\bcharm\b", re.I)
 SUB = ("Sade, The Sundays, Catherine Wheel, Hole / Courtney Love, The Cranberries, Ride and Slowdive clothing: __N__ "
        "listings, all time. Shirts, long sleeves, sweatshirts, any price, nothing taken out for looking modern or fake. A "
        "fresh search on Dec 19 on Vinted (9 country sites), Depop, Poshmark, Mercari US, Kleinanzeigen, Subito, "
