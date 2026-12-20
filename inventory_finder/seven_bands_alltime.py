@@ -30,7 +30,7 @@ BANDS = [
     ("Slowdive", r"slowdive|neil halstead|(souvlaki|pygmalion).{0,40}(band|tour|shoegaze|tee\b|t-?shirt)"),
 ]
 JUNK = re.compile(r"carla sade|marquis de sade|de sade|bolso|back ?pack|von furstenberg|\bdvf\b|grove press|\bbook\b|"
-                  r"paperback|\bcd\b|vinyl|\blp\b|cassette|poster|ride the lightning|mcbride and the ride|palette|eyeshadow|lipstick|make-?up|konturow|blush|mascara|links of london|diamond supply|sadetakki|tuulitakki|sadeasu|jakke |\bcharm\b", re.I)
+                  r"paperback|\bcd\b|vinyl|\blp\b|cassette|poster|ride the lightning|mcbride and the ride|palette|eyeshadow|lipstick|make-?up|konturow|blush|mascara|links of london|diamond supply|sadetakki|tuulitakki|sadeasu|jakke |\bcharm\b|sundays sportswear|hole sun\b|glitz|body (trio|mist|lotion|butter|oil|wash|scrub)|perfume|fragrance", re.I)
 SUB = ("Sade, The Sundays, Catherine Wheel, Hole / Courtney Love, The Cranberries, Ride and Slowdive clothing: __N__ "
        "listings, all time. Shirts, long sleeves, sweatshirts, any price, nothing taken out for looking modern or fake. A "
        "fresh search on Dec 19 on Vinted (9 country sites), Depop, Poshmark, Mercari US, Kleinanzeigen, Subito, "

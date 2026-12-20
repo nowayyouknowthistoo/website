@@ -16,7 +16,7 @@ from .newest_sort import patch_page, collapse
 OUT = Path("output/seven_bands_new")
 SEEN = "data/seen/all_pages_dec19.json"
 SUB = ("Sade, The Sundays, Catherine Wheel, Hole / Courtney Love, The Cranberries, Ride and Slowdive: __N__ listings "
-       "that were not on any earlier page. Found by the deeper search on Dec 19: Vinted (9 country sites, more pages and "
+       "that were not on any earlier page. Found by the deeper search on Dec 19-20: Vinted (9 country sites, more pages and "
        "album / tour names), Poshmark US and Canada (several pages per search), Depop and Mercari US with extra words "
        "(tee, vintage, hoodie, sweatshirt, long sleeve, album names). Nothing taken out for looking modern or fake. "
        "Matching is on the title, so check the photos. Sort by newest, highest or lowest price. Prices are the seller's "
