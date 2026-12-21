@@ -984,6 +984,7 @@ class ChromeMode(unittest.TestCase):
                     os.environ.get("VF_HEADLESS"))
         config.BROWSER, config.BROWSER_PROFILE = "auto", os.path.join(cls.dir, "profile")
         config.CHROME_SITES_PATH = os.path.join(cls.dir, "chrome_sites.json")
+        cls.keep_debug, config.DEBUG_DIR = config.DEBUG_DIR, os.path.join(cls.dir, "debug")
         os.environ["VF_CHROME"], os.environ["VF_HEADLESS"] = CHROME_BIN, "1"
 
     @classmethod
@@ -992,6 +993,7 @@ class ChromeMode(unittest.TestCase):
         browser.CHROME.close()
         cls.srv.shutdown()
         config.BROWSER, config.BROWSER_PROFILE, config.CHROME_SITES_PATH = cls.keep[:3]
+        config.DEBUG_DIR = cls.keep_debug
         for k, v in (("VF_CHROME", cls.keep[3]), ("VF_HEADLESS", cls.keep[4])):
             if v is None:
                 os.environ.pop(k, None)
