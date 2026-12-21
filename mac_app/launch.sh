@@ -9,7 +9,7 @@ alert() {  # a Mac pop-up; falls back to the log when there's no screen (tests)
 }
 
 # Something missing or broken (e.g. Python was updated): run the visible setup in Terminal instead
-if [ ! -x .venv/bin/python ] || ! .venv/bin/python -c "import vintage_finder.poller, bs4, requests" 2>/dev/null; then
+if [ ! -x .venv/bin/python ] || ! .venv/bin/python -c "import vintage_finder.search_now, bs4, requests" 2>/dev/null; then
   if [ -z "$VF_NO_TERMINAL" ] && open -a Terminal "$PWD/run.command" 2>/dev/null; then exit 0; fi
   alert "Vintage Finder needs setting up again. Run the installer, or open run.command in the VintageFinder folder."
   exit 1

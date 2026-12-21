@@ -1,4 +1,11 @@
-"""SQLite storage: every listing ever seen, when it was first seen, and its vintage verdict."""
+"""SQLite storage: every listing any search has found (kept forever, so each search is an all-time list),
+which searches found it, and what counted as new.
+
+"New" means newly POSTED since you last ran that search: a listing whose site number / posting time is
+newer than anything that search saw last time. Old listings that turn up because a search dug deeper, or
+because a site shuffled its results, are not new. The first time you run a search, listings posted in the last
+config.NEW_FIRST_TIME_HOURS count as new.
+"""
 
 import json
 import sqlite3
@@ -6,18 +13,30 @@ import threading
 import time
 from pathlib import Path
 
+from . import config, dates
 from .vintage import analyse
 
 SCHEMA = """
-create table if not exists listings (
-  key text primary key, site text, url text, title text, price real, was real, size text, brand text,
-  image text, descr text, band text, query text, score int, modern int, flags text, tag text,
-  first_seen real, last_seen real
+create table if not exists items (
+  key text primary key, fam text, site text, url text, title text, price real, was real, local_price real,
+  currency text, size text, brand text, image text, descr text, band text, score int, modern int, flags text,
+  tag text, clothing int, posted_at real, posted_est int, ord real, first_seen real, last_seen real
 );
-create index if not exists by_seen on listings(first_seen);
+create table if not exists hits (q text, key text, first_seen real, run_at real, new int, primary key (q, key));
+create index if not exists hits_by_key on hits(key);
+create table if not exists searches (q text primary key, label text, last_at real, prev_at real, runs int,
+                                     found int, new int, depth text);
+create table if not exists marks (q text, site text, top real, at real, primary key (q, site));
+create table if not exists anchors (fam text primary key, top real, at real, per_day real);
 create table if not exists runs (site text, query text, at real, found int, new int, error text);
-create table if not exists searched (site text, query text, primary key (site, query));
 """
+
+COLS = ("key fam site url title price was local_price currency size brand image descr band score modern flags tag "
+        "clothing posted_at posted_est ord first_seen last_seen").split()
+
+
+def norm(q):
+    return " ".join(str(q or "").lower().split())[:100]
 
 
 class Store:
@@ -30,78 +49,141 @@ class Store:
                 self.db.close()
             Path(path).rename(f"{path}.damaged-{int(time.time())}")
             self._open(path)
-        cols = {r[1] for r in self.db.execute("pragma table_info(listings)")}
-        if "baseline" not in cols:  # older databases: everything already stored counts as old
-            self.db.execute("alter table listings add column baseline int default 1")
-            self.db.commit()
         self.lock = threading.RLock()
+        for fam, top, at, per_day in self.db.execute("select fam, top, at, per_day from anchors"):
+            a = dates.ANCHORS.get(fam)
+            if a and top > a[0]:
+                a[:] = [top, at, per_day]
 
     def _open(self, path):
         self.db = sqlite3.connect(path, check_same_thread=False, timeout=30)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
-        self.db.execute("select count(*) from listings").fetchone()
+        self.db.execute("select count(*) from items").fetchone()
 
-    def save(self, items, query="", band_hint=None, site=None, old=False):
-        """Insert new listings, refresh known ones. Returns how many were newly posted.
+    # ---- a search run ----
+    def start_search(self, q, label="", depth="quick"):
+        """Returns {"first": bool, "prev_at": time of the last run or None, "marks": {site: newest number seen}}."""
+        k = norm(q)
+        with self.lock:
+            row = self.db.execute("select last_at from searches where q=?", (k,)).fetchone()
+            marks = {r["site"]: r["top"] for r in self.db.execute("select site, top from marks where q=?", (k,))}
+        return {"first": row is None, "prev_at": row["last_at"] if row else None, "marks": marks}
 
-        The first time a search runs on a site, everything it returns was already up before we started
-        looking, so those listings are stored as baseline (old) and never shown as new.
-        """
-        now, new = time.time(), 0
+    def finish_search(self, q, label, depth, found, new, started):
+        k = norm(q)
         with self.lock, self.db:
-            first_run = old
-            if site and items:  # an empty or blocked result doesn't count as the first look
-                first_look = self.db.execute("insert or ignore into searched values (?,?)", (site, query)).rowcount == 1
-                first_run = old or first_look
+            row = self.db.execute("select runs from searches where q=?", (k,)).fetchone()
+            if row:
+                self.db.execute("update searches set label=?, prev_at=last_at, last_at=?, runs=runs+1, found=?, new=?, "
+                                "depth=? where q=?", (label or q, started, found, new, depth, k))
+            else:
+                self.db.execute("insert into searches values (?,?,?,?,?,?,?,?)",
+                                (k, label or q, started, None, 1, found, new, depth))
+            for fam, a in dates.ANCHORS.items():
+                self.db.execute("insert or replace into anchors values (?,?,?,?)", (fam, a[0], a[1], a[2]))
+
+    def save_page(self, q, site, items, ctx, started):
+        """Store one page of one site's results. Returns the rows for the page (with "new" set)."""
+        k, now = norm(q), time.time()
+        mark = ctx["marks"].get(site)
+        first = ctx["first"] or mark is None
+        cutoff = now - config.NEW_FIRST_TIME_HOURS * 3600
+        out = []
+        with self.lock, self.db:
             for it in items:
                 if not it.get("id") or not it.get("url"):
                     continue
-                it = {**it, "title": str(it.get("title") or ""), "brand": str(it.get("brand") or ""),
-                      "desc": str(it.get("desc") or ""), "site": it.get("site") or site or "?"}
-                if not isinstance(it.get("price"), (int, float)):
-                    it["price"] = None
-                v = analyse(it["title"], it.get("brand", ""), it.get("desc", ""), it.get("price"))
-                band = v["band"] or band_hint or "Other band"
-                if not v["shirt"]:
-                    continue
-                key = f'{it["site"]}:{it["id"]}'
-                cur = self.db.execute("update listings set price=?, was=?, last_seen=? where key=?",
-                                      (it.get("price"), it.get("was"), now, key))
-                if cur.rowcount:
-                    continue
-                new += not first_run
-                self.db.execute(
-                    "insert into listings values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (key, it["site"], it["url"], it["title"], it.get("price"), it.get("was"), it.get("size", ""),
-                     it.get("brand", ""), it.get("image", ""), it.get("desc", ""), band, query, v["score"],
-                     int(v["modern"]), json.dumps(v["flags"]), v["tag"], it.get("first_seen", now), now, int(first_run)))
-        return new
+                dates.stamp(it)
+                fam = dates.family(site)
+                key = f'{fam}:{it["id"]}'
+                title, brand, desc = str(it.get("title") or ""), str(it.get("brand") or ""), str(it.get("desc") or "")
+                price = it.get("price") if isinstance(it.get("price"), (int, float)) else None
+                v = analyse(title, brand, desc, price)
+                old_hit = self.db.execute("select new, run_at from hits where q=? and key=?", (k, key)).fetchone()
+                if old_hit and old_hit["run_at"] == started:
+                    is_new = old_hit["new"]  # found again on another country site this same search
+                elif old_hit:
+                    is_new = 0
+                elif first:
+                    is_new = int(bool(it["posted_at"] and it["posted_at"] > cutoff))
+                elif it["order"] is not None:
+                    is_new = int(it["order"] > mark)
+                else:
+                    is_new = 1  # no way to tell its age: new to this search
+                cur = self.db.execute("select first_seen from items where key=?", (key,)).fetchone()
+                first_seen = cur["first_seen"] if cur else now
+                row = {"key": key, "fam": fam, "site": site, "url": it["url"], "title": title, "price": price,
+                       "was": it.get("was"), "local_price": it.get("local_price"), "currency": it.get("currency") or "USD",
+                       "size": str(it.get("size") or ""), "brand": brand, "image": str(it.get("image") or ""),
+                       "descr": desc[:500], "band": v["band"] or "", "score": v["score"], "modern": int(v["modern"]),
+                       "flags": json.dumps(v["flags"]), "tag": v["tag"], "clothing": int(bool(v["shirt"])),
+                       "posted_at": it["posted_at"], "posted_est": it["posted_est"], "ord": it["order"],
+                       "first_seen": first_seen, "last_seen": now}
+                if cur:  # keep the first country site that found it, refresh price and photo
+                    self.db.execute("update items set price=?, was=?, local_price=?, image=coalesce(nullif(?, ''), image), "
+                                    "last_seen=?, posted_at=coalesce(posted_at, ?) where key=?",
+                                    (price, row["was"], row["local_price"], row["image"], now, row["posted_at"], key))
+                else:
+                    self.db.execute(f"insert into items values ({','.join('?' * len(COLS))})", [row[c] for c in COLS])
+                self.db.execute("insert or replace into hits values (?,?,?,?,?)",
+                                (k, key, old_hit and self._hit_first(k, key) or now, started, is_new))
+                row.update(flags=v["flags"], new=is_new, q=k)
+                out.append(row)
+            orders = [r["ord"] for r in out if r["ord"] is not None]
+            if orders:
+                self.db.execute("insert into marks values (?,?,?,?) on conflict(q, site) do update set "
+                                "top=max(top, excluded.top), at=excluded.at", (k, site, max(orders), now))
+        return out
+
+    def _hit_first(self, k, key):
+        r = self.db.execute("select first_seen from hits where q=? and key=?", (k, key)).fetchone()
+        return r["first_seen"] if r else None
 
     def log_run(self, site, query, found, new, error=""):
         with self.lock, self.db:
-            self.db.execute("insert into runs values (?,?,?,?,?,?)", (site, query, time.time(), found, new, error))
+            self.db.execute("insert into runs values (?,?,?,?,?,?)", (site, query, time.time(), found, new, error or ""))
 
-    def listings(self, since_days=30, limit=3000, after=0.0, include_old=False):
-        """Newly posted listings (not the baseline found by each search's first run), newest first.
-        With after, only those first seen after that time; include_old adds the baseline ones."""
+    # ---- reading ----
+    def _rows(self, sql, args):
         with self.lock:
-            rows = self.db.execute("select * from listings where last_seen > ? and first_seen > ? "
-                                   "and (baseline = 0 or ?) order by first_seen desc limit ?",
-                                   (time.time() - since_days * 86400, after, int(include_old), limit)).fetchall()
-        return [{**dict(r), "flags": json.loads(r["flags"])} for r in rows]
+            rows = self.db.execute(sql, args).fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            try:
+                d["flags"] = json.loads(d.get("flags") or "[]")
+            except ValueError:
+                d["flags"] = []
+            out.append(d)
+        return out
+
+    def results(self, q):
+        """Everything this search has ever found (all time), with which ones were new on its latest run."""
+        k = norm(q)
+        with self.lock:
+            s = self.db.execute("select * from searches where q=?", (k,)).fetchone()
+        last = s["last_at"] if s else 0
+        rows = self._rows("select i.*, h.first_seen hit_seen, (h.new and h.run_at = ?) new, h.new was_new "
+                          "from hits h join items i on i.key = h.key where h.q = ?", (last, k))
+        return {"search": dict(s) if s else None, "listings": rows}
+
+    def everything(self, limit=30000):
+        return self._rows("select *, 0 new from items order by coalesce(posted_at, first_seen) desc limit ?", (limit,))
+
+    def searches(self):
+        with self.lock:
+            rows = self.db.execute("select s.*, (select count(*) from hits h where h.q = s.q) total "
+                                   "from searches s order by last_at desc").fetchall()
+        return [dict(r) for r in rows]
+
+    def forget(self, q):
+        k = norm(q)
+        with self.lock, self.db:
+            for t in ("searches", "hits", "marks"):
+                self.db.execute(f"delete from {t} where q=?", (k,))
 
     def counts(self):
         with self.lock:
-            r = self.db.execute("select count(*) n, sum(baseline = 1) old from listings").fetchone()
-        return {"total": r["n"] or 0, "already_up": r["old"] or 0, "new": (r["n"] or 0) - (r["old"] or 0)}
-
-    def status(self, window=None):
-        from . import config
-        window = window or config.STATUS_SECONDS
-        with self.lock:
-            rows = self.db.execute(
-                "select site, max(at) at, sum(new) new, sum(found) found, sum(error != '') errors, count(*) runs, "
-                "(select error from runs r2 where r2.site = runs.site and r2.error != '' order by at desc limit 1) "
-                "last_error from runs where at > ? group by site", (time.time() - window,)).fetchall()
-        return [dict(r) for r in rows]
+            r = self.db.execute("select count(*) n from items").fetchone()
+        return {"total": r["n"] or 0}

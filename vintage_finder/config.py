@@ -44,31 +44,24 @@ FRESH = [
     "vintage concert shirt", "vintage tour shirt", "vintage rap tee",
 ]
 
-SITES = ["depop", "ebay", "poshmark", "vinted"]
+SITES = ["depop", "ebay", "poshmark", "mercari", "vinted"]
 # Vinted country sites to search ("vinted" above means all of these). Remove any you don't want.
 VINTED = ["us", "uk", "de", "cz", "dk", "ie", "pt", "gr", "au"]
 
-# Each site runs in its own loop, one request every REQUEST_GAP_SECONDS. Searches are re-run on these timers:
-WATCH_SECONDS = 45        # searches you add in the page's Watch box (top priority)
-FRESH_SECONDS = 90        # the broad FRESH searches
-MAIN_SECONDS = 120        # the first search listed for each band
-BAND_SECONDS = 900        # that band's other searches (misspellings, years, tags)
-REQUEST_GAP_SECONDS = 3   # pause between requests to the same site so it doesn't block you
-VINTED_GAP_SECONDS = 8    # Vinted blocks faster, so each Vinted country site goes slower
-VINTED_ANY_GAP_SECONDS = 1.0  # ... and all Vinted countries together make at most one request this often
+# Nothing runs in the background: the app only goes to the sites when you press Search.
+# How many result pages each site reads per search, for each depth on the page:
+PAGES = {
+    "quick":  {"vinted": 2, "ebay": 1, "poshmark": 2, "depop": 2, "mercari": 1},
+    "deep":   {"vinted": 6, "ebay": 3, "poshmark": 6, "depop": 6, "mercari": 3},
+    "max":    {"vinted": 15, "ebay": 5, "poshmark": 12, "depop": 12, "mercari": 6},
+}
+STOP_AT_KNOWN = True      # on a repeat search, stop paging a site once a page holds nothing new to you
+PAGE_GAP_SECONDS = 1.5    # pause between pages of the same site
+VINTED_ANY_GAP_SECONDS = 1.0  # all Vinted countries together make at most one request this often
                               # (they share one block list: going faster gets "429 too many requests")
-BLOCKED_PAUSE_SECONDS = 120       # after a site blocks us, wait this long (doubling each time it happens again)
-BLOCKED_MAX_PAUSE_SECONDS = 1800  # ... up to this
-
-# The page's search box: how many result pages to read from each site (more = more results, slower)
-SEARCH_PAGES = {"vinted": 3, "ebay": 4, "poshmark": 5, "depop": 1}
-SEARCH_PAGE_GAP_SECONDS = 1.5   # pause between pages of the same site
-SEARCH_SECONDS = 120            # give up on whatever is still loading after this
-WATCHES_PATH = "data/watches.json"
+RETRY_AFTER_SECONDS = 6   # a site said "too many requests": wait this long and try that page once more
+SEARCH_SECONDS = 240      # give up on whatever is still loading after this
+NEW_FIRST_TIME_HOURS = 48  # the first time you search something, listings posted this recently count as new
 PORT = 8765
 DB_PATH = "data/vintage_finder.sqlite"
-EVERYTHING_DAYS = 365     # the Everything view: listings seen in this many days ...
-EVERYTHING_LIMIT = 20000  # ... up to this many, newest first
-STATUS_SECONDS = 3600     # the page's per-site status line covers this long
-NOTIFY = True             # Mac notifications when new shirts are posted
-NOTIFY_EVERY_SECONDS = 60
+DEBUG_DIR = "data/debug"  # "Test sites" saves what each site sent here

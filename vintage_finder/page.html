@@ -5,263 +5,321 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vintage Finder</title>
 <style>
-/* Layout: sticky search + filter bar, status line, then a dense photo grid (gem-style). Palette: washed black + screenprint red. */
-:root{--bg:#f4f3ef;--surface:#fff;--fg:#1a1a18;--muted:#6b6a64;--line:#e2e0d8;--accent:#c2362b;--accent-bg:#fbe7e4;--good:#2d6a3e;--good-bg:#e3f1e6;--chip:#efeee8;
---font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#121211;--surface:#1c1c1a;--fg:#ecebe6;--muted:#9b9a92;--line:#2c2c29;--accent:#ff7a6b;--accent-bg:#3a1f1c;--good:#7fd196;--good-bg:#1b3022;--chip:#262624;color-scheme:dark}}
+:root{--bg:#f6f5f2;--panel:#fff;--ink:#1b1b1a;--mut:#6d6a64;--line:#e4e1da;--acc:#1f5f4a;--acc2:#e7f1ec;--new:#c2410c;--bad:#b42318;--chip:#efede8}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--panel:#1d1d1b;--ink:#ecebe7;--mut:#a29e95;--line:#33322f;--acc:#6fcf9f;--acc2:#1e2f28;--new:#fb923c;--bad:#f97066;--chip:#2a2927}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 var(--font)}
-header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px;display:grid;gap:10px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-h1{font-size:18px;margin:0 12px 0 0;letter-spacing:.02em;text-transform:uppercase}
-input,select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
-#q{flex:1;min-width:180px}
-.chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:999px;padding:5px 11px;cursor:pointer;font:inherit;font-size:13px}
-.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#status{color:var(--muted);font-size:12px;padding:8px 16px}
-#status b{color:var(--fg);font-weight:600}
-main{padding:0 16px 40px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0 10px 0 0;white-space:nowrap}
+#q{flex:1;min-width:200px;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button,select,input[type=number]{font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer}
+input[type=number]{width:78px;cursor:text}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600;padding:9px 18px}
+@media (prefers-color-scheme:dark){button.go{color:#0d1f17}}
+button:disabled{opacity:.5;cursor:default}
+.chips{margin-top:8px}
+.chip{border-radius:20px;padding:4px 11px;font-size:13px}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.chip.small{font-size:12px;padding:3px 8px}
+#progress{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.pill{border:1px solid var(--line);border-radius:14px;padding:2px 9px;background:var(--bg);color:var(--mut);white-space:nowrap}
+.pill.busy{color:var(--ink)}
+.pill.busy:before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;border:2px solid var(--acc);border-right-color:transparent;animation:spin .8s linear infinite;vertical-align:-1px}
+.pill.ok{color:var(--acc);border-color:var(--acc)}
+.pill.err{color:var(--bad);border-color:var(--bad);cursor:help}
+@keyframes spin{to{transform:rotate(360deg)}}
+main{display:flex;gap:16px;padding:14px 16px}
+aside{width:230px;flex:none}
+aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:14px 0 6px}
+.past{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;margin:1px 0}
+.past:hover,.past.cur{background:var(--chip)}
+.past b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.past small{color:var(--mut)}
+.past .n{color:var(--new);font-weight:600}
+#content{flex:1;min-width:0}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar label{display:flex;gap:5px;align-items:center;color:var(--mut)}
+#filter{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);min-width:160px}
+#count{color:var(--mut);margin-left:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;position:relative}
-.card:hover{border-color:var(--muted)}
-.img{aspect-ratio:1;background:var(--chip);object-fit:cover;width:100%;display:block}
-.noimg{aspect-ratio:1;background:var(--chip);display:grid;place-items:center;color:var(--muted);font-size:12px}
-.body{padding:8px 10px 10px;display:grid;gap:5px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.price{font:600 16px var(--mono)} .price s{font-weight:400;font-size:12px;color:var(--muted)}
-.site{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.title{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.meta{font-size:12px;color:var(--muted)}
-.flags{display:flex;flex-wrap:wrap;gap:4px}
-.f{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--chip);color:var(--muted)}
-.f.deal{background:var(--good-bg);color:var(--good);font-weight:600}
-.f.bad{background:var(--accent-bg);color:var(--accent)}
-.new{position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
-.empty{color:var(--muted);text-align:center;padding:60px 0}
-#watchForm{display:flex;gap:8px;flex:1;min-width:220px}#watchIn{flex:1;min-width:0}
-.watch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:4px 6px 4px 11px;font-size:13px}
-.watch button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;font-size:15px;line-height:1;padding:0 4px}
-.tabs{gap:0;border-bottom:1px solid var(--line);margin:0;padding:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
-.tabs::-webkit-scrollbar{display:none}.tab{flex:none}
-.tab{border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);padding:6px 14px 7px;font:600 14px var(--font);cursor:pointer}
-.tab[aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent)}
-.tab span{font-weight:400;font-size:12px;margin-left:4px}
-#country{margin-left:10px}
-#searchForm{display:flex;gap:8px;flex:1;min-width:260px}#searchIn{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:2px solid var(--fg)}
-.go{background:var(--fg);color:var(--bg);border:0;border-radius:8px;padding:0 18px;font:600 15px var(--font);cursor:pointer}
-.go[disabled]{opacity:.5;cursor:wait}
-#mode{display:flex;gap:8px;align-items:center;padding:8px 16px 0;font-size:14px}#mode[hidden]{display:none}
-#quit{margin-left:auto}
-#views{gap:0}.view{border:1px solid var(--line);background:var(--chip);color:var(--fg);padding:7px 16px;font:600 14px var(--font);cursor:pointer}
-.view:first-child{border-radius:8px 0 0 8px}.view:nth-child(2){border-radius:0 8px 8px 0;border-left:0;margin-right:12px}
-.view[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}#viewHint{text-transform:none;letter-spacing:0}
-.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-#more{position:sticky;top:8px;z-index:6;display:block;margin:10px auto;background:var(--accent);color:#fff;border:0;padding:10px 18px;border-radius:999px;font:600 14px var(--font);cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2)}
-#more[hidden]{display:none}
-.card.opened{opacity:.45}.card.opened:hover{opacity:.8}
-.batch{grid-column:1/-1;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
-@media (max-width:600px){header{position:static}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}main{padding:0 8px 40px}
-  #q{min-width:0;width:100%}h1{width:100%}.price{font-size:14px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;color:inherit;text-decoration:none;position:relative}
+.card:hover{border-color:var(--acc)}
+.ph{aspect-ratio:4/5;background:var(--chip);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:7px;left:7px;background:var(--new);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.site{position:absolute;bottom:7px;left:7px;background:rgba(0,0,0,.66);color:#fff;font-size:11px;padding:2px 7px;border-radius:6px}
+.info{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px}
+.price{font-weight:700;font-size:15px}
+.price s{color:var(--mut);font-weight:400;font-size:12px;margin-left:5px}
+.price small{color:var(--mut);font-weight:400;font-size:12px;margin-left:5px}
+.title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
+.meta{color:var(--mut);font-size:12px;display:flex;justify-content:space-between;gap:6px}
+.meta .when{white-space:nowrap}
+.tag{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:0 5px;align-self:flex-start}
+.empty{color:var(--mut);padding:50px 10px;text-align:center}
+.note{background:var(--acc2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+#more{display:block;margin:18px auto}
+.menu{margin-left:auto;display:flex;gap:6px}
+#testout{white-space:pre-wrap;font:12px/1.45 ui-monospace,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px;display:none}
+@media (max-width:760px){header{position:static}aside{display:none}main{padding:12px}.grid{grid-template-columns:repeat(2,1fr);gap:8px}h1{display:none}}
 </style>
 </head>
 <body>
 <header>
-  <div class="row" id="views" role="group" aria-label="What to show"><button class="view" id="viewAll" type="button">Everything</button><button class="view" id="viewNew" type="button">New posts only</button><span class="lbl" id="viewHint"></span></div>
-  <div class="row tabs" id="sites" role="tablist" aria-label="Site"></div>
-  <div class="row"><h1>Vintage Finder</h1>
-    <form id="searchForm"><input id="searchIn" type="search" placeholder="Search every site now: kurt cobain, nirvana 1993, sade…" aria-label="Search every site now" enterkeyhint="search"><button class="go" id="goBtn" type="submit">Search</button></form>
-    <button class="chip" id="quit" type="button" title="Stop Vintage Finder">Quit</button></div>
-  <div class="row"><input id="q" type="search" placeholder="Filter what's shown: sliver, giant tag, xl…" aria-label="Filter what's shown">
-    <select id="sort" aria-label="Sort"><option value="new">Newest posted first</option><option value="deal">Best deals</option><option value="score">Most vintage</option><option value="low">Price: low</option><option value="high">Price: high</option></select></div>
-  <div class="row"><span class="lbl">Watch</span>
-    <form id="watchForm"><input id="watchIn" placeholder="Search new posts for anything: t shirt, band shirt, metallica, pink floyd…" aria-label="Add a search to watch"><button class="chip" type="submit">Watch</button></form>
-    <span id="watches" class="row"></span></div>
-  <div class="row" id="bands"></div>
-  <div class="row">
-    <select id="tag" aria-label="Tag"><option value="">Any tag</option><option value="old tag">Old tag (Giant, Brockum…)</option><option value="no tag">No tag / cut tag</option></select>
-    <input id="maxp" type="number" min="0" placeholder="Max $" aria-label="Max price" style="width:90px">
-    <button class="chip" id="hideModern" aria-pressed="false">Hide reprints &amp; modern</button>
-    <button class="chip" id="vintageOnly" aria-pressed="false">Looks 90s only</button>
-    <button class="chip" id="dealsOnly" aria-pressed="false">Underpriced only</button>
-    <button class="chip" id="hideOpened" aria-pressed="false">Hide ones I opened</button>
-    <button class="chip" id="ping" aria-pressed="false">Sound on new</button>
-  </div>
+  <form class="row" id="form">
+    <h1>Vintage Finder</h1>
+    <input id="q" placeholder="Search every site: nirvana, sade tour, soundgarden 1994 …" autocomplete="off" autofocus>
+    <select id="depth" title="How deep to dig on each site">
+      <option value="quick">Quick</option><option value="deep">Deep</option><option value="max">Everything</option>
+    </select>
+    <button class="go" id="go">Search</button>
+    <span class="menu">
+      <button type="button" id="testbtn" title="Try every site once and show exactly what each one answered">Test sites</button>
+      <button type="button" id="quit" title="Stop Vintage Finder">Quit</button>
+    </span>
+  </form>
+  <div class="row chips" id="chips"></div>
+  <div id="progress"></div>
 </header>
-<div id="mode" hidden><button class="chip" id="back" type="button">← Back</button><span id="modeText"></span></div>
-<div id="status">Loading…</div>
-<main><button id="more" hidden></button><div class="grid" id="grid"></div><div class="empty" id="empty" hidden></div></main>
+<main>
+  <aside>
+    <button type="button" class="past" id="everything"><b>Everything saved</b><small id="evcount"></small></button>
+    <h3>Your searches</h3>
+    <div id="past"></div>
+    <h3>Ideas</h3>
+    <div id="ideas"></div>
+  </aside>
+  <section id="content">
+    <div id="testout"></div>
+    <div id="note"></div>
+    <div class="bar">
+      <select id="sort">
+        <option value="new">Newest posted</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+        <option value="found">Just found</option>
+      </select>
+      <label><input type="checkbox" id="onlynew"> New since last search</label>
+      <label><input type="checkbox" id="clothes"> Clothing only</label>
+      <label>$ <input type="number" id="min" placeholder="min" min="0"> – <input type="number" id="max" placeholder="max" min="0"></label>
+      <input id="filter" placeholder="Filter these results…">
+      <span id="count"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button type="button" id="more" hidden>Show more</button>
+  </section>
+</main>
 <script>
-const $ = id => document.getElementById(id);
-let bootAt = Date.now()/1000 - 86400, data = [], pending = [], band = "", since = 0, shownAt = 0, mode = "inbox", searchReport = null, showLimit = 600;
-let opened = new Set(), view = "all";
-try { view = localStorage.getItem("vf_view") === "new" ? "new" : "all"; } catch (e) {}
-const everything = () => view === "all";
-try { opened = new Set(JSON.parse(localStorage.getItem("vf_opened") || "[]")); } catch (e) {}
-function saveOpened(){ try { localStorage.setItem("vf_opened", JSON.stringify([...opened].slice(-5000))); } catch (e) {} }
+const $ = s => document.querySelector(s);
+const S = {rows: new Map(), q: "", job: null, from: 0, hello: null, show: 120, sites: new Set(["all"]), view: "search"};
+const FAM = {vinted: "Vinted", depop: "Depop", ebay: "eBay", poshmark: "Poshmark", mercari: "Mercari"};
+const SYM = {USD: "$", EUR: "€", GBP: "£", AUD: "A$", CZK: "Kč ", DKK: "kr ", PLN: "zł ", SEK: "kr "};
+const store = {get(k, d) { try { return JSON.parse(localStorage.getItem("vf:" + k)) ?? d } catch (e) { return d } },
+               set(k, v) { try { localStorage.setItem("vf:" + k, JSON.stringify(v)) } catch (e) {} }};
 
-function ago(t){const s=Date.now()/1000-t;if(s<60)return Math.max(1,Math.round(s))+"s ago";if(s<3600)return Math.round(s/60)+"m ago";if(s<86400)return Math.round(s/3600)+"h ago";return Math.round(s/86400)+"d ago";}
-function clock(t){return new Date(t*1000).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}
-function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
-const on = id => $(id).getAttribute("aria-pressed")==="true";
-function toggle(el, fn){el.addEventListener("click",()=>{el.setAttribute("aria-pressed",!on(el.id));(fn||render)();});}
-function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.15);}catch(e){}}
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  if (!r.ok) throw new Error(path + " " + r.status);
+  return r.json();
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+function ago(t) {
+  if (!t) return "";
+  const s = Date.now() / 1000 - t;
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + "m";
+  if (s < 86400) return Math.round(s / 3600) + "h";
+  if (s < 86400 * 60) return Math.round(s / 86400) + "d";
+  return Math.round(s / 86400 / 30) + "mo";
+}
+const fam = site => (site || "").split("-")[0];
+const siteLabel = r => fam(r.site) === "vinted" ? "Vinted " + ((S.hello && S.hello.flags[r.site]) || "") : (FAM[fam(r.site)] || r.site);
+// newest first: the posting time; a listing whose site doesn't say goes by when it was found, less a week
+const when = r => r.posted_at || ((r.first_seen || 0) - 7 * 86400);
 
-const SITES=[["","All"],["vinted","Vinted"],["depop","Depop"],["ebay","eBay"],["poshmark","Poshmark"]];
-let siteTab="", country="";
-try{ siteTab=localStorage.getItem("vf_site")||""; country=localStorage.getItem("vf_country")||""; }catch(e){}
-function countryOf(r){const m=/vinted\.([a-z.]+)\//.exec(r.url||"");return m?m[1]:"";}
-function tabs(){
-  const n={"":data.length},c={};
-  data.forEach(r=>{n[r.site]=(n[r.site]||0)+1;if(r.site==="vinted"){const k=countryOf(r);c[k]=(c[k]||0)+1;}});
-  let h=SITES.map(([k,label])=>`<button class="tab" role="tab" data-s="${k}" aria-selected="${k===siteTab}">${label}<span>${n[k]||0}</span></button>`).join("");
-  if(siteTab==="vinted") h+=`<select id="country" aria-label="Vinted country"><option value="">Every country</option>${
-    Object.entries(VINTED).map(([k,v])=>`<option value="${k}"${k===country?" selected":""}>${v} (${c[k]||0})</option>`).join("")}</select>`;
-  $("sites").innerHTML=h;
-  $("sites").querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{siteTab=b.dataset.s;if(siteTab!=="vinted")country="";
-    try{localStorage.setItem("vf_site",siteTab);localStorage.setItem("vf_country",country);}catch(e){} tabs();render();}));
-  if($("country"))$("country").addEventListener("input",e=>{country=e.target.value;try{localStorage.setItem("vf_country",country);}catch(x){} render();});
-}
-const VINTED={"com":"US","co.uk":"UK","de":"EU","cz":"EU Central","dk":"Nordic","ie":"Ireland","pt":"Portugal","gr":"Greece","com.au":"Australia"};
-function siteName(r){
-  if(r.site!=="vinted")return r.site;
-  const m=/vinted\.([a-z.]+)\//.exec(r.url||"");return "vinted "+(m&&VINTED[m[1]]||"");
-}
-function card(r){
-  const fl=r.flags.map(f=>`<span class="f ${f==="underpriced"?"deal":f==="modern / reprint"?"bad":""}">${esc(f)}</span>`).join("");
-  const price=r.price!=null?`$${r.price.toFixed(r.price%1?2:0)}${r.was&&r.was>r.price?` <s>$${r.was.toFixed(0)}</s>`:""}`:"?";
-  return `<a class="card${opened.has(r.key)?" opened":""}" data-k="${esc(r.key)}" href="${esc(r.url)}" target="_blank" rel="noopener">${mode!=="search"&&r.baseline!==1&&(everything()?r.first_seen>=bootAt:shownAt&&r.first_seen>=shownAt)?'<span class="new">NEW</span>':""}
-    ${r.image?`<img class="img" loading="lazy" referrerpolicy="no-referrer" src="${esc(r.image)}" alt="" onerror="this.outerHTML='<div class=noimg>photo on site</div>'">`:'<div class="noimg">no photo</div>'}
-    <div class="body"><div class="top"><span class="price">${price}</span><span class="site">${esc(siteName(r))}</span></div>
-    <div class="title">${esc(r.title)}</div>
-    <div class="meta">${esc([r.size&&"Size "+r.size,r.brand,"found "+ago(r.first_seen)].filter(Boolean).join(" · "))}</div>
-    <div class="flags">${fl}</div></div></a>`;
-}
-
-function render(){
-  const q=$("q").value.toLowerCase().trim(), site=siteTab, tag=$("tag").value, maxp=parseFloat($("maxp").value);
-  let rows=data.filter(r=>(!band||r.band===band)&&(!site||r.site===site)&&(!country||countryOf(r)===country)&&(!tag||r.tag===tag)
-    &&!(maxp>=0&&(r.price??1e9)>maxp)&&!(on("hideModern")&&r.modern)&&!(on("vintageOnly")&&r.score<3)
-    &&!(on("dealsOnly")&&!r.flags.includes("underpriced"))&&!(on("hideOpened")&&opened.has(r.key))
-    &&(!q||(r.title+" "+r.brand+" "+r.descr).toLowerCase().includes(q)));
-  const s=$("sort").value;
-  const by={new:(a,b)=>b.first_seen-a.first_seen,score:(a,b)=>b.score-a.score||b.first_seen-a.first_seen,
-    low:(a,b)=>(a.price??1e9)-(b.price??1e9),high:(a,b)=>(b.price??0)-(a.price??0),
-    deal:(a,b)=>(b.flags.includes("underpriced")-a.flags.includes("underpriced"))||b.score-a.score||(a.price??1e9)-(b.price??1e9)}[s];
-  rows.sort(by);
-  let html="", lastSlot=null;
-  for(const r of rows.slice(0,showLimit)){
-    if(s==="new"){ const slot=Math.floor(r.first_seen/600); if(slot!==lastSlot){ html+=`<div class="batch">Found around ${clock(r.first_seen)}</div>`; lastSlot=slot; } }
-    html+=card(r);
+function chipsFor() {
+  const fams = ["vinted", "depop", "ebay", "poshmark", "mercari"];
+  let h = `<button type="button" class="chip ${S.sites.has("all") ? "on" : ""}" data-s="all">All sites</button>`;
+  for (const f of fams) h += `<button type="button" class="chip ${S.sites.has(f) ? "on" : ""}" data-s="${f}">${FAM[f]}</button>`;
+  if (S.sites.has("vinted") || S.sites.has("all")) {
+    for (const s of (S.hello ? S.hello.sites : []).filter(s => s.startsWith("vinted-")))
+      h += `<button type="button" class="chip small ${S.sites.has(s) ? "on" : ""}" data-s="${s}" title="${esc(S.hello.labels[s])}">${S.hello.flags[s] || s}</button>`;
   }
-  if(rows.length>showLimit) html+=`<button class="go" id="showMore" style="grid-column:1/-1;padding:14px;margin:10px auto">Show ${Math.min(600,rows.length-showLimit)} more (${rows.length-showLimit} not shown yet)</button>`;
-  $("grid").innerHTML=html;
-  if($("showMore"))$("showMore").addEventListener("click",()=>{showLimit+=600;render();});
-  $("empty").hidden=rows.length>0;
-  $("empty").textContent=data.length?"Nothing matches these filters.":everything()?
-    "Nothing found yet. Vintage Finder is searching every site; listings appear here within a minute or two and keep adding up the longer it runs.":
-    "No new posts yet. This shows only shirts posted after Vintage Finder first looked; they collect in the red button at the top (click it or press R).";
-  const st=window._status||[];
-  const c=window._counts||{};
-  const sites=st.map(x=>{
-    const dead=x.runs>=3&&!x.found, why=x.last_error?String(x.last_error).replace(/^[^ ]+ (said|sent)/,"$1"):"";
-    return `<span title="${esc(x.last_error||"")}">${esc(x.site)}: ${dead?`<b style="color:var(--accent)">nothing coming back${why?" ("+esc(why.slice(0,60))+")":" (blocked?)"}</b>`:`${x.found||0} seen, ${x.new||0} new`}${x.errors&&!dead?` · ${x.errors} errors`:""}</span>`;
-  }).join(" · ");
-  if(mode==="search"&&searchReport){
-    const parts=Object.entries(searchReport.sites).map(([k,v])=>`<span title="${esc(v.error)}">${esc(k)}: ${v.found}${v.error?` <b style="color:var(--accent)">(${esc(v.error.slice(0,70))})</b>`:""}</span>`);
-    $("status").innerHTML=`<b>${rows.length}</b> shown of ${data.length} found in ${searchReport.seconds}s · `+parts.join(" · ");
-    return;
+  $("#chips").innerHTML = h;
+}
+$("#chips").onclick = e => {
+  const b = e.target.closest("[data-s]"); if (!b) return;
+  const s = b.dataset.s;
+  if (s === "all") S.sites = new Set(["all"]);
+  else {
+    S.sites.delete("all");
+    if (S.sites.has(s)) S.sites.delete(s); else S.sites.add(s);
+    if (s === "vinted") for (const x of [...S.sites]) if (x.startsWith("vinted-")) S.sites.delete(x);
+    if (s.startsWith("vinted-")) S.sites.delete("vinted");
+    if (!S.sites.size) S.sites.add("all");
   }
-  $("status").innerHTML=`<b>${rows.length}</b> shown · ${everything()?`${c.total||0} listings kept, ${c.new||0} posted since it started watching`:`${c.new||0} newly posted, ${c.already_up||0} already-up listings learned`}`+
-    (st.length?` · last hour — ${sites}`:" · starting up");
+  store.set("sites", [...S.sites]);
+  chipsFor(); S.show = 120; render();
+};
+function siteOn(site) {
+  if (S.sites.has("all")) return true;
+  return S.sites.has(site) || S.sites.has(fam(site));
+}
+function chosenSites() {
+  if (S.sites.has("all")) return null;
+  return [...S.sites];
 }
 
-function chips(){
-  const n={};data.forEach(r=>n[r.band]=(n[r.band]||0)+1);
-  const bands=Object.keys(n).sort((a,b)=>(a==="Other band")-(b==="Other band")||n[b]-n[a]);
-  $("bands").innerHTML=[""].concat(bands).map(b=>`<button class="chip" data-b="${esc(b)}" aria-pressed="${b===band}">${b?esc(b)+" "+n[b]:"All "+data.length}</button>`).join("");
-  $("bands").querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{band=x.dataset.b;chips();render();}));
+function visible() {
+  const f = $("#filter").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const mn = parseFloat($("#min").value), mx = parseFloat($("#max").value);
+  const onlynew = $("#onlynew").checked, clothes = $("#clothes").checked;
+  let out = [];
+  for (const r of S.rows.values()) {
+    if (!siteOn(r.site)) continue;
+    if (onlynew && !r.new) continue;
+    if (clothes && !r.clothing) continue;
+    if (!isNaN(mn) && !(r.price >= mn)) continue;
+    if (!isNaN(mx) && !(r.price <= mx)) continue;
+    if (f.length) { const t = (r.title + " " + r.brand + " " + r.size + " " + r.descr).toLowerCase(); if (!f.every(w => t.includes(w))) continue; }
+    out.push(r);
+  }
+  const k = $("#sort").value, P = r => r.price ?? (k === "low" ? 1e9 : -1);
+  if (k === "new") out.sort((a, b) => when(b) - when(a));
+  else if (k === "low") out.sort((a, b) => P(a) - P(b));
+  else if (k === "high") out.sort((a, b) => P(b) - P(a));
+  else out.sort((a, b) => (b.found_at || b.first_seen || 0) - (a.found_at || a.first_seen || 0));
+  return out;
 }
-function showWatches(w){
-  $("watches").innerHTML=w.map(x=>`<span class="watch">${esc(x)}<button data-w="${esc(x)}" aria-label="Stop watching ${esc(x)}">×</button></span>`).join("");
-  $("watches").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>watch({remove:b.dataset.w})));
-}
-async function watch(body){
-  const j=await (await fetch("/api/watch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).json();
-  showWatches(j.watches);
-}
-$("watchForm").addEventListener("submit",e=>{e.preventDefault();const v=$("watchIn").value.trim();if(v){watch({add:v});$("watchIn").value="";}});
 
-function updateMore(){
-  $("more").hidden=!pending.length;
-  const posted=pending.filter(r=>r.baseline!==1).length;
-  $("more").textContent=everything()?`▲ ${pending.length} more found${posted?` (${posted} newly posted)`:""} — show`:`▲ ${pending.length} new shirt${pending.length===1?"":"s"} posted — show`;
-  document.title=(pending.length?`(${pending.length}) `:"")+"Vintage Finder";
+function card(r) {
+  const local = r.currency && r.currency !== "USD" && r.local_price != null ? `<small>${SYM[r.currency] || r.currency + " "}${(+r.local_price).toFixed(r.local_price % 1 ? 2 : 0)}</small>` : "";
+  const price = r.price != null ? "$" + (+r.price).toFixed(2) : "—";
+  const was = r.was && r.price && r.was > r.price ? `<s>$${(+r.was).toFixed(2)}</s>` : "";
+  const posted = r.posted_at ? (r.posted_est ? "~" : "") + ago(r.posted_at) + " ago" : "found " + ago(r.first_seen) + " ago";
+  const why = r.posted_at ? (r.posted_est ? "Posted about " : fam(r.site) === "mercari" ? "Listed or last changed " : "Posted ") + new Date(r.posted_at * 1000).toLocaleString() : "This site doesn't say when it was posted";
+  const tags = [r.size, r.brand].filter(Boolean).map(esc).join(" · ");
+  const modern = r.modern ? `<span class="tag" title="${esc((r.flags || []).join(", "))}">maybe modern</span>` : "";
+  return `<a class="card" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">
+    <div class="ph">${r.image ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(r.image)}" alt="">` : ""}
+      ${r.new ? '<span class="badge">NEW</span>' : ""}<span class="site">${esc(siteLabel(r))}</span></div>
+    <div class="info"><div class="price">${price}${was}${local}</div>
+      <div class="title" title="${esc(r.title)}">${esc(r.title)}</div>
+      <div class="meta"><span>${tags}</span><span class="when" title="${esc(why)}">${posted}</span></div>${modern}</div></a>`;
 }
-function showPending(){
-  if(mode==="search"){ mode="inbox"; $("mode").hidden=true; full(); return; }
-  shownAt=Math.min(...pending.map(r=>r.first_seen));
-  const known=new Set(data.map(r=>r.key));
-  data=pending.filter(r=>!known.has(r.key)).concat(data); pending=[];
-  updateMore(); chips(); tabs(); $("sort").value="new"; render(); window.scrollTo({top:0,behavior:"smooth"});
-}
-$("more").addEventListener("click",showPending);
 
-async function searchAll(q){
-  $("goBtn").disabled=true; $("goBtn").textContent="Searching…";
-  $("status").textContent=`Searching every site for “${q}”, several pages each… (up to two minutes)`;
-  try{
-    const r=await fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q})});
-    if(!r.ok) throw new Error(r.status);
-    const j=await r.json();
-    mode="search"; searchReport=j; data=j.listings; band=""; $("q").value="";
-    $("mode").hidden=false; $("modeText").innerHTML=`Results for <b>${esc(j.query)}</b> on every site`;
-    // show everything found: filters start off, you choose what to hide
-    ["hideModern","vintageOnly","dealsOnly","hideOpened"].forEach(id=>$(id).setAttribute("aria-pressed","false"));
-    $("tag").value=""; $("maxp").value=""; showLimit=600;
-    $("sort").value="new"; chips(); tabs(); render(); window.scrollTo({top:0});
-  }catch(e){ $("status").textContent="The search didn't go through. Is Vintage Finder still running?"; }
-  $("goBtn").disabled=false; $("goBtn").textContent="Search";
+let pending = false;
+function render() {
+  if (pending) return; pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    const v = visible();
+    const nNew = v.filter(r => r.new).length;
+    $("#count").textContent = `${v.length.toLocaleString()} listings` + (nNew ? ` · ${nNew} new` : "");
+    if (!v.length) {
+      $("#grid").innerHTML = `<div class="empty">${S.job && !S.job.done ? "Searching every site…" : S.q || S.view === "all" ? "Nothing matches. Try other words, more sites or fewer filters." : "Type what you're after and press Search. Results from every site land here, newest first."}</div>`;
+    } else $("#grid").innerHTML = v.slice(0, S.show).map(card).join("");
+    $("#more").hidden = v.length <= S.show;
+    $("#more").textContent = `Show more (${(v.length - S.show).toLocaleString()} left)`;
+  });
 }
-$("searchForm").addEventListener("submit",e=>{e.preventDefault();const v=$("searchIn").value.trim();if(v)searchAll(v);});
-$("back").addEventListener("click",()=>{mode="inbox";searchReport=null;$("mode").hidden=true;$("sort").value="new";showLimit=600;full();});
-$("quit").addEventListener("click",async()=>{
-  if(!confirm("Stop Vintage Finder? Open it again from the Dock any time."))return;
-  window._stopped=true;
-  try{await fetch("/api/quit",{method:"POST"});}catch(e){}
-  document.body.innerHTML='<p style="padding:40px;font:16px system-ui">Vintage Finder has stopped. You can close this window.</p>';
-});
+$("#more").onclick = () => { S.show += 240; render(); };
+new IntersectionObserver(es => { if (es[0].isIntersecting && !$("#more").hidden) { S.show += 240; render(); } }, {rootMargin: "800px"}).observe($("#more"));
+for (const id of ["#sort", "#onlynew", "#clothes", "#min", "#max", "#filter"]) $(id).addEventListener("input", () => { S.show = 120; store.set("ui", uiState()); render(); });
+const uiState = () => ({sort: $("#sort").value, clothes: $("#clothes").checked, depth: $("#depth").value});
 
-function setView(v){
-  view=v; try{localStorage.setItem("vf_view",v);}catch(e){}
-  $("viewAll").setAttribute("aria-pressed",v==="all"); $("viewNew").setAttribute("aria-pressed",v==="new");
-  $("viewHint").textContent=v==="all"?"every listing found, kept and added to as it runs":"only shirts posted since it started watching";
+function progress(sites) {
+  $("#progress").innerHTML = Object.entries(sites || {}).map(([k, s]) => {
+    const busy = !["done", "error"].includes(s.state);
+    const cls = busy ? "busy" : s.state === "error" ? "err" : "ok";
+    const n = s.found ? `${s.found}${s.new ? ` (${s.new} new)` : ""}` : busy ? s.state : "0";
+    const tip = s.error ? `${s.error}${s.debug ? "\nSaved what it sent: " + s.debug : ""}` : `${s.pages || 0} page(s)`;
+    return `<span class="pill ${cls}" title="${esc(tip)}">${esc(s.label.replace("Vinted ", "V·"))} ${esc(n)}</span>`;
+  }).join("");
 }
-async function full(){  // first load, or after switching view
-  try{
-    const j=await (await fetch("/api/listings"+(everything()?"?old=1":""))).json();
-    mode="inbox"; $("mode").hidden=true; data=j.listings; pending=[]; since=j.now-5; window._status=j.status; window._counts=j.counts; showWatches(j.watches);
-    updateMore(); chips(); tabs(); render();
-  }catch(e){$("status").textContent="Can't reach the finder. Is it still running?";}
+
+function merge(rows) {
+  for (const r of rows) {
+    const old = S.rows.get(r.key);
+    S.rows.set(r.key, old ? {...old, ...r, new: r.new || old.new, found_at: old.found_at} : {...r, found_at: Date.now() / 1000});
+  }
 }
-async function poll(){  // every few seconds: collect what's new, but don't move the page until you ask
-  if(window._stopped)return;
-  try{
-    const j=await (await fetch("/api/listings?after="+since+(everything()?"&old=1":""))).json();
-    since=j.now-5; window._status=j.status; window._counts=j.counts; showWatches(j.watches);
-    const known=new Set(data.map(r=>r.key).concat(pending.map(r=>r.key)));
-    const fresh=j.listings.filter(r=>!known.has(r.key));
-    if(fresh.length){ pending=fresh.concat(pending); updateMore(); if(on("ping"))beep(); }
-    if(mode==="inbox"&&!data.length&&pending.length) showPending(); else if(mode==="inbox") render();
-  }catch(e){$("status").textContent="Can't reach the finder. Is it still running?";}
+
+async function loadSaved(q) {
+  const j = await api("/api/results?q=" + encodeURIComponent(q));
+  S.rows = new Map(); merge(j.listings.map(r => ({...r, new: !!r.new})));
+  return j.search;
 }
-$("grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c){opened.add(c.dataset.k);saveOpened();c.classList.add("opened");}});
-document.addEventListener("keydown",e=>{if((e.key==="r"||e.key==="R")&&!/input|select/i.test(document.activeElement.tagName)&&pending.length)showPending();});
-["q","tag","maxp","sort"].forEach(id=>$(id).addEventListener("input",render));
-["hideModern","vintageOnly","dealsOnly","hideOpened","ping"].forEach(id=>toggle($(id)));
-["viewAll","viewNew"].forEach(id=>$(id).addEventListener("click",()=>{setView(id==="viewAll"?"all":"new");showLimit=600;
-  if(mode==="search"){mode="inbox";searchReport=null;$("mode").hidden=true;} full();}));
-setView(view); full(); setInterval(poll,3000);
+
+async function search(q, again = true) {
+  q = q.trim(); if (!q) return;
+  S.q = q; S.view = "search"; S.show = 120; $("#q").value = q;
+  $("#testout").style.display = "none";
+  const prev = await loadSaved(q).catch(() => null);
+  if (again) for (const r of S.rows.values()) r.new = false;  // badges show what's new from THIS search
+  $("#note").innerHTML = prev ? `<div class="note">Showing all ${S.rows.size.toLocaleString()} listings this search has ever found. Searching again: only listings posted since ${new Date(prev.last_at * 1000).toLocaleString()} get a NEW badge.</div>` : "";
+  render(); markPast();
+  if (!again) { $("#note").innerHTML = prev ? `<div class="note">Saved results from ${new Date(prev.last_at * 1000).toLocaleString()} (nothing searched). <button type="button" id="again">Search again now</button></div>` : ""; const b = $("#again"); if (b) b.onclick = () => search(q); progress({}); return; }
+  $("#go").disabled = true;
+  try {
+    const {id} = await api("/api/search", {q, depth: $("#depth").value, sites: chosenSites()});
+    S.job = {id, done: false}; S.from = 0;
+    while (S.job && S.job.id === id && !S.job.done) {
+      const j = await api(`/api/job?id=${id}&from=${S.from}`);
+      merge(j.rows); S.from = j.total; S.job.done = j.done;
+      progress(j.sites); render();
+      if (j.done) {
+        const errs = Object.values(j.sites).filter(s => s.state === "error").length;
+        $("#note").innerHTML = `<div class="note">${j.new ? `<b>${j.new} newly posted</b> · ` : (prev ? "Nothing newly posted since your last search · " : "")}${j.total.toLocaleString()} found this time in ${Math.round(j.seconds)}s · ${S.rows.size.toLocaleString()} saved for this search in all.${errs ? ` ${errs} site(s) had a problem: hover the red names above.` : ""}</div>`;
+        break;
+      }
+      await new Promise(r => setTimeout(r, 600));
+    }
+  } catch (e) {
+    $("#note").innerHTML = `<div class="note">Couldn't reach Vintage Finder (${esc(e.message)}). Is it still open?</div>`;
+  } finally { $("#go").disabled = false; loadPast(); }
+}
+
+$("#form").onsubmit = e => { e.preventDefault(); search($("#q").value); };
+
+async function loadPast() {
+  try {
+    const j = await api("/api/searches");
+    $("#past").innerHTML = j.searches.map(s => `<button type="button" class="past" data-q="${esc(s.q)}"><b>${esc(s.label || s.q)}</b><small>${(s.total || 0).toLocaleString()} saved${s.new ? ` · <span class="n">${s.new} new</span>` : ""} · ${ago(s.last_at)} ago</small></button>`).join("") || '<small style="color:var(--mut)">Nothing yet</small>';
+    markPast();
+    const h = await api("/api/hello"); $("#evcount").textContent = h.counts.total.toLocaleString() + " listings";
+  } catch (e) {}
+}
+function markPast() { for (const b of document.querySelectorAll(".past[data-q]")) b.classList.toggle("cur", S.view === "search" && b.dataset.q === S.q.toLowerCase()); $("#everything").classList.toggle("cur", S.view === "all"); }
+$("#past").onclick = e => { const b = e.target.closest("[data-q]"); if (b) search(b.dataset.q, false); };
+$("#ideas").onclick = e => { const b = e.target.closest("[data-q]"); if (b) search(b.dataset.q); };
+$("#everything").onclick = async () => {
+  S.view = "all"; S.q = ""; S.show = 120; markPast(); progress({});
+  const j = await api("/api/everything"); S.rows = new Map(); merge(j.listings);
+  $("#note").innerHTML = `<div class="note">Every listing any of your searches has found.</div>`; render();
+};
+
+$("#testbtn").onclick = async () => {
+  const out = $("#testout"); out.style.display = "block"; out.textContent = "Testing every site with one small search…";
+  const {id} = await api("/api/test", {q: $("#q").value.trim() || "nirvana shirt"});
+  for (;;) {
+    const j = await api(`/api/job?id=${id}`);
+    progress(j.sites);
+    out.textContent = "Site test (one page each, nothing saved):\n" + Object.values(j.sites).map(s =>
+      `${s.label.padEnd(20)} ${["done", "error"].includes(s.state) ? (s.found ? "OK  " + s.found + " listings" : "NO LISTINGS") : "…"}${s.error ? "  — " + s.error : ""}${s.debug ? "\n" + " ".repeat(21) + "saved what it sent: " + s.debug : ""}`).join("\n");
+    if (j.done) break;
+    await new Promise(r => setTimeout(r, 700));
+  }
+};
+$("#quit").onclick = async () => { if (!confirm("Stop Vintage Finder? (Open it again from the app any time.)")) return; try { await api("/api/quit", {}); } catch (e) {} document.body.innerHTML = '<div class="empty">Vintage Finder stopped. Open it again from the app.</div>'; };
+
+(async () => {
+  const ui = store.get("ui", {}); if (ui.sort) $("#sort").value = ui.sort; if (ui.depth) $("#depth").value = ui.depth; $("#clothes").checked = !!ui.clothes;
+  S.sites = new Set(store.get("sites", ["all"]));
+  try { S.hello = await api("/api/hello"); } catch (e) {}
+  chipsFor(); render(); loadPast();
+  if (S.hello) $("#ideas").innerHTML = S.hello.suggest.map(b => `<button type="button" class="past" data-q="${esc(b)}"><b>${esc(b)}</b></button>`).join("");
+})();
 </script>
 </body>
 </html>

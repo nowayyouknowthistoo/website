@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs Vintage Finder into ~/VintageFinder and makes a "Vintage Finder" app you can keep in the Dock.
 # Run it from Terminal:  bash  (then drag this file in)  and press Enter.  Safe to run again to update:
-# your saved listings, watches and ebay_keys.txt are kept.
+# your saved searches, listings and ebay_keys.txt are kept.
 
 SRC="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
 DEST="${VF_HOME:-$HOME/VintageFinder}"
@@ -31,7 +31,7 @@ done
 [ -n "$PY" ] || fail "Python 3.10 or newer isn't installed. Get it from https://www.python.org/downloads/ and run this again."
 say "  Python: $("$PY" --version 2>&1)"
 
-# 2. Copy the app (keeping your data, watches and eBay keys)
+# 2. Copy the app (keeping your data and eBay keys)
 mkdir -p "$DEST" || fail "Couldn't create $DEST"
 if [ "$SRC/app" != "$DEST" ]; then
   PRIVACY="macOS didn't let Terminal read the folder this installer is in (privacy protection on Desktop,
@@ -65,7 +65,7 @@ if ! "$DEST/.venv/bin/python" -m pip install --disable-pip-version-check -q -r "
     fail "Couldn't download the add-ons. Check the internet connection and run this again."
   say "  Warning: the curl_cffi add-on didn't install, so Vinted and Depop may block searches."
 fi
-"$DEST/.venv/bin/python" -c "import sys; sys.path.insert(0, '$DEST'); import vintage_finder.poller, vintage_finder.server" ||
+"$DEST/.venv/bin/python" -c "import sys; sys.path.insert(0, '$DEST'); import vintage_finder.search_now, vintage_finder.server" ||
   fail "The app didn't start a self-check. Copy the error above to Claude."
 
 # 4. The app: a small bundle that runs launch.sh (the finder in the background, its window in front)
@@ -108,30 +108,19 @@ fi
 touch "$APP"
 say "  App: $APP"
 
-# 5. Start by itself when you log in (quietly, no window), so it never stops watching
-mkdir -p "$AGENTS" 2>/dev/null
+# 5. No starting at login any more: Vintage Finder only searches when you press Search.
+#    Remove the login item older versions added, and stop an older copy that's still searching in the background.
 AGENT="$AGENTS/local.vintagefinder.plist"
-if cat > "$AGENT" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key><string>local.vintagefinder</string>
-  <key>ProgramArguments</key><array><string>/bin/bash</string><string>$DEST/launch.sh</string><string>--no-browser</string></array>
-  <key>RunAtLoad</key><true/>
-  <key>AbandonProcessGroup</key><true/>
-  <key>EnvironmentVariables</key><dict><key>VF_NO_TERMINAL</key><string>1</string></dict>
-</dict>
-</plist>
-PLIST
-then say "  Starts by itself when you log in (to stop that: delete $AGENT)"
-else say "  (Couldn't set it to start at login; open it from the Dock instead.)"
+if [ -f "$AGENT" ]; then
+  launchctl unload "$AGENT" >/dev/null 2>&1
+  rm -f "$AGENT" && say "  Removed the old start-at-login item (it no longer runs in the background)"
 fi
+curl -s -m 3 -X POST -H "Content-Type: application/json" -d "{}" http://127.0.0.1:8765/api/quit >/dev/null 2>&1
 
 say ""
 say "Done! Vintage Finder is starting now: its window opens in a few seconds."
 say "To keep it in your Dock: in the Finder window that opens, drag 'Vintage Finder' onto the Dock."
-say "(If an older copy was running, the new one replaces it and keeps what it found.)"
+say "It only goes to the sites when you press Search, and Quit on its page stops it completely."
 if [ -z "$VF_NO_LAUNCH" ]; then
   open -R "$APP" 2>/dev/null
   open "$APP" 2>/dev/null || "$DEST/launch.sh"

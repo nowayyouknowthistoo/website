@@ -1,5 +1,6 @@
 """Tests for the Vintage Finder app: every site reader against real saved pages, every way a site can fail,
-the database, the local page server, and a full chaos run of the whole app with a fake internet.
+posted dates, what counts as new, the database, the local page server, and full chaos runs of the whole app
+with a fake internet that fails at random.
 
   python3 -m unittest tests.test_vintage_finder -v
   VF_SEED=3 python3 -m unittest tests.test_vintage_finder     # another random chaos run
@@ -28,20 +29,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from vintage_finder import config, net, poller, server  # noqa: E402
+from vintage_finder import config, dates, net, search_now, server  # noqa: E402
 from vintage_finder.net import SiteError  # noqa: E402
-from vintage_finder.sources import depop, ebay, poshmark, vinted  # noqa: E402
+from vintage_finder.sources import SOURCES, depop, ebay, mercari, poshmark, vinted  # noqa: E402
 from vintage_finder.store import Store  # noqa: E402
 
 SEED = int(os.environ.get("VF_SEED", "1"))
 config.VINTED_ANY_GAP_SECONDS = 0  # the shared Vinted pace has its own test; elsewhere it would only slow tests down
+config.PAGE_GAP_SECONDS = 0
+config.RETRY_AFTER_SECONDS = 0.01
+FIX = ROOT / "tests/fixtures"
 
 
 # ---------------------------------------------------------------- saved real pages
 def _saved(match, limit=400):
     out = []
     files = glob.glob(str(ROOT / "data/**/*.txt"), recursive=True) + glob.glob(str(ROOT / "data/**/*.json"), recursive=True)
-    for f in sorted(files):
+    # the hand-saved folders first (they hold the older page layouts), then the crawls
+    for f in sorted(files, key=lambda f: ("/crawl" in f, f)):
         if len(out) >= limit:
             break
         try:
@@ -65,6 +70,7 @@ def pages(kind):
             "depop": lambda u: "depop.com/search" in u,
             "poshmark": lambda u: "poshmark.com/search" in u,
             "ebay": lambda u: "ebay.com/sch" in u,
+            "mercari": lambda u: "mercari.com/search" in u,
         }[kind]
         PAGES[kind] = _saved(m)
     return PAGES[kind]
@@ -104,7 +110,7 @@ class FakeNet:
         self.calls = 0
         self.lock = threading.Lock()
         self.by_site = {}
-        for kind in ("vinted", "depop", "poshmark", "ebay"):
+        for kind in ("vinted", "depop", "poshmark", "ebay", "mercari"):
             ps = pages(kind)
             if kind == "vinted":
                 for r in ps:
@@ -112,20 +118,27 @@ class FakeNet:
                     if vinted.parse(r["text"], dom):  # some saved searches genuinely found nothing
                         self.by_site.setdefault("vinted." + dom, []).append(r["text"])
             else:
-                read = {"depop": depop.parse, "poshmark": poshmark.parse, "ebay": ebay.parse}[kind]
+                read = {"depop": depop.parse, "poshmark": poshmark.parse, "ebay": ebay.parse, "mercari": mercari.parse}[kind]
                 self.by_site[kind] = [r["text"] for r in ps[:60] if r["text"] and read(r["text"])]
+        fixture = FIX / "mercari.html"
+        if fixture.exists():
+            self.by_site.setdefault("mercari", []).append(fixture.read_text())
 
     def page_for(self, url):
+        """The same address always gets the same saved page (so a repeat search sees the same listings)."""
+        import zlib
         m = re.search(r"vinted\.([a-z.]+)/", url)
-        key = "vinted." + m.group(1) if m else next(k for k in ("depop", "poshmark", "ebay") if k in url)
+        key = "vinted." + m.group(1) if m else next(k for k in ("depop", "poshmark", "ebay", "mercari") if k in url)
         got = self.by_site.get(key) or self.by_site.get("vinted.com") or [EMPTY_SEARCH]
-        return self.rng.choice(got)
+        return got[zlib.crc32(url.encode()) % len(got)]
 
     def get(self, url, **kw):
         with self.lock:
             self.calls += 1
             roll, fail = self.rng.random(), self.rng.choice(self.FAILS)
             page = self.page_for(url) if ("/catalog" in url or "/search" in url or "/sch/" in url) else "<html>home</html>"
+            if roll >= self.fail_rate and ("/api/" in url or "_rss=1" in url):  # the fallbacks: answered with
+                page = self.rng.choice(["{}", '{"items": []}', page, "<rss></rss>"])  # something odd, on purpose
         if roll < self.fail_rate:
             if fail in ("403", "429", "404", "500"):
                 return Resp(int(fail), "<html>error</html>", url)
@@ -166,6 +179,8 @@ class FakeSession:
         return self.netw.post(url, **kw)
 
 
+
+
 # ---------------------------------------------------------------- 1. readers on real pages
 class Readers(unittest.TestCase):
     def check_items(self, items, site):
@@ -184,7 +199,7 @@ class Readers(unittest.TestCase):
             dom = re.search(r"vinted\.([a-z.]+)/", r["url"]).group(1)
             cur = re.search(r"currency=([A-Z]{3})", r["url"])
             items = vinted.parse(r["text"], dom, cur.group(1) if cur else "USD")
-            self.check_items(items, "vinted")
+            self.check_items(items, "vinted-" + next(k[7:] for k, v in vinted.COUNTRIES.items() if v[0] == dom))
             doms.setdefault(dom, 0)
             doms[dom] += len(items)
         self.assertEqual(set(doms) >= {"com", "co.uk", "de", "cz", "dk", "ie", "pt", "gr", "com.au"}, True, doms)
@@ -297,14 +312,16 @@ class Junk(unittest.TestCase):
     def test_fuzz_all_readers(self):
         rng = random.Random(SEED)
         samples = []
-        for kind in ("vinted", "depop", "poshmark", "ebay"):
+        for kind in ("vinted", "depop", "poshmark", "ebay", "mercari"):
             samples += [(kind, r["text"]) for r in pages(kind)[:6]]
         junk = ["", " ", "<", "<<<>>>", "\x00\xff" * 50, "{\"id\": 123456789, \"title\": \"x", '<img alt="," src="',
                 'data-product-card="true"' * 20, '<li class="listItem"><a href="/products/-/">$</a>',
                 '<img alt="a, brand: , 1,2,3 $, x" data-testid="product-item-id-1--image--img">',
                 "é😀" * 1000, "<html>" + "<div>" * 5000]
         readers = {"vinted": lambda t: vinted.parse(t, "de", "EUR"), "depop": depop.parse,
-                   "poshmark": poshmark.parse, "ebay": ebay.parse}
+                   "poshmark": poshmark.parse, "ebay": ebay.parse, "mercari": mercari.parse,
+                   "ebay-rss": ebay.parse_rss, "depop-feed": lambda t: depop.parse_api(_try_json(t))[0],
+                   "vinted-api": lambda t: vinted.parse_api(_try_json(t))}
         for kind, text in samples:
             for _ in range(15):
                 a, b = sorted(rng.randrange(len(text) + 1) for _ in range(2))
@@ -320,6 +337,174 @@ class Junk(unittest.TestCase):
                 self.assertIsInstance(read(t), list, name)
 
 
+
+def _try_json(t):
+    try:
+        return json.loads(t)
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------- 1b. the saved fixture pages (always present)
+class Fixtures(unittest.TestCase):
+    def test_each_site_reads_its_page(self):
+        got = {
+            "vinted": vinted.parse((FIX / "vinted.html").read_text(), "de", "EUR"),
+            "depop": depop.parse((FIX / "depop.html").read_text()),
+            "poshmark": poshmark.parse((FIX / "poshmark.html").read_text()),
+            "mercari": mercari.parse((FIX / "mercari.html").read_text()),
+        }
+        for site, items in got.items():
+            self.assertGreaterEqual(len(items), 15, site)
+            self.assertTrue(all(i["url"].startswith("https://") and i["image"].startswith("https://") for i in items), site)
+            self.assertGreater(sum(1 for i in items if i["price"]), len(items) * 0.9, site)
+        m = got["mercari"][0]
+        self.assertTrue(m["id"].startswith("m") and m["url"] == f"https://www.mercari.com/us/item/{m['id']}/")
+        self.assertIn("width=480", m["image"])
+        v = got["vinted"][0]
+        self.assertEqual((v["site"], v["currency"]), ("vinted-de", "EUR"))
+        self.assertAlmostEqual(v["price"], v["local_price"] / vinted.PER_USD["EUR"], places=1)
+
+    def test_posted_dates(self):
+        now = time.time()
+        for site, items in (("poshmark", poshmark.parse((FIX / "poshmark.html").read_text())),
+                            ("mercari", mercari.parse((FIX / "mercari.html").read_text()))):
+            for it in items:
+                dates.stamp(it)
+                self.assertEqual(it["posted_est"], 0, site)
+                self.assertTrue(1.2e9 < it["posted_at"] <= now + 60, (site, it["posted_at"]))
+        # Poshmark's id is the posting time: 6b2976c1... = 2026-12-21 18:58:09 UTC
+        it = dates.stamp({"site": "poshmark", "id": "6b2976c1cbbea59057c0cbf8"})
+        self.assertEqual(it["posted_at"], 1797879489.0)
+        # eBay's API date
+        it = dates.stamp({"site": "ebay", "id": "v1|1|0", "listed_at": "2026-12-20T10:00:00.000Z"})
+        self.assertEqual(it["posted_at"], 1797760800.0)
+        # Vinted / Depop: estimated from the number, newer number = newer time
+        anchors = {"vinted": [11_289_418_422, now, 10e6], "depop": [5_550_005_523, now, 8.5e6]}
+        a = dates.stamp({"site": "vinted-de", "id": "11289418422"}, anchors)
+        b = dates.stamp({"site": "vinted-de", "id": str(11_289_418_422 - 10_000_000)}, anchors)
+        self.assertEqual(a["posted_est"], 1)
+        self.assertAlmostEqual(a["posted_at"] - b["posted_at"], 86400, delta=5)
+        self.assertGreater(a["order"], b["order"])
+        self.assertIsNone(dates.stamp({"site": "vinted-de", "id": "100"}, anchors)["posted_at"], "too far back to guess")
+        d = dates.stamp({"site": "depop", "id": "x", "image": "https://media-photos.depop.com/b1/1/5541505523_ab/P0.jpg"}, anchors)
+        self.assertAlmostEqual(now - d["posted_at"], 86400, delta=5)
+        # nonsense never crashes and never claims a date
+        for bad in ({}, {"site": "ebay"}, {"site": "poshmark", "id": None}, {"site": "vinted-us", "id": "abc"},
+                    {"site": "ebay", "id": "1", "listed_at": "yesterday"}, {"site": "mercari", "updated_at": "x"},
+                    {"site": "depop", "image": None}, {"site": "poshmark", "id": "ffffffffffffffffffffffff"}):
+            self.assertIsNone(dates.stamp(dict(bad))["posted_at"], bad)
+
+    def test_learning_the_pace(self):
+        anchors = {"vinted": [1000, 0.0, 100.0]}
+        dates.learn("vinted", [900], anchors, now=86400)  # behind the estimate: nothing to learn
+        self.assertEqual(anchors["vinted"], [1000, 0.0, 100.0])
+        dates.learn("vinted", [5_000_000], anchors, now=86400)
+        self.assertEqual(anchors["vinted"][:2], [5_000_000, 86400])
+        self.assertEqual(anchors["vinted"][2], 4_999_000.0)
+        dates.learn("vinted", [5_000_000 + 10**12], anchors, now=86400 * 3)
+        self.assertEqual(anchors["vinted"][2], 40e6, "pace is kept within sensible limits")
+        dates.learn("vinted", [], anchors)
+        dates.learn("nothing", [1], anchors)
+
+    def test_depop_feed(self):
+        feed = {"products": [
+            {"id": 501, "slug": "seller-vintage-nirvana-tee-ab12", "price": {"price_amount": "60.00", "discounted_price_amount": "45.00",
+             "currency_name": "USD"}, "pictures": [{"formats": {"P0": {"url": "https://media-photos.depop.com/b1/1/5550000001_x/P0.jpg"}}}],
+             "sizes": [{"name": "L"}], "brand_name": "Giant", "date_created": "2026-12-21T09:00:00Z"},
+            {"slug": "other-sade-1993-tour-shirt", "price": {"priceAmount": 30}, "preview": {"150": "https://media-photos.depop.com/b1/2/5549000000_y/P0.jpg"}},
+            {"id": 3}, "junk", None],
+            "meta": {"cursor": "abc", "hasMore": True}}
+        items, cursor = depop.parse_api(feed)
+        self.assertEqual(cursor, "abc")
+        self.assertEqual([(i["price"], i["was"]) for i in items], [(45.0, 60.0), (30.0, None)])
+        self.assertEqual(items[0]["size"], "L")
+        self.assertEqual(items[0]["title"], "vintage nirvana tee")
+        self.assertEqual(dates.stamp(items[0])["posted_at"], 1797843600.0)
+        self.assertEqual(dates.stamp(items[1])["order"], 5549000000)
+        self.assertEqual(depop.parse_api({"products": [], "meta": {"cursor": "z", "hasMore": False}}), ([], None))
+        for bad in (None, [], "x", {"products": "x"}, {"products": [{"slug": 5}]}):
+            depop.parse_api(bad)
+
+    def test_depop_pages_with_the_feed(self):
+        calls = []
+
+        class S:
+            def get(self, url, params=None, **kw):
+                calls.append((url, dict(params or {})))
+                cur = (params or {}).get("cursor")
+                if cur == "c2":
+                    return Resp(200, json.dumps({"products": [{"slug": "a-last-1111"}]}))
+                return Resp(200, json.dumps({"products": [{"slug": f"a-item-{i:04x}"} for i in range(20)],
+                                             "meta": {"cursor": "c2", "hasMore": True}}))
+        state = {}
+        self.assertEqual(len(depop.search("nirvana", S(), 1, state)), 20)
+        self.assertEqual(len(depop.search("nirvana", S(), 2, state)), 1)
+        self.assertEqual(depop.search("nirvana", S(), 3, state), [], "no cursor left: stop")
+        self.assertEqual([c[1].get("cursor") for c in calls], [None, "c2"])
+        self.assertEqual(calls[0][1]["sort"], "newlyListed")
+
+    def test_depop_falls_back_to_search_page(self):
+        page = (FIX / "depop.html").read_text()
+        for feed in (Resp(403, "blocked"), Resp(200, "<html>not json</html>"), Resp(200, '{"products": []}'),
+                     TimeoutError("slow")):
+            class S:
+                def get(self, url, params=None, f=feed, **kw):
+                    if "webapi" in url:
+                        if isinstance(f, Exception):
+                            raise f
+                        return f
+                    return Resp(200, page)
+            got = depop.search("nirvana", S(), 1, {})
+            self.assertGreater(len(got), 15, feed)
+
+    def test_vinted_api_fallback(self):
+        api = {"items": [{"id": 11289418500, "title": "Nirvana 1993 tee", "price": {"amount": "40.0", "currency_code": "EUR"},
+                          "brand_title": "Giant", "size_title": "XL", "status": "Good", "url": "https://www.vinted.de/items/11289418500-x",
+                          "photo": {"url": "https://images1.vinted.net/a.jpg", "high_resolution": {"timestamp": 1797880000}}},
+                         {"id": 2, "title": "odd price", "price": "12.5", "currency": "EUR"}, {"title": "no id"}, "x"]}
+        seen = []
+
+        class S:
+            _vinted_ready = True
+
+            def get(self, url, **kw):
+                seen.append(url)
+                return Resp(200, json.dumps(api)) if "/api/v2/" in url else Resp(200, CF_PAGE)
+        got = vinted.search("nirvana", S(), "vinted-de")
+        self.assertEqual([g["id"] for g in got], ["11289418500", "2"])
+        self.assertEqual(got[0]["photo_at"], 1797880000)
+        self.assertEqual(dates.stamp(got[0])["posted_est"], 0, "the photo time is exact")
+        self.assertEqual(got[1]["local_price"], 12.5)
+        self.assertIn("order=newest_first", seen[-1])
+
+        class Both:  # page and API both blocked: says blocked (so the page shows why)
+            _vinted_ready = True
+
+            def get(self, url, **kw):
+                return Resp(403, "no")
+        with self.assertRaises(SiteError) as cm:
+            vinted.search("nirvana", Both(), "vinted-de")
+        self.assertTrue(cm.exception.blocked)
+
+    def test_ebay_rss_fallback(self):
+        rss = """<?xml version="1.0"?><rss><channel>
+          <item><title><![CDATA[Vintage 1992 Nirvana Nevermind Tee]]></title><link>https://www.ebay.com/itm/Vintage-Nirvana/256123456789?hash=x</link>
+          <pubDate>Mon, 21 Dec 2026 10:00:00 GMT</pubDate><description><![CDATA[<img src="https://i.ebayimg.com/x.jpg"> $45.00]]></description></item>
+          <item><title>no link</title></item>
+          <item><title>Second</title><link>https://www.ebay.com/itm/256123456790</link><pubDate>garbage</pubDate></item>
+        </channel></rss>"""
+
+        class S:
+            def get(self, url, **kw):
+                return Resp(200, rss) if "_rss=1" in url else Resp(200, CF_PAGE)
+        got = ebay.search("nirvana", S())
+        self.assertEqual([(g["id"], g["price"]) for g in got], [("256123456789", 45.0), ("256123456790", None)])
+        self.assertEqual(dates.stamp(got[0])["posted_at"], 1797847200.0)
+        self.assertIsNone(dates.stamp(got[1])["posted_at"])
+        self.assertEqual(got[0]["image"], "https://i.ebayimg.com/x.jpg")
+
+
 # ---------------------------------------------------------------- 3. what each site failure turns into
 class Failures(unittest.TestCase):
     def one(self, code, text, fn):
@@ -332,7 +517,8 @@ class Failures(unittest.TestCase):
 
     def test_status_codes(self):
         searches = {"vinted": lambda s: vinted.search("x", s, "vinted-uk"), "depop": lambda s: depop.search("x", s),
-                    "poshmark": lambda s: poshmark.search("x", s), "ebay": lambda s: ebay.search("x", s)}
+                    "poshmark": lambda s: poshmark.search("x", s), "ebay": lambda s: ebay.search("x", s),
+                    "mercari": lambda s: mercari.search("x", s)}
         for name, fn in searches.items():
             for code, blocked in ((403, True), (429, True), (404, False), (500, False), (503, False)):
                 with self.assertRaises(SiteError, msg=f"{name} {code}") as cm:
@@ -353,7 +539,7 @@ class Failures(unittest.TestCase):
             vinted.search("x", S(), "vinted-us")
         self.assertTrue(cm.exception.blocked)
 
-    def test_vinted_never_uses_dead_api(self):
+    def test_vinted_countries_and_urls(self):
         seen = []
 
         class S:
@@ -362,141 +548,170 @@ class Failures(unittest.TestCase):
                 return Resp(200, EMPTY_SEARCH, url)
         for loop in vinted.COUNTRIES:
             vinted.search("nirvana 1994", S(), loop)
-        self.assertFalse([u for u in seen if "/api/" in u])
         for loop, (dom, _, cur) in vinted.COUNTRIES.items():
-            self.assertTrue(any(f"vinted.{dom}/catalog?" in u and f"currency={cur}" in u for u in seen), loop)
+            self.assertTrue(any(f"vinted.{dom}/catalog?" in u and f"currency={cur}" in u and "newest_first" in u
+                                for u in seen), loop)
+        self.assertEqual(set(config.VINTED), {"us", "uk", "de", "cz", "dk", "ie", "pt", "gr", "au"})
 
-    def test_run_one_never_raises(self):
+    def test_too_many_requests_is_retried_once(self):
+        calls = []
+
+        def src(q, s, page=1, state=None):
+            calls.append(1)
+            if len(calls) == 1:
+                raise SiteError("Test said 429 (too many requests)", blocked=True)
+            return [{"site": "ebay", "id": "1", "url": "https://x/1", "title": "Nirvana tee"}]
+        SOURCES["test-429"] = src
+        try:
+            self.assertEqual(len(search_now._fetch("test-429", "q", None, 1, {})), 1)
+            calls.clear()
+            SOURCES["test-429"] = lambda q, s, page=1, state=None: (_ for _ in ()).throw(SiteError("said 429", True))
+            with self.assertRaises(SiteError):
+                search_now._fetch("test-429", "q", None, 1, {})
+        finally:
+            del SOURCES["test-429"]
+
+    def test_every_kind_of_crash_is_reported_not_raised(self):
         st = Store(":memory:")
         for exc in (TimeoutError("t"), ConnectionResetError("r"), OSError("o"), ValueError("v"), KeyError("k"),
                     UnicodeDecodeError("utf-8", b"\xff", 0, 1, "bad"), RuntimeError("x"), SiteError("blocked", True),
-                    SiteError("404")):
-            def boom(q, s, e=exc):
+                    SiteError("404"), MemoryError()):
+            def boom(q, s, page=1, state=None, e=exc):
                 raise e
-            poller.SOURCES["boom"] = boom
+            SOURCES["boom"] = boom
+            old = config.SITES
+            config.SITES = ["boom"]
             try:
-                got = poller.run_one(st, "boom", None, "q", None, log=lambda *a: None)
+                snap = search_now.search("nirvana", st, timeout=20)
             finally:
-                del poller.SOURCES["boom"]
-            self.assertEqual(got, -1 if isinstance(exc, SiteError) and exc.blocked else 0, exc)
-        errs = [r["error"] for r in st.db.execute("select error from runs")]
-        self.assertEqual(len(errs), 9)
-        self.assertTrue(all(errs))
-
-    def test_blocked_site_backs_off_then_recovers(self):
-        calls, sessions = [], []
-        state = {"blocked": 3}
-
-        def src(q, s):
-            calls.append(time.time())
-            if state["blocked"]:
-                state["blocked"] -= 1
-                raise SiteError("Test said 403 (blocked)", blocked=True)
-            return []
-        poller.SOURCES["test-site"] = src
-        old = (config.BLOCKED_PAUSE_SECONDS, config.BLOCKED_MAX_PAUSE_SECONDS, config.REQUEST_GAP_SECONDS, poller.session)
-        config.BLOCKED_PAUSE_SECONDS, config.BLOCKED_MAX_PAUSE_SECONDS, config.REQUEST_GAP_SECONDS = 0.2, 0.5, 0.01
-        poller.session = lambda: sessions.append(1) or object()
-        stop, logs = threading.Event(), []
-        try:
-            t = threading.Thread(target=poller.site_loop, args=(Store(":memory:"), "test-site", logs.append, stop))
-            t.start()
-            time.sleep(2.5)
-            stop.set()
-            t.join(5)
-        finally:
-            del poller.SOURCES["test-site"]
-            config.BLOCKED_PAUSE_SECONDS, config.BLOCKED_MAX_PAUSE_SECONDS, config.REQUEST_GAP_SECONDS, poller.session = old
-        self.assertFalse(t.is_alive(), "site loop didn't stop")
-        pauses = [x for x in logs if "pausing" in x]
-        self.assertEqual(len(pauses), 3, logs)
-        self.assertGreaterEqual(len(sessions), 4, "should reconnect after each block")
-        gaps = [b - a for a, b in zip(calls, calls[1:])][:3]
-        self.assertTrue(gaps[0] >= 0.19 and gaps[1] >= 0.39 and gaps[2] >= 0.49, gaps)
-        self.assertGreater(len(calls), 4, "should carry on once unblocked")
+                del SOURCES["boom"]
+                config.SITES = old
+            self.assertTrue(snap["done"])
+            self.assertEqual(snap["sites"]["boom"]["state"], "error", exc)
+            self.assertTrue(snap["sites"]["boom"]["error"], exc)
 
 
-# ---------------------------------------------------------------- 4. database
+# ---------------------------------------------------------------- 4. database: all-time lists and what's new
+def L(site, i, title="Vintage Nirvana tee", **kw):
+    return {"site": site, "id": str(i), "url": f"https://x/{site}/{i}", "title": title, "price": 30, **kw}
+
+
 class Database(unittest.TestCase):
-    def item(self, i, **kw):
-        return {"site": "vinted", "id": str(i), "url": f"https://www.vinted.de/items/{i}", "title": f"Vintage Nirvana 1993 tee {i}",
-                "price": 40.0, "brand": "Giant", "size": "L", "image": "https://images1.vinted.net/x.jpg", **kw}
+    def run_search(self, st, q, pages, at=None):
+        at = at or time.time()
+        ctx = st.start_search(q)
+        rows = []
+        for site, items in pages.items():
+            rows += st.save_page(q, site, items, ctx, at)
+        st.finish_search(q, q, "quick", len(rows), sum(r["new"] for r in rows), at)
+        return {r["key"]: r["new"] for r in rows}
+
+    def test_first_search_only_recent_posts_are_new(self):
+        st = Store(":memory:")
+        now = time.time()
+        oid = lambda t: format(int(t), "08x") + "0" * 16  # a Poshmark id posted at t
+        got = self.run_search(st, "Nirvana", {"poshmark": [L("poshmark", oid(now - 3600)), L("poshmark", oid(now - 30 * 86400))],
+                                              "ebay": [L("ebay", 5)]})
+        self.assertEqual(got, {f"poshmark:{oid(now - 3600)}": 1, f"poshmark:{oid(now - 30 * 86400)}": 0, "ebay:5": 0})
+
+    def test_repeat_search_old_listings_dug_up_are_not_new(self):
+        st = Store(":memory:")
+        self.run_search(st, "sade", {"vinted-de": [L("vinted-de", 1000), L("vinted-de", 990)]})
+        # next time: one newly posted (bigger number), plus older ones from deeper pages and the same ones again
+        got = self.run_search(st, "SADE ", {"vinted-de": [L("vinted-de", 1010), L("vinted-de", 1000), L("vinted-de", 500),
+                                                          L("vinted-de", 400)]})
+        self.assertEqual(got, {"vinted:1010": 1, "vinted:1000": 0, "vinted:500": 0, "vinted:400": 0})
+        res = st.results("sade")
+        self.assertEqual(len(res["listings"]), 5, "all-time: everything ever found")
+        self.assertEqual({r["key"] for r in res["listings"] if r["new"]}, {"vinted:1010"})
+        self.assertEqual(st.searches()[0]["total"], 5)
+        # a search that finds nothing new
+        got = self.run_search(st, "sade", {"vinted-de": [L("vinted-de", 1010)]})
+        self.assertEqual(got, {"vinted:1010": 0})
+        self.assertEqual([r for r in st.results("sade")["listings"] if r["new"]], [])
+
+    def test_same_listing_on_two_vinted_countries_counts_once(self):
+        st = Store(":memory:")
+        self.run_search(st, "hole", {"vinted-de": [L("vinted-de", 100)], "vinted-ie": [L("vinted-ie", 100)]})
+        at = time.time() + 1
+        ctx = st.start_search("hole")
+        a = st.save_page("hole", "vinted-de", [L("vinted-de", 200)], ctx, at)
+        b = st.save_page("hole", "vinted-ie", [L("vinted-ie", 200)], ctx, at)
+        self.assertEqual((a[0]["new"], b[0]["new"]), (1, 1), "same listing, same search: new on both")
+        self.assertEqual(len(st.results("hole")["listings"]), 2)
+        self.assertEqual(st.db.execute("select site from items where key='vinted:200'").fetchone()[0], "vinted-de")
+
+    def test_no_clue_about_age_new_to_the_search(self):
+        st = Store(":memory:")
+        self.run_search(st, "ride", {"mercari": [L("mercari", "m1", updated_at=time.time() - 9e5)]})
+        got = self.run_search(st, "ride", {"mercari": [L("mercari", "m2"), L("mercari", "m1", updated_at=time.time() - 9e5)]})
+        self.assertEqual(got, {"mercari:m2": 1, "mercari:m1": 0})
+
+    def test_everything_kept_not_just_shirts_and_bad_rows_skipped(self):
+        st = Store(":memory:")
+        self.run_search(st, "nirvana", {"ebay": [L("ebay", 1, "Nirvana poster 1991"), L("ebay", 2, "Vintage 1994 Fugazi tee"),
+                                                 {"site": "ebay", "id": "", "url": "u"}, {"site": "ebay", "id": "3"},
+                                                 L("ebay", 4, price="free"), L("ebay", 5, title=None)]})
+        rows = st.results("nirvana")["listings"]
+        self.assertEqual(sorted(r["key"] for r in rows), ["ebay:1", "ebay:2", "ebay:4", "ebay:5"])
+        self.assertEqual({r["key"]: r["clothing"] for r in rows}["ebay:1"], 0)
+        self.assertIsNone({r["key"]: r["price"] for r in rows}["ebay:4"])
+
+    def test_forget_and_reopen(self):
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "vf.sqlite")
+        st = Store(p)
+        self.run_search(st, "l7", {"ebay": [L("ebay", 1)]})
+        st.db.close()
+        st = Store(p)
+        self.assertEqual(len(st.results("l7")["listings"]), 1)
+        st.forget("L7")
+        self.assertEqual(st.results("l7"), {"search": None, "listings": []})
+        self.assertEqual(st.searches(), [])
+        self.assertEqual(st.counts()["total"], 1, "the listing itself stays in Everything")
+        st.db.close()
+        shutil.rmtree(d)
 
     def test_damaged_database_is_set_aside(self):
         d = tempfile.mkdtemp()
-        try:
-            p = Path(d) / "data/vf.sqlite"
-            p.parent.mkdir()
-            p.write_bytes(b"this is not a database" * 100)
-            st = Store(str(p))
-            st.save([self.item(1)], query="q", site="vinted-de")
-            self.assertEqual(st.counts()["total"], 1)
-            self.assertTrue(list(p.parent.glob("vf.sqlite.damaged-*")))
-        finally:
-            shutil.rmtree(d)
+        p = Path(d) / "vf.sqlite"
+        p.write_bytes(b"this is not a database" * 100)
+        st = Store(str(p))
+        self.assertEqual(st.counts()["total"], 0)
+        self.assertTrue(list(Path(d).glob("vf.sqlite.damaged-*")))
+        shutil.rmtree(d)
 
-    def test_old_database_upgrades(self):
+    def test_old_database_from_the_background_version(self):
         d = tempfile.mkdtemp()
+        p = os.path.join(d, "vf.sqlite")
+        db = sqlite3.connect(p)
+        db.executescript("create table listings (key text primary key, site text, url text, baseline int);"
+                         "insert into listings values ('ebay:1', 'ebay', 'u', 1);")
+        db.commit()
+        db.close()
+        st = Store(p)
+        self.run_search(st, "x", {"ebay": [L("ebay", 9)]})
+        self.assertEqual(len(st.results("x")["listings"]), 1)
+        shutil.rmtree(d)
+
+    def test_learned_pace_survives_restart(self):
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "vf.sqlite")
+        keep = [list(a) for a in dates.ANCHORS.values()]
         try:
-            p = str(Path(d) / "vf.sqlite")
-            db = sqlite3.connect(p)
-            db.executescript("""create table listings (key text primary key, site text, url text, title text, price real,
-              was real, size text, brand text, image text, descr text, band text, query text, score int, modern int,
-              flags text, tag text, first_seen real, last_seen real);""")
-            db.commit()
-            db.close()
             st = Store(p)
-            st.save([self.item(1)], query="q", site="x")
-            st.save([self.item(2)], query="q", site="x")
-            self.assertEqual(st.counts()["new"], 1)
+            dates.ANCHORS["vinted"][:] = [dates.ANCHORS["vinted"][0] + 10**9, time.time(), 12e6]
+            self.run_search(st, "x", {"ebay": [L("ebay", 1)]})
+            want = list(dates.ANCHORS["vinted"])
+            dates.ANCHORS["vinted"][:] = keep[0]
+            Store(p)
+            self.assertEqual(dates.ANCHORS["vinted"], want)
         finally:
-            shutil.rmtree(d)
-
-    def test_bad_items_are_skipped_not_fatal(self):
-        st = Store(":memory:")
-        bad = [{}, {"id": "1"}, {"url": "u"}, self.item(2, title=None), self.item(3, price="12,50"),
-               self.item(4, price=float("nan")), self.item(5, title="😀 Nirvana ☮ 1993 ü"), self.item(6, brand=None),
-               self.item(7, site=None), self.item(8, title=12345)]
-        st.save(bad, query="q", site="vinted-de")
-        st.save([self.item(9)], query="q", site="vinted-de")
-        rows = st.listings(include_old=True)
-        self.assertEqual({r["key"] for r in rows} >= {"vinted:5", "vinted:9"}, True)
-        json.dumps(st.listings(include_old=True))
-
-    def test_only_new_posts_count_as_new(self):
-        st = Store(":memory:")
-        self.assertEqual(st.save([self.item(1), self.item(2)], query="q", site="s"), 0)
-        self.assertEqual(st.save([self.item(1), self.item(3)], query="q", site="s"), 1)
-        self.assertEqual(st.save([], query="q2", site="s"), 0)
-        self.assertEqual(st.save([self.item(4)], query="q2", site="s"), 0, "first real look at q2 is baseline")
-        self.assertEqual([r["key"] for r in st.listings()], ["vinted:3"])
-
-    def test_many_threads_at_once(self):
-        d = tempfile.mkdtemp()
-        try:
-            st = Store(str(Path(d) / "vf.sqlite"))
-            errs = []
-
-            def writer(k):
-                try:
-                    for j in range(40):
-                        st.save([self.item(k * 1000 + j)], query=f"q{k}", site=f"s{k}")
-                        st.log_run(f"s{k}", "q", 1, 1)
-                        st.listings()
-                        st.status()
-                        st.counts()
-                except Exception as e:
-                    errs.append(e)
-            ts = [threading.Thread(target=writer, args=(k,)) for k in range(14)]
-            [t.start() for t in ts]
-            [t.join() for t in ts]
-            self.assertEqual(errs, [])
-            self.assertEqual(st.counts()["total"], 14 * 40)
-        finally:
+            for a, k in zip(dates.ANCHORS.values(), keep):
+                a[:] = k
             shutil.rmtree(d)
 
 
-# ---------------------------------------------------------------- 5. local page server
 def free_port():
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
@@ -515,239 +730,6 @@ def http(url, data=None, raw=None, headers=None, timeout=10):
         return e.code, e.read()
 
 
-class Server(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.dir = tempfile.mkdtemp()
-        cls.old_watches = config.WATCHES_PATH
-        config.WATCHES_PATH = str(Path(cls.dir) / "watches.json")
-        cls.store = Store(str(Path(cls.dir) / "vf.sqlite"))
-        cls.port = free_port()
-        cls.srv = server.make_server(cls.store, cls.port)
-        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
-        cls.base = f"http://127.0.0.1:{cls.port}"
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.srv.shutdown()
-        config.WATCHES_PATH = cls.old_watches
-        shutil.rmtree(cls.dir)
-
-    def test_page_and_api(self):
-        code, body = http(self.base + "/")
-        self.assertEqual(code, 200)
-        self.assertIn(b"<html", body.lower())
-        for q in ("", "?after=0", "?after=abc", "?after=", "?old=1", "?after=1e400", "?after=-5&old=x"):
-            code, body = http(self.base + "/api/listings" + q)
-            self.assertEqual(code, 200, q)
-            self.assertIn("listings", json.loads(body))
-        self.assertEqual(http(self.base + "/nope")[0], 404)
-        self.assertEqual(http(self.base + "/../../etc/passwd")[0], 404)
-
-    def test_watch_box(self):
-        self.assertEqual(json.loads(http(self.base + "/api/watch", {"add": "Mudhoney"})[1])["watches"][0], "Mudhoney")
-        self.assertEqual(json.loads(http(self.base + "/api/watch", {"add": "mudhoney"})[1])["watches"].count("Mudhoney"), 1)
-        self.assertNotIn("Mudhoney", json.loads(http(self.base + "/api/watch", {"remove": "MUDHONEY"})[1])["watches"])
-        for raw in (b"not json", b"[1,2]", b'"str"', b"", b"null", b"{\"add\": 5}"):
-            self.assertIn(http(self.base + "/api/watch", raw=raw)[0], (200, 400), raw)
-        self.assertEqual(http(self.base + "/api/other", {"add": "x"})[0], 404)
-        self.assertEqual(len(http(self.base + "/api/watch", {"add": "x" * 5000})[1]) < 5000, True)
-
-    def test_watch_file_damaged(self):
-        Path(config.WATCHES_PATH).write_text("{{{not json")
-        self.assertEqual(poller.load_watches(), [])
-        Path(config.WATCHES_PATH).write_text('{"a": 1}')
-        self.assertEqual(poller.load_watches(), [])
-        for bad in ("5", "null", '"text"', "", "\x00\xff"):
-            Path(config.WATCHES_PATH).write_text(bad)
-            self.assertEqual(poller.load_watches(), [], bad)
-        Path(config.WATCHES_PATH).write_text('["ok", 5, null, "  "]')
-        self.assertEqual(poller.load_watches(), ["ok"])
-
-    def test_second_copy_and_busy_port(self):
-        from vintage_finder import __main__ as app
-        self.assertTrue(app.already_running(self.port))
-        out = []
-        old_print, old_open = app.print if hasattr(app, "print") else print, app.webbrowser.open
-        app.webbrowser.open = lambda u: out.append(u)
-        try:
-            app.main(["--port", str(self.port)])  # already running: opens the page and returns
-        finally:
-            app.webbrowser.open = old_open
-        self.assertEqual(out, [f"http://localhost:{self.port}/"])
-        # someone else's program on the port: the app moves to the next free port
-        busy = socket.socket()
-        busy.bind(("127.0.0.1", 0))
-        busy.listen(1)
-        p = busy.getsockname()[1]
-        self.assertFalse(app.already_running(p))
-        srv = None
-        for port in range(p, p + 10):
-            try:
-                srv = server.make_server(self.store, port)
-                break
-            except OSError:
-                continue
-        busy.close()
-        self.assertIsNotNone(srv)
-        self.assertNotEqual(srv.server_address[1], p)
-        srv.server_close()
-
-
-# ---------------------------------------------------------------- 6. the whole app, with a flaky fake internet
-class ChaosRun(unittest.TestCase):
-    def test_full_app_under_failures(self):
-        for kind in ("vinted", "depop", "poshmark", "ebay"):
-            need(kind)
-        d = tempfile.mkdtemp()
-        saved = {k: getattr(config, k) for k in ("WATCHES_PATH", "REQUEST_GAP_SECONDS", "VINTED_GAP_SECONDS",
-                                                 "BLOCKED_PAUSE_SECONDS", "BLOCKED_MAX_PAUSE_SECONDS")}
-        old_session = poller.session
-        netw = FakeNet(SEED)
-        stop = threading.Event()
-        try:
-            config.WATCHES_PATH = str(Path(d) / "watches.json")
-            config.REQUEST_GAP_SECONDS = config.VINTED_GAP_SECONDS = 0.01
-            config.BLOCKED_PAUSE_SECONDS, config.BLOCKED_MAX_PAUSE_SECONDS = 0.05, 0.2
-            poller.session = lambda: FakeSession(netw)
-            st = Store(str(Path(d) / "vf.sqlite"))
-            port = free_port()
-            srv = server.make_server(st, port)
-            threading.Thread(target=srv.serve_forever, daemon=True).start()
-            logs = []
-            before = threading.active_count()
-            threading.Thread(target=poller.forever, args=(st, logs.append, stop), daemon=True).start()
-            time.sleep(1)
-            http(f"http://127.0.0.1:{port}/api/watch", {"add": "kurt cobain"})
-            deadline, codes = time.time() + 12, []
-            while time.time() < deadline:
-                code, body = http(f"http://127.0.0.1:{port}/api/listings?old=1")
-                codes.append(code)
-                time.sleep(0.5)
-            alive = threading.active_count() - before
-            stop.set()
-            srv.shutdown()
-            self.assertTrue(all(c == 200 for c in codes), codes)
-            self.assertGreaterEqual(alive, len(poller.loops()), "a site loop died")
-            rows = st.listings(include_old=True, limit=100000)
-            got_sites = {r["site"] for r in rows}
-            self.assertEqual(got_sites, {"vinted", "depop", "poshmark", "ebay"}, got_sites)
-            vinted_hosts = {re.search(r"vinted\.([a-z.]+)/", r["url"]).group(1) for r in rows if r["site"] == "vinted"}
-            self.assertGreaterEqual(len(vinted_hosts), 8, vinted_hosts)
-            status = {s["site"]: s for s in st.status()}
-            self.assertEqual(set(status), set(poller.loops()))
-            self.assertTrue(any("pausing" in x for x in logs), "no block was ever simulated?")
-            self.assertGreater(netw.calls, 200)
-            json.loads(http(f"http://127.0.0.1:{port}/api/listings")[1] if False else json.dumps(rows[:5]))
-            print(f"\n    chaos run seed {SEED}: {netw.calls} fake requests, {len(rows)} listings stored, "
-                  f"{sum(1 for x in logs if 'pausing' in x)} block pauses, {len(vinted_hosts)} Vinted countries")
-        finally:
-            stop.set()
-            poller.session = old_session
-            for k, v in saved.items():
-                setattr(config, k, v)
-            shutil.rmtree(d, ignore_errors=True)
-
-
-# ---------------------------------------------------------------- 7. the search box: every site at once
-class SearchNow(unittest.TestCase):
-    def setUp(self):
-        from vintage_finder import search_now
-        self.sn = search_now
-        self.saved = dict(poller.SOURCES)
-        self.old_pause = config.BLOCKED_PAUSE_SECONDS
-        self.old_gap = config.SEARCH_PAGE_GAP_SECONDS
-        config.SEARCH_PAGE_GAP_SECONDS = 0
-        search_now._sessions.clear()
-        search_now._blocked_until.clear()
-        search_now.session = lambda: object()
-
-    def tearDown(self):
-        poller.SOURCES.clear()
-        poller.SOURCES.update(self.saved)
-        config.BLOCKED_PAUSE_SECONDS = self.old_pause
-        config.SEARCH_PAGE_GAP_SECONDS = self.old_gap
-        self.sn.session = net.session
-
-    def fake(self, site, n):
-        return [{"site": site.split("-")[0], "id": f"{site}{i}", "url": f"https://x/{site}/{i}",
-                 "title": f"Vintage Nirvana 1993 tee {i}", "price": 10.0 + i, "image": "https://x/i.jpg"} for i in range(n)]
-
-    def test_mixed_results(self):
-        poller.SOURCES.clear()
-        poller.SOURCES["depop"] = lambda q, s, page=1: self.fake("depop", 3)
-        poller.SOURCES["ebay"] = lambda q, s, page=1: (_ for _ in ()).throw(SiteError("eBay said 403 (blocked)", True))
-        poller.SOURCES["poshmark"] = lambda q, s, page=1: (_ for _ in ()).throw(TimeoutError("slow"))
-        poller.SOURCES["vinted-uk"] = lambda q, s, page=1: self.fake("vinted-uk", 5) + self.fake("vinted-uk", 2)  # dupes
-        st = Store(":memory:")
-        out = self.sn.search("  kurt   cobain ", st, sites=["depop", "ebay", "poshmark", "vinted-uk"])
-        self.assertEqual(out["query"], "kurt cobain")
-        self.assertEqual(len(out["listings"]), 8)
-        self.assertEqual(out["sites"]["depop"], {"found": 3, "error": ""})
-        self.assertIn("403", out["sites"]["ebay"]["error"])
-        self.assertIn("TimeoutError", out["sites"]["poshmark"]["error"])
-        self.assertTrue(all(r["flags"] is not None and r["band"] == "Nirvana" for r in out["listings"]))
-        json.dumps(out)
-        self.assertEqual(st.counts()["total"], 8)
-        self.assertEqual(st.counts()["new"], 0, "search results aren't 'newly posted'")
-        self.sn.search("kurt cobain", st, sites=["depop", "vinted-uk"])
-        poller.SOURCES["depop"] = lambda q, s, page=1: self.fake("depop", 6)
-        self.sn.search("kurt cobain", st, sites=["depop"])
-        self.assertEqual(st.counts()["new"], 0, "searching again must not fill the new-posts inbox")
-        self.assertEqual(st.listings(), [])
-        again = self.sn.search("kurt cobain", st, sites=["ebay"])
-        self.assertIn("paused", again["sites"]["ebay"]["error"], "a blocked site rests instead of being hit again")
-
-    def test_reads_several_pages(self):
-        asked = []
-
-        def pages(q, s, page=1):
-            asked.append(page)
-            if page == 4:
-                raise SiteError("eBay said 500", False)
-            return [{"site": "ebay", "id": f"p{page}-{i}", "url": f"https://x/{page}/{i}", "title": "Nirvana tee",
-                     "price": 20.0} for i in range(50)]
-        poller.SOURCES.clear()
-        poller.SOURCES["ebay"] = pages
-        poller.SOURCES["depop"] = lambda q, s, page=1: self.fake("depop", 40)  # repeats itself: stop at page 2
-        out = self.sn.search("nirvana", Store(":memory:"), sites=["ebay", "depop"])
-        self.assertEqual(asked, [1, 2, 3, 4])
-        self.assertEqual(out["sites"]["ebay"]["found"], 150, "a later-page error keeps what was found")
-        self.assertIn("stopped at page 4", out["sites"]["ebay"]["error"])
-        self.assertEqual(out["sites"]["depop"]["found"], 40)
-        self.assertEqual(len(out["listings"]), 190)
-
-    def test_page_limit_per_site(self):
-        asked = []
-        poller.SOURCES.clear()
-        poller.SOURCES["vinted-de"] = lambda q, s, page=1: asked.append(page) or [
-            {"site": "vinted", "id": f"{page}-{i}", "url": f"https://x/{page}/{i}", "title": "t"} for i in range(96)]
-        out = self.sn.search("x", None, sites=["vinted-de"])
-        self.assertEqual(asked, list(range(1, config.SEARCH_PAGES["vinted"] + 1)))
-        self.assertEqual(out["sites"]["vinted-de"]["found"], 96 * config.SEARCH_PAGES["vinted"])
-
-    def test_slow_site_is_skipped_not_waited_for(self):
-        poller.SOURCES.clear()
-        poller.SOURCES["depop"] = lambda q, s, page=1: self.fake("depop", 2)
-        poller.SOURCES["ebay"] = lambda q, s, page=1: time.sleep(3) or self.fake("ebay", 1)
-        t = time.time()
-        out = self.sn.search("x", None, sites=["depop", "ebay"], timeout=1)
-        self.assertLess(time.time() - t, 2.5)
-        self.assertIn("too slow", out["sites"]["ebay"]["error"])
-        self.assertEqual(out["sites"]["depop"]["found"], 2)
-
-    def test_real_pages_through_search(self):
-        for kind in ("vinted", "depop", "poshmark", "ebay"):
-            need(kind)
-        netw = FakeNet(SEED, fail_rate=0)
-        self.sn.session = lambda: FakeSession(netw)
-        out = self.sn.search("nirvana", Store(":memory:"))
-        self.assertEqual(set(out["sites"]), set(poller.loops()))
-        self.assertTrue(all(v["found"] > 0 and not v["error"] for v in out["sites"].values()), out["sites"])
-        self.assertEqual({r["site"] for r in out["listings"]}, {"vinted", "depop", "poshmark", "ebay"})
-
-
-# ---------------------------------------------------------------- 8. the app as a whole program
 def wait_for(fn, secs=20):
     end = time.time() + secs
     while time.time() < end:
@@ -760,8 +742,208 @@ def wait_for(fn, secs=20):
     return False
 
 
+def Server_up(base):
+    try:
+        return http(base + "/api/hello")[0] == 200
+    except Exception:
+        return False
+
+
+def fake_sessions(netw):
+    """Point every site at the fake internet."""
+    search_now._sessions.clear()
+    old = search_now.session
+    search_now.session = lambda: FakeSession(netw)
+    return old
+
+
+# ---------------------------------------------------------------- 5. the page's server
+class Server(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.mkdtemp()
+        cls.old_debug = config.DEBUG_DIR
+        config.DEBUG_DIR = str(Path(cls.dir) / "debug")
+        cls.store = Store(str(Path(cls.dir) / "vf.sqlite"))
+        cls.port = free_port()
+        cls.srv = server.make_server(cls.store, cls.port)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.port}"
+        cls.netw = FakeNet(SEED, fail_rate=0.0)
+        cls.old_session = fake_sessions(cls.netw)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        search_now.session = cls.old_session
+        search_now._sessions.clear()
+        config.DEBUG_DIR = cls.old_debug
+        shutil.rmtree(cls.dir)
+
+    def job(self, body, path="/api/search"):
+        code, b = http(self.base + path, body)
+        self.assertEqual(code, 200, b)
+        jid = json.loads(b)["id"]
+        rows, start = [], 0
+        for _ in range(600):
+            j = json.loads(http(f"{self.base}/api/job?id={jid}&from={start}")[1])
+            rows += j["rows"]
+            start = j["total"]
+            if j["done"]:
+                return j, rows
+            time.sleep(0.05)
+        self.fail("search never finished")
+
+    def test_page_and_errors(self):
+        code, body = http(self.base + "/")
+        self.assertEqual(code, 200)
+        self.assertIn(b"Vintage Finder", body)
+        hello = json.loads(http(self.base + "/api/hello")[1])
+        self.assertEqual(hello["app"], "vintage_finder")
+        self.assertEqual(len([s for s in hello["sites"] if s.startswith("vinted-")]), 9)
+        self.assertIn("mercari", hello["sites"])
+        self.assertEqual(http(self.base + "/nope")[0], 404)
+        self.assertEqual(http(self.base + "/../../etc/passwd")[0], 404)
+        self.assertEqual(http(self.base + "/api/job?id=nope")[0], 404)
+        self.assertEqual(http(self.base + "/api/search", {"q": "   "})[0], 400)
+        for raw in (b"not json", b"[1,2]", b'"str"', b"null"):
+            self.assertEqual(http(self.base + "/api/search", raw=raw)[0], 400, raw)
+        self.assertEqual(http(self.base + "/api/other", {})[0], 404)
+        self.assertEqual(http(self.base + "/api/results?q=")[0], 200)
+        self.assertEqual(http(self.base + "/api/job?id=1&from=abc")[0] in (200, 404), True)
+
+    def test_search_streams_saves_and_marks_new(self):
+        j, rows = self.job({"q": "nirvana", "depth": "quick"})
+        self.assertEqual(set(j["sites"]), set(search_now.sites_for()))
+        self.assertTrue(all(s["state"] == "done" for s in j["sites"].values()), j["sites"])
+        self.assertGreater(len(rows), 100)
+        self.assertEqual(len(rows), len({r["key"] for r in rows}), "streamed rows are not repeated")
+        self.assertTrue(all(s["found"] > 0 for k, s in j["sites"].items() if k != "ebay"), j["sites"])
+        saved = json.loads(http(self.base + "/api/results?q=Nirvana")[1])
+        self.assertEqual(len(saved["listings"]), len(rows))
+        self.assertEqual(saved["search"]["runs"], 1)
+        past = json.loads(http(self.base + "/api/searches")[1])["searches"]
+        self.assertEqual(past[0]["q"], "nirvana")
+        # the same saved pages again: nothing is newly posted
+        j2, rows2 = self.job({"q": "nirvana", "depth": "quick"})
+        self.assertEqual(j2["new"], 0, [r["key"] for r in rows2 if r["new"]][:5])
+        self.assertGreater(len(json.loads(http(self.base + "/api/everything")[1])["listings"]), 100)
+        self.assertEqual(http(self.base + "/api/forget", {"q": "nirvana"})[0], 200)
+        self.assertEqual(json.loads(http(self.base + "/api/results?q=nirvana")[1])["listings"], [])
+
+    def test_only_chosen_sites(self):
+        j, rows = self.job({"q": "sade", "sites": ["vinted-uk", "depop"]})
+        self.assertEqual(set(j["sites"]), {"vinted-uk", "depop"})
+        j, rows = self.job({"q": "sade", "sites": ["vinted"]})
+        self.assertEqual(len(j["sites"]), 9)
+        self.assertEqual(set(search_now.sites_for(["nonsense"])), set())
+
+    def test_site_test_button(self):
+        j, rows = self.job({"q": "nirvana"}, "/api/test")
+        self.assertTrue(j["done"])
+        self.assertEqual(len(j["sites"]), len(search_now.sites_for()))
+        self.assertEqual(json.loads(http(self.base + "/api/searches")[1])["searches"] and
+                         [s for s in json.loads(http(self.base + "/api/searches")[1])["searches"] if s["q"] == "nirvana shirt"], [],
+                         "a site test saves nothing")
+
+
+# ---------------------------------------------------------------- 6. the whole app, with a flaky fake internet
+class ChaosRun(unittest.TestCase):
+    def test_full_searches_under_failures(self):
+        old = fake_sessions(FakeNet(SEED, fail_rate=0.35))
+        d = tempfile.mkdtemp()
+        old_debug, config.DEBUG_DIR = config.DEBUG_DIR, os.path.join(d, "debug")
+        try:
+            st = Store(os.path.join(d, "vf.sqlite"))
+            for i, q in enumerate(["nirvana", "sade tour", "soundgarden 1994", "nirvana", "kurt cobain"]):
+                snap = search_now.search(q, st, depth=["quick", "deep", "max"][i % 3], timeout=120)
+                self.assertTrue(snap["done"], q)
+                for site, s in snap["sites"].items():
+                    self.assertIn(s["state"], ("done", "error"), (q, site, s))
+                    if s["state"] == "error":
+                        self.assertTrue(s["error"], (q, site))
+                total = len(st.results(q)["listings"])
+                self.assertGreaterEqual(total, snap["total"])
+            self.assertGreater(st.counts()["total"], 100)
+            self.assertTrue(list(Path(config.DEBUG_DIR).glob("*.html")), "failures save what the site sent")
+            for f in Path(config.DEBUG_DIR).glob("*.html"):
+                self.assertTrue(f.read_text().startswith("<!-- http"), f)
+        finally:
+            search_now.session = old
+            search_now._sessions.clear()
+            config.DEBUG_DIR = old_debug
+            shutil.rmtree(d)
+
+    def test_slow_site_doesnt_hold_up_the_others(self):
+        def slow(q, s, page=1, state=None):
+            time.sleep(5)
+            return []
+        SOURCES["slow"] = slow
+        SOURCES["fast"] = lambda q, s, page=1, state=None: [L("ebay", 1)] if page == 1 else []
+        old, old_secs = config.SITES, config.SEARCH_SECONDS
+        config.SITES, config.SEARCH_SECONDS = ["slow", "fast"], 2
+        try:
+            t = time.time()
+            job = search_now.start("x", Store(":memory:"))
+            self.assertTrue(wait_for(lambda: job.sites["fast"]["state"] == "done", 3))
+            self.assertLess(time.time() - t, 2)
+            self.assertTrue(wait_for(lambda: job.done, 5))
+            self.assertEqual(job.sites["slow"]["state"], "error")
+            self.assertIn("too slow", job.sites["slow"]["error"])
+        finally:
+            del SOURCES["slow"], SOURCES["fast"]
+            config.SITES, config.SEARCH_SECONDS = old, old_secs
+
+    def test_repeat_search_stops_paging_at_known_listings(self):
+        pages_read = []
+
+        def src(q, s, page=1, state=None):
+            pages_read.append(page)
+            top = 10_000 - (page - 1) * 50
+            return [L("vinted-uk", top - i) for i in range(50)]
+        SOURCES["vinted-uk"], keep = src, SOURCES["vinted-uk"]
+        old = config.SITES, config.VINTED
+        config.SITES, config.VINTED = ["vinted"], ["uk"]
+        try:
+            st = Store(":memory:")
+            search_now.search("hole", st, depth="deep")
+            self.assertEqual(pages_read, list(range(1, config.PAGES["deep"]["vinted"] + 1)))
+            pages_read.clear()
+            snap = search_now.search("hole", st, depth="deep")
+            self.assertEqual(pages_read, [1], "page 1 held nothing newer than last time: stop")
+            self.assertEqual(snap["new"], 0)
+            pages_read.clear()
+            search_now.search("hole", st, depth="max")
+            self.assertEqual(len(pages_read), config.PAGES["max"]["vinted"], "Everything always digs all the way")
+        finally:
+            SOURCES["vinted-uk"] = keep
+            config.SITES, config.VINTED = old
+
+    def test_vinted_countries_share_one_pace(self):
+        old = config.VINTED_ANY_GAP_SECONDS
+        config.VINTED_ANY_GAP_SECONDS = 0.2
+        times = []
+
+        class S:
+            _vinted_ready = True
+
+            def get(self, url, **kw):
+                times.append(time.time())
+                return Resp(200, EMPTY_SEARCH)
+        try:
+            ts = [threading.Thread(target=vinted.search, args=("x", S(), loop)) for loop in list(vinted.COUNTRIES)[:5]]
+            [t.start() for t in ts]
+            [t.join() for t in ts]
+        finally:
+            config.VINTED_ANY_GAP_SECONDS = old
+        times.sort()
+        gaps = [b - a for a, b in zip(times, times[1:])]
+        self.assertTrue(all(g >= 0.18 for g in gaps), gaps)
+
+
+# ---------------------------------------------------------------- 7. the program
 class Program(unittest.TestCase):
-    def test_background_start_search_quit(self):
+    def test_background_start_search_quit_and_nothing_runs_by_itself(self):
         import subprocess
         d = tempfile.mkdtemp()
         port = free_port()
@@ -771,21 +953,21 @@ class Program(unittest.TestCase):
                                cwd=d, env=env, capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             base = f"http://127.0.0.1:{port}"
-            self.assertTrue(wait_for(lambda: http(base + "/api/listings")[0] == 200), "background copy isn't answering")
-            code, body = http(base + "/api/search", {"q": "nirvana"}, timeout=90)  # Vinted countries take turns
-            self.assertEqual(code, 200)
-            j = json.loads(body)
-            self.assertEqual(j["listings"], [])
+            self.assertTrue(wait_for(lambda: Server_up(base)), "background copy isn't answering")
+            time.sleep(2)
+            db = sqlite3.connect(os.path.join(d, "data/vintage_finder.sqlite"))
+            self.assertEqual(db.execute("select count(*) from runs").fetchone()[0], 0, "searched without being asked")
+            jid = json.loads(http(base + "/api/search", {"q": "nirvana"})[1])["id"]
+            self.assertTrue(wait_for(lambda: json.loads(http(f"{base}/api/job?id={jid}")[1])["done"], 60))
+            j = json.loads(http(f"{base}/api/job?id={jid}")[1])
             self.assertTrue(all("offline" in v["error"] for v in j["sites"].values()), j["sites"])
-            self.assertEqual(http(base + "/api/search", {"q": "  "})[0], 400)
-            # a second start while it runs just reports it and exits cleanly
+            self.assertEqual(db.execute("select count(*) from runs").fetchone()[0], len(j["sites"]))
             r2 = subprocess.run([sys.executable, "-m", "vintage_finder", "--background", "--no-browser", "--port", str(port)],
                                 cwd=d, env=env, capture_output=True, text=True, timeout=60)
             self.assertEqual(r2.returncode, 0)
             self.assertIn("already running", r2.stdout)
             self.assertEqual(http(base + "/api/quit", {})[0], 200)
             self.assertTrue(wait_for(lambda: not Server_up(base), 15), "Quit didn't stop it")
-            self.assertTrue((Path(d) / "data/vintage_finder.sqlite").exists())
         finally:
             try:
                 http(f"http://127.0.0.1:{port}/api/quit", {})
@@ -793,163 +975,62 @@ class Program(unittest.TestCase):
                 pass
             shutil.rmtree(d, ignore_errors=True)
 
-
-class AlwaysOn(unittest.TestCase):
-    """The parts that make it an always-on app: replacing an old copy, notifications, the shared Vinted pace."""
-
-    def test_new_version_replaces_old_copy_and_keeps_its_listings(self):
+    def test_command_line_search_and_test(self):
         import subprocess
-        old_dir, new_dir = tempfile.mkdtemp(), tempfile.mkdtemp()
-        port = free_port()
-        old_store = Store(os.path.join(old_dir, "old.sqlite"))
-        items = [{"site": "depop", "id": f"x{i}", "url": f"https://www.depop.com/products/x{i}/",
-                  "title": f"Vintage 1993 Nirvana tee {i}", "price": 40.0 + i, "image": "https://x/i.jpg"} for i in range(25)]
-        old_store.save(items, query="nirvana", site="depop", old=True)
-        saved_version = server.VERSION
-        server.VERSION = "an-old-version"  # (put back below, once the old copy has been replaced)
-        srv = server.make_server(old_store, port)
-
-        def serve():
-            srv.serve_forever()
-            srv.server_close()
-        t = threading.Thread(target=serve, daemon=True)
-        t.start()
+        d = tempfile.mkdtemp()
         env = dict(os.environ, VF_OFFLINE="1", PYTHONPATH=str(ROOT))
         try:
-            r = subprocess.run([sys.executable, "-m", "vintage_finder", "--background", "--no-browser", "--port", str(port)],
-                               cwd=new_dir, env=env, capture_output=True, text=True, timeout=120)
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertIn("older copy", r.stdout)
-            t.join(15)
-            server.VERSION = saved_version
-            self.assertFalse(t.is_alive(), "the old copy wasn't stopped")
-            new = Store(os.path.join(new_dir, config.DB_PATH))
-            self.assertEqual(new.counts()["total"], 25, "listings found by the old copy were lost")
-            row = new.db.execute("select * from listings where key='depop:x3'").fetchone()
-            self.assertEqual(row["price"], 43.0)
-            self.assertEqual(row["baseline"], 1)
-            info = __import__("vintage_finder.__main__", fromlist=["x"]).running_copy(port)
-            if info is None:  # took the next port because the old socket was slow to close
-                info = __import__("vintage_finder.__main__", fromlist=["x"]).running_copy(port + 1)
-                port += 1
-            self.assertEqual(info["version"], saved_version)
+            for args in (["--test"], ["--search", "sade", "--sites", "depop", "vinted-uk"]):
+                r = subprocess.run([sys.executable, "-m", "vintage_finder", *args], cwd=d, env=env, capture_output=True,
+                                   text=True, timeout=120)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn("offline test mode", r.stdout)
+                self.assertIn("different listings", r.stdout)
         finally:
-            server.VERSION = saved_version
-            for p in (port, port + 1):
-                try:
-                    http(f"http://127.0.0.1:{p}/api/quit", {})
-                except Exception:
-                    pass
-            shutil.rmtree(old_dir, ignore_errors=True)
-            shutil.rmtree(new_dir, ignore_errors=True)
+            shutil.rmtree(d, ignore_errors=True)
 
-    def test_current_copy_detection(self):
-        main = __import__("vintage_finder.__main__", fromlist=["x"])
-        from vintage_finder import VERSION
-        code = str(ROOT / "vintage_finder")
-        self.assertTrue(main.is_current({"version": VERSION, "home": str(ROOT), "code": code}))
-        self.assertFalse(main.is_current({"version": "old", "home": str(ROOT), "code": code}))
-        self.assertFalse(main.is_current({"version": None, "home": None, "code": None}), "pre-versioning copies")
-        gone = tempfile.mkdtemp()
-        shutil.rmtree(gone)
-        self.assertFalse(main.is_current({"version": VERSION, "home": gone, "code": gone + "/vintage_finder"}),
-                         "a copy whose folder was deleted must be replaced")
+    def test_replaces_an_old_background_copy(self):
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from vintage_finder import __main__ as app
+        quit_called = []
 
-    def test_notifications(self):
-        from vintage_finder import notify
-        self.assertIsNone(notify.summary([]))
-        self.assertIsNone(notify.summary([{"title": "Nirvana reprint", "modern": 1, "site": "ebay"}]))
-        title, text = notify.summary([
-            {"title": "Vintage 1992 Nirvana Nevermind tee", "price": 80.0, "site": "depop", "score": 5, "modern": 0},
-            {"title": 'Sade "Love Deluxe" 1992 \\ tour', "price": None, "site": "vinted", "score": 3, "modern": 0},
-            {"title": "2023 reprint", "price": 20, "site": "ebay", "score": 0, "modern": 1}])
-        self.assertEqual(title, "2 new shirts posted")
-        self.assertIn("Nirvana Nevermind", text)
-        self.assertIn("$80", text)
-        self.assertTrue(text.index("Nirvana") < text.index("Sade"), "most vintage first")
-        sent = []
-        st = Store(":memory:")
-        stop = threading.Event()
-        old = config.NOTIFY_EVERY_SECONDS
-        config.NOTIFY_EVERY_SECONDS = 0.3
-        try:
-            t = threading.Thread(target=notify.watch, args=(st, stop, lambda *a: sent.append(a)), daemon=True)
-            t.start()
-            st.save(items := [{"site": "depop", "id": "a", "url": "https://x/a", "title": "Vintage Nirvana 1993 tee"}],
-                    query="q", site="depop")  # first look: already up, no notification
-            time.sleep(0.8)
-            self.assertEqual(sent, [])
-            st.save([{"site": "depop", "id": "b", "url": "https://x/b", "title": "Vintage Nirvana 1993 tee",
-                      "price": 30.0}], query="q", site="depop")
-            self.assertTrue(wait_for(lambda: sent, 5), "no notification for a newly posted shirt")
-            self.assertEqual(sent[0][0], "1 new shirt posted")
-            n = len(sent)
-            time.sleep(0.8)
-            self.assertEqual(len(sent), n, "told twice about the same shirt")
-        finally:
-            stop.set()
-            config.NOTIFY_EVERY_SECONDS = old
-        self.assertFalse(notify.send("t", "x") and sys.platform != "darwin")
+        class Old(BaseHTTPRequestHandler):  # what the always-on version answered
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"listings": [], "version": "old", "home": "/x"}).encode())
 
-    def test_vinted_countries_share_one_pace(self):
-        old = config.VINTED_ANY_GAP_SECONDS
-        config.VINTED_ANY_GAP_SECONDS = 0.25
-        vinted._pace["next"] = 0.0
-        times = []
-        try:
-            def go():
-                vinted._wait_turn()
-                times.append(time.time())
-            ts = [threading.Thread(target=go) for _ in range(6)]
-            [t.start() for t in ts]
-            [t.join() for t in ts]
-        finally:
-            config.VINTED_ANY_GAP_SECONDS = old
-        times.sort()
-        gaps = [b - a for a, b in zip(times, times[1:])]
-        self.assertTrue(all(g >= 0.2 for g in gaps), gaps)
+            def do_POST(self):
+                quit_called.append(self.path)
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"{}")
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
 
-    def test_status_covers_the_last_hour(self):
-        st = Store(":memory:")
-        st.log_run("depop", "q", 0, 0, "Depop said 403 (blocked)")
-        st.db.execute("update runs set at = at - 1800")
-        st.log_run("ebay", "q", 0, 0, "old")
-        st.db.execute("update runs set at = at - 7200 where site = 'ebay'")
-        got = {r["site"]: r for r in st.status()}
-        self.assertIn("depop", got, "a site paused for 30 minutes must still show why")
-        self.assertIn("403", got["depop"]["last_error"])
-        self.assertNotIn("ebay", got)
-
-    def test_everything_view_api(self):
-        st = Store(":memory:")
-        st.save([{"site": "depop", "id": f"o{i}", "url": f"https://x/o{i}", "title": "Vintage Nirvana 1993 tee"}
-                 for i in range(5)], query="q", site="depop")   # already up
-        st.save([{"site": "depop", "id": "n1", "url": "https://x/n1", "title": "Vintage Nirvana 1993 tee"}],
-                query="q", site="depop")                        # newly posted
+            def log_message(self, *a):
+                pass
         port = free_port()
-        srv = server.make_server(st, port)
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        try:
-            base = f"http://127.0.0.1:{port}"
-            new = json.loads(http(base + "/api/listings")[1])
-            every = json.loads(http(base + "/api/listings?old=1")[1])
-            self.assertEqual([r["key"] for r in new["listings"]], ["depop:n1"])
-            self.assertEqual(len(every["listings"]), 6)
-            self.assertEqual(sum(r["baseline"] == 0 for r in every["listings"]), 1)
-            self.assertTrue(every["version"] and every["home"] and every["code"])
-        finally:
-            srv.shutdown()
-            srv.server_close()
+        old = ThreadingHTTPServer(("127.0.0.1", port), Old)
+        threading.Thread(target=old.serve_forever, daemon=True).start()
+        info = app.running_copy(port)
+        self.assertEqual(info["version"], "old")
+        self.assertFalse(app.is_current(info))
+        self.assertTrue(app.take_over(port))
+        old.server_close()
+        self.assertEqual(quit_called, ["/api/quit"])
+        self.assertIsNone(app.running_copy(port))
 
 
-def Server_up(base):
-    try:
-        return http(base + "/api/listings?after=9e12")[0] == 200
-    except Exception:
-        return False
+# ---------------------------------------------------------------- 8. the page itself, in a real browser
+class Page(unittest.TestCase):
+    def test_page_check(self):
+        import subprocess
+        r = subprocess.run([sys.executable, str(ROOT / "tests/page_check.py")], capture_output=True, text=True, timeout=300)
+        if "SKIP" in r.stdout:
+            raise unittest.SkipTest(r.stdout.strip())
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
-# ---------------------------------------------------------------- 9. installer + launcher on a pretend Mac
 class Installer(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -991,7 +1072,7 @@ class Installer(unittest.TestCase):
         self.assertNotEqual(top, "VintageFinder", "the download must not share a name with the installed folder")
         for must in ("Install Vintage Finder.command", "READ ME FIRST.txt", "app/run.command", "app/launch.sh",
                      "app/requirements.txt", "app/vintage_finder/__main__.py", "app/vintage_finder/page.html",
-                     "app/vintage_finder/notify.py", "app/vintage_finder/sources/vinted.py",
+                     "app/vintage_finder/dates.py", "app/vintage_finder/sources/vinted.py", "app/vintage_finder/sources/mercari.py",
                      "app/vintage_finder/search_now.py"):
             self.assertIn(f"{top}/{must}", names)
         self.assertFalse([n for n in names if "__pycache__" in n or n.endswith(".pyc") or "/tests/" in n])
@@ -1002,9 +1083,15 @@ class Installer(unittest.TestCase):
     def test_2_install_update_launch(self):
         import plistlib
         import subprocess
+        # an old always-on install: its start-at-login item gets removed
+        agents = self.home / "Library/LaunchAgents"
+        agents.mkdir(parents=True, exist_ok=True)
+        (agents / "local.vintagefinder.plist").write_text("<plist/>")
         r = self.run_installer()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("Done!", r.stdout)
+        self.assertFalse((agents / "local.vintagefinder.plist").exists(), "the old login item must go")
+        self.assertIn("Removed the old start-at-login item", r.stdout)
         dest = self.home / "VintageFinder"
         for f in ("run.command", "launch.sh", "requirements.txt", "icon.png", "ebay_keys.txt", "vintage_finder/__main__.py"):
             self.assertTrue((dest / f).exists(), f)
@@ -1014,18 +1101,17 @@ class Installer(unittest.TestCase):
         exe = app / "Contents/MacOS" / info["CFBundleExecutable"]
         self.assertTrue(os.access(exe, os.X_OK))
         self.assertIn(str(dest / "launch.sh"), exe.read_text())
-        agent = plistlib.loads((self.home / "Library/LaunchAgents/local.vintagefinder.plist").read_bytes())
-        self.assertEqual(agent["ProgramArguments"], ["/bin/bash", str(dest / "launch.sh"), "--no-browser"])
-        self.assertTrue(agent["RunAtLoad"] and agent["AbandonProcessGroup"])
         self.assertEqual(subprocess.run([str(dest / ".venv/bin/python"), "-c", "import curl_cffi, bs4, requests"]).returncode, 0)
 
         # your data survives an update
         (dest / "data").mkdir(exist_ok=True)
-        (dest / "data/watches.json").write_text('["mudhoney"]')
+        (dest / "data/vintage_finder.sqlite").write_bytes(b"kept")
         (dest / "ebay_keys.txt").write_text("APPID\nCERT\n")
         r = self.run_installer()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual((dest / "data/watches.json").read_text(), '["mudhoney"]')
+        self.assertEqual((dest / "data/vintage_finder.sqlite").read_bytes(), b"kept")
+        (dest / "data/vintage_finder.sqlite").unlink()
+        self.assertFalse(list(agents.glob("*")), "an update doesn't add a login item either")
         self.assertEqual((dest / "ebay_keys.txt").read_text(), "APPID\nCERT\n")
 
         # clicking the app: starts in the background, a second click is fine, Quit stops it

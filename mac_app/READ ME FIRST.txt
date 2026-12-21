@@ -1,38 +1,35 @@
-VINTAGE FINDER: new vintage band shirts from Depop, eBay, Poshmark and Vinted (9 countries), on your Mac
+VINTAGE FINDER: one search box for Vinted (9 countries), Depop, eBay, Poshmark and Mercari (USA), on your Mac
 
-INSTALL (once)
+INSTALL OR UPDATE (same steps both times)
   1. Move this "Vintage Finder Download" folder into your HOME folder (in Finder press Shift+Cmd+H, drag it in).
      Not the Desktop, Documents or Downloads: macOS stops Terminal reading those.
      Never drag it over the "VintageFinder" folder that's already there: that's the installed app and its listings.
   2. Open Terminal (Cmd+Space, type Terminal, press Enter).
   3. Type   bash   and a space, drag "Install Vintage Finder.command" into the Terminal window, press Enter.
-  4. Wait about a minute. When it says Done, Vintage Finder opens by itself, and a Finder window shows the
+  4. Wait about a minute. When it says Done, Vintage Finder opens, and a Finder window shows the
      "Vintage Finder" app: drag it onto your Dock.
-  After that you can delete this download folder. The app lives in your home folder, in VintageFinder, and from
-  now on starts by itself (quietly) whenever you log in.
+  Updating from the old version also stops the old one that kept searching in the background, and removes its
+  start-at-login item.
 
 USE
-  Click Vintage Finder in the Dock. Its window opens in a few seconds (it keeps running quietly in the background).
-  - SEARCH: type anything in the big search box (kurt cobain, nirvana 1993, sade...) and press Enter. It searches
-    Vinted (9 countries), Depop, eBay and Poshmark at once and shows everything with photos.
-  - TABS at the top keep the sites apart: All, Vinted (pick a country), Depop, eBay, Poshmark.
-  - EVERYTHING: the start page shows every listing it has ever found, kept and added to as it runs (search,
-    filter and sort them). "New posts only" switches to just shirts posted since it started watching.
-  - NOTIFICATIONS: a Mac notification pops up when new shirts are posted. Type a search in the Watch box to
-    have it checked on every site every minute or so.
-  - To stop: the Quit button at the top right. Closing the window alone keeps it watching in the background;
-    click the Dock icon to open the window again.
+  Click Vintage Finder in the Dock. NOTHING RUNS UNTIL YOU SEARCH: it only goes to the sites when you press Search.
+  - SEARCH: type anything (kurt cobain, nirvana 1993, sade tour...) and press Enter. Every site is searched at once
+    and results appear as each site answers, with photos. The coloured names under the search box show each site's
+    progress; a red one had a problem (hover over it to see what).
+  - QUICK / DEEP / EVERYTHING: how many result pages to read on each site. Deep and Everything take a minute or
+    two but find far more (thousands for a band name).
+  - ALL-TIME LISTS: every search keeps everything it has ever found. Run it again later and only listings POSTED
+    since your last run get a NEW badge. Old listings it digs up are not marked new.
+  - "Posted 3h ago" comes from the site itself. A "~" means it's worked out from the listing number (Vinted,
+    Depop), so it's close but not exact. Mercari shows when the listing was last changed.
+  - SORT: newest posted, price low to high, price high to low. Filter by site, Vinted country, price and words.
+  - YOUR SEARCHES (left): click one to see its saved results instantly, without searching.
+  - QUIT (top right) stops it completely.
 
-IF SOMETHING GOES WRONG
-  - The status line at the top of the page says which sites are working and why one isn't (e.g. "said 403").
-    A blocked site is paused automatically for a few minutes and then tried again.
-  - If it can't start, a pop-up says why. The details are in log.txt in the VintageFinder folder in your home
-    folder: send that file to Claude. To watch it work in a Terminal window instead, open run.command there.
-  - To update: run the installer from a new download the same way. Your listings are kept, and an older copy
-    that's still running is replaced automatically.
-  - To stop it starting at login: delete local.vintagefinder.plist from the LaunchAgents folder inside
-    Library in your home folder (Finder: Go > Go to Folder, type ~/Library/LaunchAgents).
+IF A SITE ISN'T WORKING
+  Press "Test sites". It tries one small search on every site and says exactly what each one sent back. When a
+  site fails, what it sent is saved in VintageFinder/data/debug/ (one file per site): send those files to Claude.
 
-EBAY (optional)
-  Free eBay developer keys make eBay use its official, allowed search: see ebay_keys.txt in the VintageFinder
-  folder in your home folder.
+EBAY
+  eBay blocks its search page more than the others. Free eBay developer keys fix that completely: see
+  ebay_keys.txt in the VintageFinder folder in your home folder (5 minutes at developer.ebay.com).

@@ -3,7 +3,7 @@
 cd "$(dirname "$0")" || exit 1
 printf '\033]0;Vintage Finder\007'
 
-ok() { [ -x .venv/bin/python ] && .venv/bin/python -c "import vintage_finder.poller, bs4, requests" 2>/dev/null; }
+ok() { [ -x .venv/bin/python ] && .venv/bin/python -c "import vintage_finder.search_now, bs4, requests" 2>/dev/null; }
 if ! ok; then
   echo "Setting Vintage Finder up again (about a minute)..."
   PY=""

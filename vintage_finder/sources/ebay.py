@@ -93,13 +93,53 @@ def parse(page: str) -> list[dict]:
     return out
 
 
+def parse_rss(xml: str) -> list[dict]:
+    """eBay's search feed (&_rss=1): <item><title><link><pubDate><description with the photo and price>."""
+    from email.utils import parsedate_to_datetime
+    out, seen = [], set()
+    for block in re.findall(r"<item>(.*?)</item>", xml or "", re.S):
+        get = lambda tag: html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", (re.search(
+            rf"<{tag}>(.*?)</{tag}>", block, re.S) or [None, ""])[1])).strip()
+        link = get("link")
+        m = re.search(r"/itm/(?:[^/?]+/)?(\d{9,})", link)
+        if not m or m.group(1) in seen:
+            continue
+        seen.add(m.group(1))
+        desc = get("description")
+        price = re.search(r"\$([\d,]+\.\d\d)", desc)
+        img = re.search(r'<img[^>]+src=["\']([^"\']+)', desc)
+        try:
+            when = parsedate_to_datetime(get("pubDate")).isoformat()
+        except (TypeError, ValueError):
+            when = None
+        out.append({"site": "ebay", "id": m.group(1), "url": f"https://www.ebay.com/itm/{m.group(1)}",
+                    "title": get("title"), "price": float(price.group(1).replace(",", "")) if price else None,
+                    "was": None, "brand": "", "size": "", "image": img.group(1) if img else "", "listed_at": when})
+    return out
+
+
 def search(q, s, page=1):
     if keys():
         return _api_search(q, s, page)
     more = f"&_pgn={page}" if page > 1 else ""
-    r = s.get(f"https://www.ebay.com/sch/i.html?_nkw={quote(q)}&_sop=10&_ipg=240{more}", headers=HEADERS, timeout=30)
-    SiteError.check(r, "eBay")
-    items = parse(r.text)
-    if not items:
+    base = f"https://www.ebay.com/sch/i.html?_nkw={quote(q)}&_sop=10&_ipg=240{more}"
+    problem = None
+    try:
+        r = s.get(base, headers=HEADERS, timeout=25)
+        SiteError.check(r, "eBay")
+        items = parse(r.text)
+        if items:
+            return items
         SiteError.check_page(r.text, "eBay", "/itm/")
-    return items
+        return []  # a real empty search
+    except SiteError as e:
+        if not e.blocked:
+            raise
+        problem = e
+    # The search page was blocked: eBay's search feed is a lighter page that's often still allowed
+    r = s.get(base + "&_rss=1", headers=HEADERS, timeout=25)
+    if getattr(r, "status_code", 0) == 200:
+        items = parse_rss(r.text)
+        if items or "<rss" in r.text[:500]:
+            return items
+    raise SiteError(f"{problem} (free eBay keys in ebay_keys.txt fix this)", blocked=True)

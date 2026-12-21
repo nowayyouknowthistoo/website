@@ -1,7 +1,9 @@
 """Vinted newest listings, read from each country's normal search page.
 
-Vinted closed its old results API (/api/v2/catalog/items now answers "page doesn't exist"), so this reads the
-same search page a browser shows. Each country site runs as its own site loop ("vinted-uk", "vinted-de", ...).
+Reads the same search page a browser shows. If a country only sends a bot check instead, it tries Vinted's
+results API with the visitor cookie from the homepage (that also gives each photo's upload time). Each country
+site is its own source ("vinted-uk", "vinted-de", ...); listing numbers are shared, so the same listing found on
+two country sites counts once.
 """
 
 import html
@@ -52,18 +54,19 @@ def _from_alt(alt):
             fields.get("size", ""), price)
 
 
-def _item(base, iid, title, brand, cond, size, amount, cur, image, path):
+def _item(base, iid, title, brand, cond, size, amount, cur, image, path, loop="vinted"):
     path = (path or f"/items/{iid}").split("?")[0]
     usd = round(amount / PER_USD[cur], 2) if amount is not None and cur in PER_USD else None
-    return {"site": "vinted", "id": str(iid), "url": path if path.startswith("http") else base + path,
+    return {"site": loop, "id": str(iid), "local_price": amount, "currency": cur, "url": path if path.startswith("http") else base + path,
             "title": title, "price": usd, "was": None, "brand": brand, "size": size, "image": image,
             "desc": cond}
 
 
-def parse(page, domain="com", cur="USD"):
+def parse(page, domain="com", cur="USD", loop=None):
     """Listings on a Vinted search page. Reads the photo tags whatever order their parts are in, and falls
     back to the listing data Vinted embeds in the page for its own scripts."""
     base = f"https://www.vinted.{domain}"
+    loop = loop or next((k for k, v in COUNTRIES.items() if v[0] == domain), "vinted")
     out, seen, links = [], set(), {}
     for tag in re.findall(r"<a\b[^>]*product-item-id-\d+--overlay-link[^>]*>", page):
         links[re.search(r"product-item-id-(\d+)--", tag).group(1)] = _attr(tag, "href")
@@ -74,7 +77,7 @@ def parse(page, domain="com", cur="USD"):
             continue
         seen.add(iid)
         title, brand, cond, size, amount = _from_alt(alt)
-        out.append(_item(base, iid, title, brand, cond, size, amount, cur, _attr(tag, "src"), links.get(iid)))
+        out.append(_item(base, iid, title, brand, cond, size, amount, cur, _attr(tag, "src"), links.get(iid), loop))
     if out:
         return out
     once = re.sub(r'\\(["\\/])', r"\1", page)  # the same data with one layer of script escaping removed
@@ -99,7 +102,10 @@ def parse(page, domain="com", cur="USD"):
             out.append(_item(base, iid, title, grab(r'"brand_title":\s*"([^"]*)"'), grab(r'"status":\s*"([^"]*)"'),
                              grab(r'"size_title":\s*"([^"]*)"'), float(amt.group(1)), amt.group(2),
                              grab(r'"url":\s*"(https://images[^"]+)"'),
-                             grab(r'"url":\s*"(https://www\.vinted\.[^"]+/items/[^"]+)"') or None))
+                             grab(r'"url":\s*"(https://www\.vinted\.[^"]+/items/[^"]+)"') or None, loop))
+            ts = re.search(r'"timestamp":\s*(\d{10})', chunk)
+            if ts:
+                out[-1]["photo_at"] = float(ts.group(1))
     return out
 
 
@@ -124,20 +130,78 @@ def _wait_turn():
         time.sleep(start - now)
 
 
+def api_url(q, domain="com", cur="USD", page=1):
+    params = [("search_text", q), ("catalog_ids", ",".join(CLOTHES)), ("order", "newest_first"), ("page", page),
+              ("per_page", 96), ("currency", cur)]
+    return f"https://www.vinted.{domain}/api/v2/catalog/items?" + urlencode(params)
+
+
+def parse_api(j, domain="com", cur="USD", loop=None):
+    """Vinted's results API: {"items": [{"id", "title", "price": {"amount", "currency_code"}, "photo": {...}}]}"""
+    base = f"https://www.vinted.{domain}"
+    loop = loop or next((k for k, v in COUNTRIES.items() if v[0] == domain), "vinted")
+    out = []
+    for it in (j or {}).get("items") or []:
+        if not isinstance(it, dict) or not it.get("id"):
+            continue
+        pr = it.get("price")
+        amount, c = None, cur
+        if isinstance(pr, dict):
+            amount, c = pr.get("amount"), pr.get("currency_code") or cur
+        elif pr is not None:
+            amount, c = pr, it.get("currency") or cur
+        try:
+            amount = float(amount) if amount is not None else None
+        except (TypeError, ValueError):
+            amount = None
+        photo = it.get("photo") or {}
+        row = _item(base, it["id"], str(it.get("title") or ""), str(it.get("brand_title") or ""),
+                    str(it.get("status") or ""), str(it.get("size_title") or ""), amount, c,
+                    photo.get("url") or "", it.get("url") or it.get("path"), loop)
+        ts = (photo.get("high_resolution") or {}).get("timestamp")
+        if isinstance(ts, (int, float)):
+            row["photo_at"] = float(ts)
+        out.append(row)
+    return out
+
+
 def search(q, s, loop="vinted-us", page=1):
     domain, _, cur = COUNTRIES[loop]
     if not getattr(s, "_vinted_ready", False):  # visit the homepage once per session for Vinted's visitor cookie
         _wait_turn()
-        r = s.get(f"https://www.vinted.{domain}/", headers=HEADERS, timeout=30)
+        r = s.get(f"https://www.vinted.{domain}/", headers=HEADERS, timeout=25)
         SiteError.check(r, f"Vinted {domain}")
         try:
             s._vinted_ready = True
         except AttributeError:
             pass
     _wait_turn()
-    r = s.get(search_url(q, domain, cur, page), headers=HEADERS, timeout=30)
-    SiteError.check(r, f"Vinted {domain}")
-    items = parse(r.text, domain, cur)
-    if not items:
+    r = s.get(search_url(q, domain, cur, page), headers=HEADERS, timeout=25)
+    problem = None
+    try:
+        SiteError.check(r, f"Vinted {domain}")
+        items = parse(r.text, domain, cur, loop)
+        if items:
+            return items
         SiteError.check_page(r.text, f"Vinted {domain}", "product-item-id")
-    return items
+        if "product-item-id" in r.text:
+            return []  # a real empty search
+    except SiteError as e:
+        if not e.blocked:
+            raise
+        problem = e
+    # The page was a bot check (or empty for no clear reason): try the results API before giving up
+    _wait_turn()
+    try:
+        r2 = s.get(api_url(q, domain, cur, page), headers={**HEADERS, "Accept": "application/json"}, timeout=25)
+        if getattr(r2, "status_code", 200) == 200:
+            items = parse_api(r2.json(), domain, cur, loop)
+            if items or not problem:
+                return items
+    except (ValueError, AttributeError):
+        pass
+    except SiteError:
+        pass
+    if problem:
+        raise problem
+    return []

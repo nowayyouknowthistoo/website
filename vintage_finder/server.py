@@ -1,24 +1,25 @@
-"""Local web page: http://localhost:<PORT>/ shows the listings.
+"""Local web page: http://localhost:<PORT>/
 
-  GET  /api/listings[?after=<unix time>][&old=1]   newly posted listings (only newer ones with after;
-                                                   old=1: everything kept, including what was already up),
-                                                   status, watches, and which copy of the app this is
-  POST /api/watch    {"add": "..."} or {"remove": "..."}   change the Watch list
-  POST /api/search   {"q": "..."}   search every site right now, return everything found
-  POST /api/quit     stop the app
+  GET  /api/hello                    which copy of the app this is
+  POST /api/search {"q", "depth", "sites"}   start a search on every site -> {"id"}
+  GET  /api/job?id=..&from=n         a running search: rows found since row n, each site's progress, done
+  GET  /api/results?q=..             everything that search has ever found (all time)
+  GET  /api/searches                 your past searches
+  GET  /api/everything               every listing saved
+  POST /api/forget {"q"}             remove a past search
+  POST /api/test                     try one small search on every site, saving what each sent (data/debug)
+  POST /api/quit                     stop the app
 """
 
 import json
+import os
 import threading
-import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-import os
-
 from . import VERSION, config, search_now
-from .poller import load_watches, save_watches
+from .sources import FLAG, LABELS
 
 PAGE = (Path(__file__).parent / "page.html").read_text()
 
@@ -26,80 +27,91 @@ PAGE = (Path(__file__).parent / "page.html").read_text()
 def make_server(store, port):
     """Binds the page's server (raises OSError if the port is taken)."""
     class Handler(BaseHTTPRequestHandler):
-        def reply(self, body, ctype="application/json"):
-            self.send_response(200)
+        def reply(self, body, ctype="application/json", code=200):
+            if not isinstance(body, bytes):
+                body = json.dumps(body).encode()
+            self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
 
         def do_GET(self):
+            self._safe(self._get)
+
+        def do_POST(self):
+            self._safe(self._post)
+
+        def _safe(self, fn):
             try:
-                self._get()
+                fn()
             except (BrokenPipeError, ConnectionResetError):
                 pass
             except Exception as e:  # never let one bad request take the page down
-                self.send_error(500, str(e)[:200])
+                try:
+                    self.send_error(500, str(e)[:200])
+                except Exception:
+                    pass
 
         def _get(self):
             u = urlparse(self.path)
-            if u.path == "/api/listings":
-                qs = parse_qs(u.query)
-                try:
-                    after = float((qs.get("after") or ["0"])[0] or 0)
-                except ValueError:
-                    after = 0.0
-                old = (qs.get("old") or ["0"])[0] == "1"
-                rows = (store.listings(since_days=config.EVERYTHING_DAYS, limit=config.EVERYTHING_LIMIT, after=after,
-                                       include_old=True) if old else store.listings(after=after))
-                self.reply(json.dumps({"listings": rows, "status": store.status(), "counts": store.counts(),
-                                       "watches": load_watches(), "now": time.time(),
-                                       "version": VERSION, "home": os.getcwd(),
-                                       "code": str(Path(__file__).resolve().parent)}).encode())
-            elif u.path in ("/", "/index.html"):
+            qs = {k: v[0] for k, v in parse_qs(u.query).items()}
+            if u.path in ("/", "/index.html"):
                 self.reply(PAGE.encode(), "text/html; charset=utf-8")
+            elif u.path == "/api/hello":
+                self.reply({"app": "vintage_finder", "version": VERSION, "home": os.getcwd(),
+                            "code": str(Path(__file__).resolve().parent), "sites": search_now.sites_for(),
+                            "labels": LABELS, "flags": FLAG, "counts": store.counts(),
+                            "suggest": list(config.SEARCHES)})
+            elif u.path == "/api/job":
+                job = search_now.JOBS.get(qs.get("id", ""))
+                if not job:
+                    self.reply({"error": "no such search"}, code=404)
+                    return
+                try:
+                    start = max(0, int(qs.get("from") or 0))
+                except ValueError:
+                    start = 0
+                self.reply(job.snapshot(start))
+            elif u.path == "/api/results":
+                self.reply(store.results(qs.get("q", "")))
+            elif u.path == "/api/searches":
+                self.reply({"searches": store.searches()})
+            elif u.path == "/api/everything":
+                self.reply({"listings": store.everything()})
             else:
                 self.send_error(404)
 
-        def do_POST(self):
-            try:
-                self._post()
-            except (BrokenPipeError, ConnectionResetError):
-                pass
-            except Exception as e:
-                self.send_error(500, str(e)[:200])
-
         def _post(self):
             path = urlparse(self.path).path
-            if path not in ("/api/watch", "/api/search", "/api/quit"):
+            if path not in ("/api/search", "/api/forget", "/api/test", "/api/quit"):
                 self.send_error(404)
                 return
             try:
-                req = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 10000)) or b"{}")
+                req = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 20000)) or b"{}")
                 if not isinstance(req, dict):
                     raise ValueError
             except ValueError:
                 self.send_error(400)
                 return
             if path == "/api/quit":
-                self.reply(b'{"ok": true}')
+                self.reply({"ok": True})
                 threading.Thread(target=self.server.shutdown, daemon=True).start()
-                return
-            if path == "/api/search":
+            elif path == "/api/test":
+                job = search_now.start(str(req.get("q") or "nirvana shirt"), store, test=True)
+                self.reply({"id": job.id})
+            elif path == "/api/forget":
+                store.forget(str(req.get("q") or ""))
+                self.reply({"ok": True})
+            else:
                 q = " ".join(str(req.get("q") or "").split())
                 if not q:
                     self.send_error(400)
                     return
-                self.reply(json.dumps(search_now.search(q, store)).encode())
-                return
-            watches = load_watches()
-            add, remove = str(req.get("add") or "").strip()[:80], str(req.get("remove") or "").strip()
-            if add and add.lower() not in (w.lower() for w in watches):
-                watches.insert(0, add)
-            if remove:
-                watches = [w for w in watches if w.lower() != remove.lower()]
-            save_watches(watches)
-            self.reply(json.dumps({"watches": watches}).encode())
+                sites = req.get("sites") if isinstance(req.get("sites"), list) else None
+                job = search_now.start(q, store, [str(s) for s in sites] if sites else None,
+                                       str(req.get("depth") or "quick"))
+                self.reply({"id": job.id})
 
         def log_message(self, *a):
             pass
@@ -107,7 +119,3 @@ def make_server(store, port):
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     srv.daemon_threads = True
     return srv
-
-
-def serve(store, port):
-    make_server(store, port).serve_forever()
