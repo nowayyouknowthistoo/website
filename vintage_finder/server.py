@@ -62,7 +62,7 @@ def make_server(store, port):
                 self.reply({"app": "vintage_finder", "version": VERSION, "home": os.getcwd(),
                             "code": str(Path(__file__).resolve().parent), "sites": search_now.sites_for(),
                             "labels": LABELS, "flags": FLAG, "counts": store.counts(),
-                            "suggest": list(config.SEARCHES)})
+                            "suggest": list(dict.fromkeys(getattr(config, "IDEAS", []) or list(config.SEARCHES)))})
             elif u.path == "/api/job":
                 job = search_now.JOBS.get(qs.get("id", ""))
                 if not job:

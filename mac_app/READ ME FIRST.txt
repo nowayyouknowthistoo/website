@@ -16,15 +16,24 @@ USE
   - SEARCH: type anything (kurt cobain, nirvana 1993, sade tour...) and press Enter. Every site is searched at once
     and results appear as each site answers, with photos. The coloured names under the search box show each site's
     progress; a red one had a problem (hover over it to see what).
-  - QUICK / DEEP / EVERYTHING: how many result pages to read on each site. Deep and Everything take a minute or
-    two but find far more (thousands for a band name).
+  - EVERYTHING / DEEP / QUICK: Everything (the default) keeps reading pages on every site until it runs out,
+    so a band name can bring in tens of thousands of listings; they pour in while it works (a few minutes for a
+    big band). Quick reads just the newest page or two, for checking what's new.
   - ALL-TIME LISTS: every search keeps everything it has ever found. Run it again later and only listings POSTED
     since your last run get a NEW badge. Old listings it digs up are not marked new.
   - "Posted 3h ago" comes from the site itself. A "~" means it's worked out from the listing number (Vinted,
     Depop), so it's close but not exact. Mercari shows when the listing was last changed.
   - SORT: newest posted, price low to high, price high to low. Filter by site, Vinted country, price and words.
   - YOUR SEARCHES (left): click one to see its saved results instantly, without searching.
+  - IDEAS (left) lists every band we've searched; the search box also suggests them as you type.
   - QUIT (top right) stops it completely.
+
+BLOCKED SITES AND CHROME
+  When a site blocks the quick way (its "checking your browser" page), Vintage Finder opens that site's pages in
+  a real Chrome instead, minimized in the Dock, and keeps doing that for that site for 3 days. A Chrome window
+  may flash up while it gets past a site's check; leave it, it closes its own pages. On the page, a site name
+  with "(Chrome)" went through Chrome. It uses your Google Chrome; without it, the installer gets a copy just
+  for Vintage Finder.
 
 IF A SITE ISN'T WORKING
   Press "Test sites". It tries one small search on every site and says exactly what each one sent back. When a

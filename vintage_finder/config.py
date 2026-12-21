@@ -53,15 +53,51 @@ VINTED = ["us", "uk", "de", "cz", "dk", "ie", "pt", "gr", "au"]
 PAGES = {
     "quick":  {"vinted": 2, "ebay": 1, "poshmark": 2, "depop": 2, "mercari": 1},
     "deep":   {"vinted": 6, "ebay": 3, "poshmark": 6, "depop": 6, "mercari": 3},
-    "max":    {"vinted": 15, "ebay": 5, "poshmark": 12, "depop": 12, "mercari": 6},
+    "max":    {"vinted": 100, "ebay": 50, "poshmark": 200, "depop": 300, "mercari": 60},  # until the site runs out
 }
 STOP_AT_KNOWN = True      # on a repeat search, stop paging a site once a page holds nothing new to you
 PAGE_GAP_SECONDS = 1.5    # pause between pages of the same site
 VINTED_ANY_GAP_SECONDS = 1.0  # all Vinted countries together make at most one request this often
                               # (they share one block list: going faster gets "429 too many requests")
 RETRY_AFTER_SECONDS = 6   # a site said "too many requests": wait this long and try that page once more
-SEARCH_SECONDS = 240      # give up on whatever is still loading after this
+SEARCH_SECONDS = {"quick": 240, "deep": 900, "max": 3600}  # give up on whatever is still loading after this
 NEW_FIRST_TIME_HOURS = 48  # the first time you search something, listings posted this recently count as new
 PORT = 8765
 DB_PATH = "data/vintage_finder.sqlite"
 DEBUG_DIR = "data/debug"  # "Test sites" saves what each site sent here
+
+# When a site blocks the quick way, its pages are loaded in a real Chrome instead (minimized, own profile).
+BROWSER = "auto"          # "auto": only for sites that block; "always": every site; "never": don't use Chrome
+BROWSER_HEADLESS = False  # True hides the window completely, but sites spot that more often
+BROWSER_MINIMIZED = True
+BROWSER_TABS = 4          # pages loading in Chrome at the same time
+BROWSER_CHECK_SECONDS = 25  # how long to give a site's "checking your browser" page to pass
+BROWSER_PROFILE = "data/chrome-profile"
+CHROME_SITES_PATH = "data/chrome_sites.json"  # sites that blocked recently go straight to Chrome ...
+CHROME_DAYS = 3                                # ... for this many days, then the quick way is tried again
+
+# The "Ideas" list on the page (and the search box's suggestions): every band and artist searched so far
+IDEAS = [
+    "Nirvana", "Kurt Cobain", "Nirvana Nevermind", "Nirvana In Utero", "Nirvana Smiley", "Nirvana Bleach",
+    "Nirvana Incesticide", "Kurt Cobain memorial", "Red Hot Chili Peppers", "Flea", "Sub Pop", "Smashing Pumpkins",
+    "Soundgarden", "Pearl Jam", "Alice in Chains", "Mudhoney", "Melvins", "Screaming Trees", "Green River",
+    "Mother Love Bone", "Temple of the Dog", "Mad Season", "TAD", "Dickless", "Babes in Toyland", "Hole",
+    "Courtney Love", "L7", "Foo Fighters", "Stone Temple Pilots", "Silverchair", "Bush", "Candlebox", "Toadies",
+    "Local H", "Veruca Salt", "The Breeders", "Pixies", "Belly", "Sonic Youth", "Dinosaur Jr", "Sebadoh", "Pavement",
+    "Built to Spill", "Modest Mouse", "The Lemonheads", "Teenage Fanclub", "Afghan Whigs", "Urge Overkill",
+    "Jesus Lizard", "Butthole Surfers", "Meat Puppets", "Helmet", "Fugazi", "Bikini Kill", "Lollapalooza",
+    "Jane's Addiction", "Rage Against the Machine", "Faith No More", "Primus", "Fishbone", "Tool", "Ministry",
+    "Nine Inch Nails", "Marilyn Manson", "White Zombie", "Rob Zombie", "Danzig", "Misfits", "Type O Negative",
+    "Pantera", "Sepultura", "Slayer", "Megadeth", "Metallica", "Venom", "Korn", "Deftones", "Slipknot", "Sublime",
+    "The Offspring", "Green Day", "Weezer", "Beck", "Garbage", "Alanis Morissette", "Sade", "Sinead O'Connor",
+    "The Sundays", "The Cranberries", "Cocteau Twins", "Mazzy Star", "Everything But the Girl", "Portishead",
+    "Massive Attack", "PJ Harvey", "Bjork", "Sugarcubes", "Tori Amos", "Elastica", "Lush", "Ride", "Slowdive",
+    "My Bloody Valentine", "Catherine Wheel", "Swervedriver", "Chapterhouse", "Pale Saints", "Spacemen 3",
+    "Spiritualized", "Jesus and Mary Chain", "Red House Painters", "Mercury Rev", "The Flaming Lips", "Grandaddy",
+    "Neutral Milk Hotel", "Olivia Tremor Control", "Apples in Stereo", "Oasis", "The Verve", "Radiohead", "Blur",
+    "The Cure", "The Smiths", "Morrissey", "Siouxsie and the Banshees", "Bauhaus", "Psychic TV", "Patti Smith",
+    "Velvet Underground", "Lou Reed", "Andy Warhol", "Keith Haring", "Frank Kozik", "Ralph Steadman",
+    "Fear and Loathing", "Hunter S Thompson", "Sex Pistols", "Dead Kennedys", "Black Flag", "Pink Floyd",
+    "Grateful Dead", "Madonna", "Warren Zevon", "Wu-Tang", "GZA", "Wu Wear", "Dr Dre", "Tupac", "Biggie",
+    "Snoop Dogg", "Freaknik", "The Strokes", "Crystal Castles", "Animal Collective",
+]

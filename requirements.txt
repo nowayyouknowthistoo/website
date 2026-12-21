@@ -1,3 +1,4 @@
 beautifulsoup4>=4.12
 requests>=2.31
 curl_cffi>=0.7    # makes requests look like real Chrome so Depop doesn't block them
+playwright>=1.48     # opens sites in a real Chrome when they block the quick way

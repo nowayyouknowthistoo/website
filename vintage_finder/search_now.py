@@ -5,15 +5,46 @@ the others. Everything found is saved, so each search builds up an all-time list
 """
 
 import itertools
+import json
 import threading
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import config, dates
+from . import browser, config, dates
 from .net import SiteError, session
 from .sources import LABELS, SOURCES
+from .sources.ebay import keys as ebay_keys
+
+
+def _chrome_sites():
+    """Sites that blocked the quick way recently, so they go straight to Chrome: {site: when}."""
+    try:
+        got = json.loads(Path(config.CHROME_SITES_PATH).read_text())
+        return {k: v for k, v in got.items() if isinstance(v, (int, float)) and time.time() - v < config.CHROME_DAYS * 86400}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def _remember_chrome(site):
+    got = _chrome_sites()
+    got[site] = time.time()
+    try:
+        Path(config.CHROME_SITES_PATH).parent.mkdir(parents=True, exist_ok=True)
+        Path(config.CHROME_SITES_PATH).write_text(json.dumps(got))
+    except OSError:
+        pass
+
+
+def chrome_allowed(site):
+    if config.BROWSER == "never" or not browser.available():
+        return False
+    return not (site == "ebay" and ebay_keys())  # with keys eBay uses its official API
+
+
+def use_chrome_first(site):
+    return chrome_allowed(site) and (config.BROWSER == "always" or site in _chrome_sites())
 
 _sessions, _locks = {}, {}
 _guard = threading.Lock()
@@ -118,6 +149,9 @@ def _run_site(job, site, deadline):
         pages = 1 if job.test else config.PAGES.get(job.depth, config.PAGES["quick"]).get(fam, 1)
         mark = job.ctx["marks"].get(site)
         state, seen_ids, rec = {}, set(), None
+        chrome = use_chrome_first(site)
+        if chrome:
+            st["via"] = "Chrome"
         for page in range(1, pages + 1):
             if page > 1:
                 if time.time() + config.PAGE_GAP_SECONDS + 20 > deadline:
@@ -125,22 +159,40 @@ def _run_site(job, site, deadline):
                     break
                 time.sleep(config.PAGE_GAP_SECONDS)
             st["state"] = f"page {page}"
-            s = _sessions.get(site) or session()
-            _sessions[site] = s
-            rec = Recorder(s)
-            try:
-                got = _fetch(site, q=job.q, s=rec, page=page, state=state)
-            except SiteError as e:
-                if e.blocked:
-                    _sessions.pop(site, None)  # a fresh connection next time
-                st["error"] = str(e) if page == 1 else f"stopped at page {page}: {e}"
-                st["debug"] = save_debug(site, rec, str(e))
-                break
-            except Exception as e:
-                _sessions.pop(site, None)
-                msg = f"{type(e).__name__}: {str(e)[:160]}"
-                st["error"] = msg if page == 1 else f"stopped at page {page}: {msg}"
-                st["debug"] = save_debug(site, rec, msg + "\n" + traceback.format_exc()[-1500:])
+            got, failed = None, None
+            for attempt in ("quick", "chrome"):
+                if attempt == "quick" and chrome:
+                    continue
+                if attempt == "chrome" and not chrome:
+                    break
+                if attempt == "quick":
+                    s = _sessions.get(site) or session()
+                    _sessions[site] = s
+                else:
+                    s = browser.BrowserSession()
+                rec = Recorder(s)
+                try:
+                    got = _fetch(site, q=job.q, s=rec, page=page, state=state)
+                    failed = None
+                    break
+                except SiteError as e:
+                    if e.blocked:
+                        _sessions.pop(site, None)  # a fresh connection next time
+                    failed = (str(e), str(e))
+                    if attempt == "quick" and e.blocked and chrome_allowed(site):
+                        chrome = True  # blocked: load this site's pages in Chrome from now on
+                        st["via"] = "Chrome"
+                        _remember_chrome(site)
+                        continue
+                    break
+                except Exception as e:
+                    _sessions.pop(site, None)
+                    msg = f"{type(e).__name__}: {str(e)[:160]}"
+                    failed = (msg, msg + "\n" + traceback.format_exc()[-1500:])
+                    break
+            if failed:
+                st["error"] = failed[0] if page == 1 else f"stopped at page {page}: {failed[0]}"
+                st["debug"] = save_debug(site, rec, failed[1])
                 break
             fresh = [it for it in got if it.get("id") and it["id"] not in seen_ids]
             seen_ids.update(it["id"] for it in fresh)
@@ -176,7 +228,8 @@ def start(q, store=None, sites=None, depth="quick", test=False):
     JOBS[job.id] = job
     for old in [k for k, j in JOBS.items() if j.done and time.time() - j.started > 3600]:
         JOBS.pop(old, None)
-    deadline = job.started + config.SEARCH_SECONDS
+    secs = config.SEARCH_SECONDS
+    deadline = job.started + (secs.get(depth, 240) if isinstance(secs, dict) else secs)
 
     def run():
         futures = [POOL.submit(_run_site, job, site, deadline) for site in job.sites]
@@ -199,7 +252,8 @@ def start(q, store=None, sites=None, depth="quick", test=False):
 def search(q, store=None, sites=None, depth="quick", timeout=None):
     """Run a search to the end and return its snapshot (for the command line and tests)."""
     job = start(q, store, sites, depth)
-    end = time.time() + (timeout or config.SEARCH_SECONDS + 10)
+    secs = config.SEARCH_SECONDS
+    end = time.time() + (timeout or (secs.get(depth, 240) if isinstance(secs, dict) else secs) + 10)
     while not job.done and time.time() < end:
         time.sleep(0.05)
     return job.snapshot()

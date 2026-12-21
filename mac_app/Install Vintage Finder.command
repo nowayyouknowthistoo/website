@@ -65,6 +65,19 @@ if ! "$DEST/.venv/bin/python" -m pip install --disable-pip-version-check -q -r "
     fail "Couldn't download the add-ons. Check the internet connection and run this again."
   say "  Warning: the curl_cffi add-on didn't install, so Vinted and Depop may block searches."
 fi
+# Chrome: sites that block the quick way are opened in a real Chrome. Uses your Google Chrome (or Edge);
+# without either, downloads Chrome for Testing for the app's own use (about 150 MB, first time only).
+if ! "$DEST/.venv/bin/python" -c "import playwright" 2>/dev/null; then
+  "$DEST/.venv/bin/python" -m pip install --disable-pip-version-check -q playwright ||
+    say "  Warning: the Chrome helper didn't install, so sites that block the quick way will stay blocked."
+fi
+if [ -z "$VF_SKIP_CHROME" ] && "$DEST/.venv/bin/python" -c "import playwright" 2>/dev/null &&
+   [ ! -d "/Applications/Google Chrome.app" ] && [ ! -d "$HOME/Applications/Google Chrome.app" ] &&
+   [ ! -d "/Applications/Microsoft Edge.app" ]; then
+  say "  Google Chrome isn't installed: getting a copy just for Vintage Finder (about 150 MB)..."
+  "$DEST/.venv/bin/python" -m playwright install chromium >/dev/null 2>&1 ||
+    say "  Warning: couldn't get Chrome. Install Google Chrome from google.com/chrome, then run this again."
+fi
 "$DEST/.venv/bin/python" -c "import sys; sys.path.insert(0, '$DEST'); import vintage_finder.search_now, vintage_finder.server" ||
   fail "The app didn't start a self-check. Copy the error above to Claude."
 

@@ -37,6 +37,7 @@ from vintage_finder.store import Store  # noqa: E402
 SEED = int(os.environ.get("VF_SEED", "1"))
 config.VINTED_ANY_GAP_SECONDS = 0  # the shared Vinted pace has its own test; elsewhere it would only slow tests down
 config.PAGE_GAP_SECONDS = 0
+config.BROWSER = "never"  # Chrome has its own tests (ChromeMode); elsewhere a block must stay a block
 config.RETRY_AFTER_SECONDS = 0.01
 FIX = ROOT / "tests/fixtures"
 
@@ -941,6 +942,116 @@ class ChaosRun(unittest.TestCase):
         self.assertTrue(all(g >= 0.18 for g in gaps), gaps)
 
 
+# ---------------------------------------------------------------- 6b. blocked sites go through a real Chrome
+CHROME_BIN = os.environ.get("VF_CHROME") or next(iter(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux64/chrome")), "")
+
+
+class ChromeMode(unittest.TestCase):
+    """A local pretend site: its pages answer 403 with a "Just a moment" check that passes itself after a second
+    (like Cloudflare's), unless the visitor already passed it; it also has a JSON feed."""
+
+    @classmethod
+    def setUpClass(cls):
+        from vintage_finder import browser
+        if not browser.available() or not CHROME_BIN:
+            raise unittest.SkipTest("Playwright for Python or a Chrome to drive isn't installed here")
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        cls.vinted = (FIX / "vinted.html").read_text().split("\n", 1)[1]
+
+        class Site(BaseHTTPRequestHandler):
+            def do_GET(self):
+                passed = "passed=1" in (self.headers.get("Cookie") or "")
+                if self.path.startswith("/feed"):
+                    body, code, kind = (json.dumps({"ok": passed}), 200 if passed else 403, "application/json")
+                elif passed:
+                    body, code, kind = (cls.vinted if "catalog" in self.path else "<html><body>home</body></html>"), 200, "text/html"
+                else:
+                    body = ("<html><head><title>Just a moment...</title></head><body>cf-chl checking"
+                            "<script>setTimeout(()=>{document.cookie='passed=1; path=/'; location.reload()}, 1200)</script></body></html>")
+                    code, kind = 403, "text/html"
+                self.send_response(code)
+                self.send_header("Content-Type", kind)
+                self.end_headers()
+                self.wfile.write(body.encode())
+
+            def log_message(self, *a):
+                pass
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), Site)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+        cls.dir = tempfile.mkdtemp()
+        cls.keep = (config.BROWSER, config.BROWSER_PROFILE, config.CHROME_SITES_PATH, os.environ.get("VF_CHROME"),
+                    os.environ.get("VF_HEADLESS"))
+        config.BROWSER, config.BROWSER_PROFILE = "auto", os.path.join(cls.dir, "profile")
+        config.CHROME_SITES_PATH = os.path.join(cls.dir, "chrome_sites.json")
+        os.environ["VF_CHROME"], os.environ["VF_HEADLESS"] = CHROME_BIN, "1"
+
+    @classmethod
+    def tearDownClass(cls):
+        from vintage_finder import browser
+        browser.CHROME.close()
+        cls.srv.shutdown()
+        config.BROWSER, config.BROWSER_PROFILE, config.CHROME_SITES_PATH = cls.keep[:3]
+        for k, v in (("VF_CHROME", cls.keep[3]), ("VF_HEADLESS", cls.keep[4])):
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        shutil.rmtree(cls.dir, ignore_errors=True)
+
+    def test_1_check_passes_and_page_reads(self):
+        from vintage_finder import browser
+        r = browser.BrowserSession().get(self.base + "/catalog", params={"search_text": "nirvana"})
+        self.assertEqual(r.status_code, 200)
+        items = vinted.parse(r.text, "de", "EUR")
+        self.assertGreater(len(items), 50, "the page Chrome ended on is the real results page")
+
+    def test_2_feed_from_inside_the_site(self):
+        from vintage_finder import browser
+        r = browser.CHROME.get(self.base + "/feed?x=1", origin=self.base)
+        self.assertEqual((r.status_code, r.json()), (200, {"ok": True}))
+
+    def test_3_search_switches_a_blocked_site_to_chrome(self):
+        from vintage_finder import browser
+        base = self.base
+
+        def site(q, s, page=1, state=None):
+            r = s.get(base + f"/catalog?search_text={q}&page={page}")
+            SiteError.check(r, "Pretend")
+            return vinted.parse(r.text, "de", "EUR") if page == 1 else []
+
+        class Blocked:  # the quick way: always blocked
+            def get(self, url, **kw):
+                return Resp(403, "<title>Just a moment...</title>", url)
+        SOURCES["vinted-de"], keep = site, SOURCES["vinted-de"]
+        old = (config.SITES, config.VINTED, search_now.session)
+        config.SITES, config.VINTED, search_now.session = ["vinted"], ["de"], lambda: Blocked()
+        search_now._sessions.clear()
+        try:
+            snap = search_now.search("nirvana", Store(":memory:"), depth="deep", timeout=120)
+            st = snap["sites"]["vinted-de"]
+            self.assertEqual((st["state"], st.get("via")), ("done", "Chrome"), st)
+            self.assertGreater(st["found"], 50)
+            self.assertIn("vinted-de", json.loads(Path(config.CHROME_SITES_PATH).read_text()))
+            self.assertTrue(search_now.use_chrome_first("vinted-de"), "next time it goes straight to Chrome")
+            config.BROWSER = "never"
+            snap = search_now.search("nirvana", Store(":memory:"), timeout=60)
+            self.assertIn("403", snap["sites"]["vinted-de"]["error"], "Chrome turned off: a block is reported")
+        finally:
+            config.BROWSER = "auto"
+            SOURCES["vinted-de"] = keep
+            config.SITES, config.VINTED, search_now.session = old
+            search_now._sessions.clear()
+
+    def test_4_ebay_with_keys_never_uses_chrome(self):
+        os.environ["EBAY_CLIENT_ID"], os.environ["EBAY_CLIENT_SECRET"] = "a", "b"
+        try:
+            self.assertFalse(search_now.chrome_allowed("ebay"))
+        finally:
+            del os.environ["EBAY_CLIENT_ID"], os.environ["EBAY_CLIENT_SECRET"]
+        self.assertTrue(search_now.chrome_allowed("ebay"))
+
+
 # ---------------------------------------------------------------- 7. the program
 class Program(unittest.TestCase):
     def test_background_start_search_quit_and_nothing_runs_by_itself(self):
@@ -1051,7 +1162,7 @@ class Installer(unittest.TestCase):
         cls.home = cls.tmp / "home"
         cls.env = dict(os.environ, HOME=str(cls.home), VF_APPS=str(cls.home / "Applications"), VF_NO_LAUNCH="1",
                        VF_AGENTS=str(cls.home / "Library/LaunchAgents"),
-                       PATH=f"{cls.bin}:{os.environ['PATH']}", VF_OFFLINE="1", VF_NO_TERMINAL="1")
+                       PATH=f"{cls.bin}:{os.environ['PATH']}", VF_OFFLINE="1", VF_NO_TERMINAL="1", VF_SKIP_CHROME="1")
         cls.env.pop("PYTHONPATH", None)
 
     @classmethod

@@ -21,6 +21,9 @@ the sites when you press Search.
   newer than last time.
 - **Fallbacks** when a site sends a bot check: Vinted tries its results API, Depop reads the search page if its
   results feed fails, eBay tries its search feed (free eBay keys in `ebay_keys.txt` use the official API).
+- **Chrome**: a site that still blocks is loaded in a real Chrome (`browser.py`, Playwright driving your
+  Chrome, minimized, own profile in `data/chrome-profile`); the site goes straight to Chrome for 3 days.
+  `config.BROWSER` = "auto" / "always" / "never".
 - **Test sites** (button on the page) saves what each site sent to `data/debug/<site>.html`.
 
 ## Tests (no real internet)

@@ -36,6 +36,7 @@ aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(
 .past:hover,.past.cur{background:var(--chip)}
 .past b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .past small{color:var(--mut)}
+.past.idea{padding:3px 8px;font-size:13px}
 .past .n{color:var(--new);font-weight:600}
 #content{flex:1;min-width:0}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -69,15 +70,16 @@ aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(
 <header>
   <form class="row" id="form">
     <h1>Vintage Finder</h1>
-    <input id="q" placeholder="Search every site: nirvana, sade tour, soundgarden 1994 …" autocomplete="off" autofocus>
+    <input id="q" list="bands" placeholder="Search every site: nirvana, sade tour, soundgarden 1994 …" autocomplete="off" autofocus>
     <select id="depth" title="How deep to dig on each site">
-      <option value="quick">Quick</option><option value="deep">Deep</option><option value="max">Everything</option>
+      <option value="max">Everything</option><option value="deep">Deep</option><option value="quick">Quick</option>
     </select>
     <button class="go" id="go">Search</button>
     <span class="menu">
       <button type="button" id="testbtn" title="Try every site once and show exactly what each one answered">Test sites</button>
       <button type="button" id="quit" title="Stop Vintage Finder">Quit</button>
     </span>
+  <datalist id="bands"></datalist>
   </form>
   <div class="row chips" id="chips"></div>
   <div id="progress"></div>
@@ -233,8 +235,9 @@ function progress(sites) {
     const busy = !["done", "error"].includes(s.state);
     const cls = busy ? "busy" : s.state === "error" ? "err" : "ok";
     const n = s.found ? `${s.found}${s.new ? ` (${s.new} new)` : ""}` : busy ? s.state : "0";
+    const via = s.via ? " (Chrome)" : "";
     const tip = s.error ? `${s.error}${s.debug ? "\nSaved what it sent: " + s.debug : ""}` : `${s.pages || 0} page(s)`;
-    return `<span class="pill ${cls}" title="${esc(tip)}">${esc(s.label.replace("Vinted ", "V·"))} ${esc(n)}</span>`;
+    return `<span class="pill ${cls}" title="${esc(tip)}">${esc(s.label.replace("Vinted ", "V·"))} ${esc(n)}${via}</span>`;
   }).join("");
 }
 
@@ -306,7 +309,7 @@ $("#testbtn").onclick = async () => {
     const j = await api(`/api/job?id=${id}`);
     progress(j.sites);
     out.textContent = "Site test (one page each, nothing saved):\n" + Object.values(j.sites).map(s =>
-      `${s.label.padEnd(20)} ${["done", "error"].includes(s.state) ? (s.found ? "OK  " + s.found + " listings" : "NO LISTINGS") : "…"}${s.error ? "  — " + s.error : ""}${s.debug ? "\n" + " ".repeat(21) + "saved what it sent: " + s.debug : ""}`).join("\n");
+      `${s.label.padEnd(20)} ${["done", "error"].includes(s.state) ? (s.found ? "OK  " + s.found + " listings" + (s.via ? " (through Chrome)" : "") : "NO LISTINGS") : "…"}${s.error ? "  — " + s.error : ""}${s.debug ? "\n" + " ".repeat(21) + "saved what it sent: " + s.debug : ""}`).join("\n");
     if (j.done) break;
     await new Promise(r => setTimeout(r, 700));
   }
@@ -318,7 +321,10 @@ $("#quit").onclick = async () => { if (!confirm("Stop Vintage Finder? (Open it a
   S.sites = new Set(store.get("sites", ["all"]));
   try { S.hello = await api("/api/hello"); } catch (e) {}
   chipsFor(); render(); loadPast();
-  if (S.hello) $("#ideas").innerHTML = S.hello.suggest.map(b => `<button type="button" class="past" data-q="${esc(b)}"><b>${esc(b)}</b></button>`).join("");
+  if (S.hello) {
+    $("#ideas").innerHTML = S.hello.suggest.map(b => `<button type="button" class="past idea" data-q="${esc(b)}">${esc(b)}</button>`).join("");
+    $("#bands").innerHTML = S.hello.suggest.map(b => `<option value="${esc(b)}">`).join("");
+  }
 })();
 </script>
 </body>
