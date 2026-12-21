@@ -30,10 +30,10 @@ USE
 
 BLOCKED SITES AND CHROME
   When a site blocks the quick way (its "checking your browser" page), Vintage Finder opens that site's pages in
-  a real Chrome instead, minimized in the Dock, and keeps doing that for that site for 3 days. A Chrome window
-  may flash up while it gets past a site's check; leave it, it closes its own pages. On the page, a site name
-  with "(Chrome)" went through Chrome. It uses your Google Chrome; without it, the installer gets a copy just
-  for Vintage Finder.
+  your Google Chrome instead, completely in the background (no window or tabs on your screen), and keeps doing
+  that for that site for a day. A site name with "(Chrome)" on the page went through Chrome. Chrome skips the
+  photos while it reads, so it's quick; the photos you see come straight from the sites.
+  To check Chrome on its own: in Terminal run   cd ~/VintageFinder; .venv/bin/python -m vintage_finder --chrome-check
 
 IF A SITE ISN'T WORKING
   Press "Test sites". It tries one small search on every site and says exactly what each one sent back. When a

@@ -957,11 +957,21 @@ class ChromeMode(unittest.TestCase):
             raise unittest.SkipTest("Playwright for Python or a Chrome to drive isn't installed here")
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
         cls.vinted = (FIX / "vinted.html").read_text().split("\n", 1)[1]
+        cls.image_hits = 0
 
         class Site(BaseHTTPRequestHandler):
             def do_GET(self):
                 passed = "passed=1" in (self.headers.get("Cookie") or "")
-                if self.path.startswith("/feed"):
+                if self.path.startswith("/img"):
+                    cls.image_hits += 1
+                    body, code, kind = "x", 200, "image/png"
+                elif self.path.startswith("/withimg"):
+                    body, code, kind = '<html><title>ok</title><img src="/img1.png"><img src="/img2.png"></html>', 200, "text/html"
+                elif self.path.startswith("/picky"):  # never lets a windowless Chrome through
+                    hidden = "Headless" in (self.headers.get("User-Agent") or "")
+                    body = "<title>Just a moment...</title>cf-chl" if hidden else cls.vinted
+                    code, kind = (403 if hidden else 200), "text/html"
+                elif self.path.startswith("/feed"):
                     body, code, kind = (json.dumps({"ok": passed}), 200 if passed else 403, "application/json")
                 elif passed:
                     body, code, kind = (cls.vinted if "catalog" in self.path else "<html><body>home</body></html>"), 200, "text/html"
@@ -1008,6 +1018,12 @@ class ChromeMode(unittest.TestCase):
         items = vinted.parse(r.text, "de", "EUR")
         self.assertGreater(len(items), 50, "the page Chrome ended on is the real results page")
 
+    def test_1b_skips_photos(self):
+        from vintage_finder import browser
+        r = browser.BrowserSession().get(self.base + "/withimg")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.image_hits, 0, "Chrome shouldn't download photos")
+
     def test_2_feed_from_inside_the_site(self):
         from vintage_finder import browser
         r = browser.CHROME.get(self.base + "/feed?x=1", origin=self.base)
@@ -1044,6 +1060,62 @@ class ChromeMode(unittest.TestCase):
             SOURCES["vinted-de"] = keep
             config.SITES, config.VINTED, search_now.session = old
             search_now._sessions.clear()
+
+    def test_5_reopens_with_a_window_when_hidden_chrome_is_refused(self):
+        from vintage_finder import browser
+        if not os.environ.get("DISPLAY"):
+            raise unittest.SkipTest("no screen to open a Chrome window on (run under xvfb-run)")
+        keep = config.BROWSER_CHECK_SECONDS
+        config.BROWSER_CHECK_SECONDS = 2
+        config.BROWSER_SHOW_WINDOW = True  # off by default: a window gets in the way
+        os.environ.pop("VF_HEADLESS", None)
+        browser.CHROME.close()
+        browser.CHROME.ctx = None
+        try:
+            r = browser.BrowserSession().get(self.base + "/picky?q=1")
+            self.assertEqual(r.status_code, 200)
+            self.assertTrue(browser.CHROME.visible)
+            self.assertGreater(len(vinted.parse(r.text, "de", "EUR")), 50)
+        finally:
+            config.BROWSER_CHECK_SECONDS = keep
+            config.BROWSER_SHOW_WINDOW = False
+            browser.CHROME.close()
+            browser.CHROME.ctx, browser.CHROME.restarting = None, None
+            os.environ["VF_HEADLESS"] = "1"
+
+    def test_7_never_shows_a_window_by_default(self):
+        from vintage_finder import browser
+        self.assertFalse(config.BROWSER_SHOW_WINDOW)
+        self.assertTrue(config.BROWSER_HEADLESS_FIRST)
+        os.environ.pop("VF_HEADLESS", None)  # even where a window could open
+        browser.CHROME.close()
+        browser.CHROME.ctx = None
+        keep = config.BROWSER_CHECK_SECONDS
+        config.BROWSER_CHECK_SECONDS = 2
+        try:
+            r = browser.BrowserSession().get(self.base + "/picky?q=2")
+            self.assertEqual(r.status_code, 403, "refused: reported, not opened in a window")
+            self.assertFalse(browser.CHROME.visible)
+            r = browser.BrowserSession().get(self.base + "/catalog?q=fast")
+            self.assertEqual(r.status_code, 200)
+        finally:
+            config.BROWSER_CHECK_SECONDS = keep
+            browser.CHROME.close()
+            browser.CHROME.ctx = None
+            os.environ["VF_HEADLESS"] = "1"
+
+    def test_6_chrome_check_command(self):
+        import subprocess
+        d = tempfile.mkdtemp()
+        try:
+            r = subprocess.run([sys.executable, "-m", "vintage_finder", "--chrome-check"], cwd=d, capture_output=True,
+                               text=True, timeout=180, env=dict(os.environ, PYTHONPATH=str(ROOT),
+                                                                VF_CHECK_URLS=self.base + "/catalog " + self.base + "/picky"))
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("/catalog  ->  200", r.stdout)
+            self.assertIn("/picky  ->  403", r.stdout, "windowless only here, so the picky site stays blocked")
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
 
     def test_4_ebay_with_keys_never_uses_chrome(self):
         os.environ["EBAY_CLIENT_ID"], os.environ["EBAY_CLIENT_SECRET"] = "a", "b"

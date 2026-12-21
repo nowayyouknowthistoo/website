@@ -10,6 +10,7 @@ import json
 import os
 import re
 import threading
+import time
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -39,9 +40,9 @@ class _Chrome:
     """One Chrome for the whole app, driven from its own thread."""
 
     def __init__(self):
-        self.loop, self.ctx, self.err, self.pw = None, None, None, None
+        self.loop, self.ctx, self.err, self.err_at, self.pw = None, None, None, 0.0, None
         self.lock = threading.Lock()
-        self.origins = {}
+        self.origins, self.visible, self.restarting = {}, False, None
 
     def _ensure_loop(self):
         if self.loop:
@@ -56,14 +57,23 @@ class _Chrome:
         threading.Thread(target=run, daemon=True, name="chrome").start()
         ready.wait()
 
-    async def _launch(self):
+    async def _step(self, name, coro, secs):
+        try:
+            return await asyncio.wait_for(coro, secs)
+        except asyncio.TimeoutError:
+            raise RuntimeError(f"{name} took longer than {secs}s")
+
+    async def _launch(self, visible=False):
         from playwright.async_api import async_playwright
-        self.pw = await async_playwright().start()
-        headless = bool(os.environ.get("VF_HEADLESS")) or config.BROWSER_HEADLESS
+        if os.environ.get("VF_HEADLESS"):
+            visible = False
+        if not self.pw:
+            self.pw = await self._step("starting the Chrome helper", async_playwright().start(), 60)
+        headless = not visible
         args = ["--disable-background-timer-throttling", "--disable-renderer-backgrounding",
                 "--disable-backgrounding-occluded-windows", "--no-first-run", "--no-default-browser-check"]
-        if not headless:
-            args += ["--window-position=40,40", "--window-size=1200,850"]
+        if visible:
+            args += ["--window-position=60,60", "--window-size=1100,800"]
         Path(config.BROWSER_PROFILE).mkdir(parents=True, exist_ok=True)
         tries = []
         if os.environ.get("VF_CHROME"):
@@ -71,36 +81,59 @@ class _Chrome:
         tries += [{"channel": "chrome"}, {"channel": "msedge"}, {}]  # your Chrome, Edge, or Playwright's own
         problems = []
         for extra in tries:
+            name = extra.get("channel") or ("chrome at " + extra["executable_path"] if extra else "built-in chromium")
             try:
-                self.ctx = await self.pw.chromium.launch_persistent_context(
+                self.ctx = await self._step(f"opening {name}", self.pw.chromium.launch_persistent_context(
                     config.BROWSER_PROFILE, headless=headless, args=args, viewport={"width": 1200, "height": 850},
-                    locale="en-US", **extra)
+                    locale="en-US", timeout=45000, **extra), 60)
+                self.visible = visible
                 break
             except Exception as e:
-                problems.append(f"{extra or 'built-in'}: {str(e).splitlines()[0][:150]}")
+                problems.append(f"{name}: {str(e).splitlines()[0][:160] if str(e) else type(e).__name__}")
         if not self.ctx:
             raise RuntimeError("couldn't open Chrome (" + "; ".join(problems) + ")")
         self.sem = asyncio.Semaphore(config.BROWSER_TABS)
-        if not headless and config.BROWSER_MINIMIZED:
-            try:  # keep it out of the way
-                page = self.ctx.pages[0] if self.ctx.pages else await self.ctx.new_page()
-                cdp = await self.ctx.new_cdp_session(page)
-                win = await cdp.send("Browser.getWindowForTarget")
-                await cdp.send("Browser.setWindowBounds", {"windowId": win["windowId"], "bounds": {"windowState": "minimized"}})
+        self.origins = {}
+
+        async def skip_heavy(route):  # only the listings are needed: no photos, videos or fonts (much faster)
+            try:
+                if route.request.resource_type in ("image", "media", "font"):
+                    await route.abort()
+                else:
+                    await route.continue_()
             except Exception:
                 pass
+        try:
+            await self.ctx.route("**/*", skip_heavy)
+        except Exception:
+            pass
+
+    async def _restart_visible(self):
+        """A site wouldn't let the hidden Chrome past its check: reopen Chrome with a window (once)."""
+        if self.visible:
+            return False
+        try:
+            await self._step("closing Chrome", self.ctx.close(), 20)
+        except Exception:
+            pass
+        self.ctx = None
+        await self._launch(visible=True)
+        return True
 
     def start(self):
         with self.lock:
             if self.ctx:
                 return
-            if self.err:
+            if self.err and time.time() - self.err_at < 60:  # don't hammer a Chrome that just failed to open
                 raise RuntimeError(self.err)
             self._ensure_loop()
             try:
-                asyncio.run_coroutine_threadsafe(self._launch(), self.loop).result(timeout=90)
+                asyncio.run_coroutine_threadsafe(self._launch(visible=not config.BROWSER_HEADLESS_FIRST), self.loop).result(timeout=200)
+                self.err = None
             except Exception as e:
-                self.err = str(e) if "Chrome" in str(e) else f"couldn't open Chrome: {type(e).__name__}: {e}"
+                msg = str(e) or type(e).__name__
+                self.err = msg if "Chrome" in msg or "took longer" in msg else f"couldn't open Chrome: {type(e).__name__}: {msg}"
+                self.err_at = time.time()
                 raise RuntimeError(self.err)
 
     async def _wait_past_check(self, page, seconds):
@@ -126,35 +159,61 @@ class _Chrome:
         return page
 
     async def _get(self, url, origin=None):
+        can_show = not os.environ.get("VF_HEADLESS")
+        for attempt in (1, 2):
+            try:
+                r = await self._get_once(url, origin)
+            except Exception:
+                if attempt == 1 and self.restarting:  # Chrome was being reopened under this page
+                    await self.restarting
+                    continue
+                raise
+            if (attempt == 1 and r.status_code == 403 and r.blocked_check and can_show and not self.visible
+                    and config.BROWSER_SHOW_WINDOW):
+                if not self.restarting:
+                    self.restarting = asyncio.ensure_future(self._restart_visible())
+                await self.restarting
+                continue
+            return r
+
+    async def _get_once(self, url, origin=None):
         async with self.sem:
             if origin:  # a site's own data feed: ask for it from inside the site's page, like the site does
                 page = await self._origin_page(origin)
                 got = await page.evaluate(
                     """async (u) => { try { const r = await fetch(u, {credentials: 'include', headers: {accept: 'application/json'}});
                        return [r.status, await r.text()]; } catch (e) { return [0, String(e)]; } }""", url)
-                return Resp(got[0] or 599, got[1], url)
+                r = Resp(got[0] or 599, got[1], url)
+                r.blocked_check = False
+                return r
             page = await self.ctx.new_page()
             try:
-                r = await page.goto(url, wait_until="domcontentloaded", timeout=45000)
-                status = r.status if r else 200
+                resp = await page.goto(url, wait_until="domcontentloaded", timeout=45000)
+                status = resp.status if resp else 200
                 html, passed = await self._wait_past_check(page, config.BROWSER_CHECK_SECONDS)
                 if passed:
-                    try:  # pages that fill in their listings with scripts (Mercari)
-                        await page.wait_for_load_state("networkidle", timeout=8000)
-                    except Exception:
-                        pass
+                    if "mercari." in url:  # Mercari fills in its listings with scripts after the page loads
+                        try:
+                            await page.wait_for_selector("[data-itemprice]", timeout=10000)
+                        except Exception:
+                            pass
                     html = await page.content()
                     if status in (403, 429, 503):  # that was the check itself, now passed
                         status = 200
                 else:
                     status = 403
-                return Resp(status, html, page.url)
+                r = Resp(status, html, page.url)
+                r.blocked_check = not passed
+                return r
             finally:
                 await page.close()
 
     def get(self, url, origin=None, timeout=120):
         self.start()
-        return asyncio.run_coroutine_threadsafe(self._get(url, origin), self.loop).result(timeout=timeout)
+        try:
+            return asyncio.run_coroutine_threadsafe(self._get(url, origin), self.loop).result(timeout=timeout)
+        except TimeoutError:
+            raise RuntimeError(f"Chrome took longer than {timeout}s to load the page")
 
     def close(self):
         if self.ctx and self.loop:

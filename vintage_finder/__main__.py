@@ -9,6 +9,7 @@ Nothing runs in the background: it only goes to the sites when you press Search.
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import webbrowser
@@ -103,12 +104,30 @@ def main(argv=None):
     ap.add_argument("--search", metavar="WORDS", help="run one search from the command line and exit")
     ap.add_argument("--depth", choices=list(config.PAGES), default="quick")
     ap.add_argument("--test", action="store_true", help="try every site once, show what happened, and exit")
+    ap.add_argument("--chrome-check", action="store_true", help="open Chrome the way the app does and load Vinted")
     ap.add_argument("--sites", nargs="+", help="only these sites (depop ebay poshmark mercari vinted vinted-de ...)")
     ap.add_argument("--no-browser", action="store_true", help="don't open the page automatically")
     ap.add_argument("--port", type=int, default=config.PORT)
     ap.add_argument("--background", action="store_true",
                     help="once started, carry on in the background (what the Mac app uses)")
     args = ap.parse_args(argv)
+
+    if args.chrome_check:
+        from . import browser
+        if not browser.available():
+            print("The Chrome helper (playwright) isn't installed: run the installer again.")
+            return
+        urls = os.environ.get("VF_CHECK_URLS", "https://www.vinted.com/ https://www.depop.com/search/?q=nirvana").split()
+        for url in urls:
+            t = time.time()
+            try:
+                r = browser.BrowserSession().get(url)
+                title = re.search(r"<title>([^<]*)", r.text or "")
+                print(f"  {url}  ->  {r.status_code}  '{title.group(1).strip() if title else ''}'  ({time.time() - t:.1f}s)")
+            except Exception as e:
+                print(f"  {url}  ->  FAILED after {time.time() - t:.1f}s: {e}")
+        browser.CHROME.close()
+        return
 
     if args.test or args.search:
         store = Store(config.DB_PATH)

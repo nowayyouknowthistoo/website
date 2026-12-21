@@ -68,13 +68,14 @@ DEBUG_DIR = "data/debug"  # "Test sites" saves what each site sent here
 
 # When a site blocks the quick way, its pages are loaded in a real Chrome instead (minimized, own profile).
 BROWSER = "auto"          # "auto": only for sites that block; "always": every site; "never": don't use Chrome
-BROWSER_HEADLESS = False  # True hides the window completely, but sites spot that more often
-BROWSER_MINIMIZED = True
-BROWSER_TABS = 4          # pages loading in Chrome at the same time
+BROWSER_HEADLESS_FIRST = True  # Chrome runs in the background with no window or tabs on screen
+BROWSER_SHOW_WINDOW = False    # True: if a site won't let the hidden Chrome past its check, reopen Chrome with
+                               # a window for the rest of that run (it gets in the way, so it's off)
+BROWSER_TABS = 6          # pages loading in Chrome at the same time
 BROWSER_CHECK_SECONDS = 25  # how long to give a site's "checking your browser" page to pass
 BROWSER_PROFILE = "data/chrome-profile"
 CHROME_SITES_PATH = "data/chrome_sites.json"  # sites that blocked recently go straight to Chrome ...
-CHROME_DAYS = 3                                # ... for this many days, then the quick way is tried again
+CHROME_DAYS = 1                                # ... for this many days, then the quick way is tried again
 
 # The "Ideas" list on the page (and the search box's suggestions): every band and artist searched so far
 IDEAS = [
