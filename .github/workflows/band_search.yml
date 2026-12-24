@@ -1,4 +1,4 @@
-# Free band search: asks Vinted, Depop and Poshmark's own public search and commits the raw results to
+# Free band search: asks Depop and Poshmark (Vinted refuses GitHub servers)'s own public search and commits the raw results to
 # data/ghsearch/. No keys, no paid services, no schedule: it runs only when started by hand.
 # Start it: Actions tab -> "Band search" -> Run workflow, or change tools/gh_search/START and push.
 name: Band search
@@ -7,7 +7,7 @@ on:
     inputs:
       only:
         description: "Sites (comma list)"
-        default: "vinted,depop,poshmark"
+        default: "depop,poshmark"
       limit:
         description: "Max searches per site (blank = all)"
         default: ""
@@ -33,7 +33,7 @@ jobs:
           ONLY="${{ github.event.inputs.only }}"; LIMIT="${{ github.event.inputs.limit }}"
           if [ -z "$ONLY" ]; then ONLY=$(sed -n 's/^only=//p' tools/gh_search/START); fi
           if [ -z "$LIMIT" ]; then LIMIT=$(sed -n 's/^limit=//p' tools/gh_search/START); fi
-          python tools/gh_search/run.py --only "${ONLY:-vinted,depop,poshmark}" ${LIMIT:+--limit "$LIMIT"}
+          python tools/gh_search/run.py --only "${ONLY:-depop,poshmark}" ${LIMIT:+--limit "$LIMIT"}
       - name: Save results
         run: |
           git config user.name "band-search-bot"
