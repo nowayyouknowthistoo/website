@@ -10,6 +10,7 @@ import glob
 import html
 import json
 import re
+import tempfile
 from collections import Counter
 from pathlib import Path
 from urllib.parse import urlparse
@@ -168,7 +169,7 @@ def gh_depop():
     res = [{"url": r["url"], "text": r["body"]} for r in gh_lines("depop")]
     if not res:
         return
-    tmp = Path("output/.gh_depop.json")
+    tmp = Path(tempfile.gettempdir()) / "gh_depop.json"
     tmp.parent.mkdir(exist_ok=True)
     tmp.write_text(json.dumps({"results": res}))
     for r in A.depop([str(tmp)]):
