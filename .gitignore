@@ -63,3 +63,6 @@ data/crawl34/
 data/crawl35/
 data/crawl36/
 data/crawl37/
+
+# temp file from an older builder run
+output/.gh_depop.json
