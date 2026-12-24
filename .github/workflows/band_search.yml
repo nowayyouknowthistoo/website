@@ -1,0 +1,43 @@
+# Free band search: asks Vinted, Depop and Poshmark's own public search and commits the raw results to
+# data/ghsearch/. No keys, no paid services, no schedule: it runs only when started by hand.
+# Start it: Actions tab -> "Band search" -> Run workflow, or change tools/gh_search/START and push.
+name: Band search
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Sites (comma list)"
+        default: "vinted,depop,poshmark"
+      limit:
+        description: "Max searches per site (blank = all)"
+        default: ""
+  push:
+    branches: [claude/vintage-clothing-scraper-w0c742]
+    paths: [tools/gh_search/START]
+permissions:
+  contents: write
+concurrency:
+  group: band-search
+  cancel-in-progress: false
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Search
+        run: |
+          ONLY="${{ github.event.inputs.only }}"; LIMIT="${{ github.event.inputs.limit }}"
+          if [ -z "$ONLY" ]; then ONLY=$(sed -n 's/^only=//p' tools/gh_search/START); fi
+          if [ -z "$LIMIT" ]; then LIMIT=$(sed -n 's/^limit=//p' tools/gh_search/START); fi
+          python tools/gh_search/run.py --only "${ONLY:-vinted,depop,poshmark}" ${LIMIT:+--limit "$LIMIT"}
+      - name: Save results
+        run: |
+          git config user.name "band-search-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ghsearch
+          git commit -m "Band search results $(date -u +%F_%H%M)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
