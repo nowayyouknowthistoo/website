@@ -42,11 +42,17 @@ NEW_MERCH = {"megamart.subpop.com", "krecs.com", "shop.krecs.com", "store.smashi
 REPRINT = {"5mv.com": "shop sells new reprints (\"new vintage\")"}
 
 
+ALSO_GENERIC = {"Cat Butt", "Fifth Column", "Earth", "The Wake", "Swallow", "Truly", "Pond", "Hazel", "Orlando",
+                "Nebula", "Plexi", "Grifters", "Karp", "Codeine", "Seaweed"}
+SCENE = re.compile(r"sub ?pop|k rec|sarah rec|olympia|seattle|grunge|riot grrr?l|twee|indie ?pop|shoegaz|c86|"
+                   r"bristol|indie rock|noise rock|lo-?fi", re.I)
+
+
 def band_res():
     out = []
     for label in LABELS:
         for name in ROSTER[label]:
-            generic = name.endswith("*")
+            generic = name.endswith("*") or name in ALSO_GENERIC
             base = name.rstrip("*")
             if base in ("K Records", "Sarah Records", "International Pop Underground"):
                 pat = re.escape(base).replace(r"\ ", r"\s*")
@@ -61,7 +67,7 @@ BANDS = band_res()
 # other bands / phrases that share a generic roster word
 OTHER = re.compile(r"sister hazel|hazel eyes|clarkson|black hole|hole in|small holes?|holes?\b(?! band)|pin ?hole|arm ?hole|"
                    r"earth,? wind|iced earth|wave to earth|enterprise earth|scorching the earth|earth planet|"
-                   r"earth day|planet earth|mother earth|swallow the sun|swallow (it|this|your)|swallow tattoo|"
+                   r"earth day|planet earth|show on earth|winged earth|alternative earth|house of blues|rip ?n ?dip|mother earth|swallow the sun|swallow (it|this|your)|swallow tattoo|"
                    r"across the pond|yours truly|truly madly|grifters? (inc|band tee)?\b(?=.*film)|big chief tablet|"
                    r"heavenly (bodies|hirani|father)|orlando (magic|florida|fl\b)|aberdeen (fc|scotland)|"
                    r"nebula (award)|earth crisis|shelley duvall|springfield|tramway|hovercraft (pilot)|"
@@ -78,7 +84,10 @@ def which_bands(t):
             if ok:
                 hits.append((label, base))
             continue
-        if rx.search(t) and (not generic or (CONTEXT.search(rx.sub(" ", t)) and not OTHER.search(t))):
+        if not rx.search(t):
+            continue
+        strong = re.search(rx.pattern + r"[\s\-]*(band|tour|logo)\b", t, re.I) or SCENE.search(rx.sub(" ", t))
+        if not generic or (strong and not OTHER.search(t)):
             hits.append((label, base))
     return hits
 
@@ -123,7 +132,53 @@ def web_rows():
                f"{t} {snip}")
 
 
+GH = sorted(glob.glob("data/ghsearch/*/*.jsonl"))        # free GitHub Actions search (tools/gh_search/run.py)
+POSH_STATUS = {"sold_out": "sold", "not_for_sale": "not for sale now", "reserved": "reserved"}
+
+
+def gh_lines(source):
+    for f in GH:
+        if f.endswith(f"/{source}.jsonl"):
+            for line in open(f):
+                r = json.loads(line)
+                if r.get("status") == 200:
+                    yield r
+
+
+def gh_posh():
+    for r in gh_lines("poshmark"):
+        try:
+            data = json.loads(r["body"])["data"]
+        except (ValueError, KeyError):
+            continue
+        for d in data:
+            if d.get("price_amount", {}).get("currency_code", "USD") != "USD":
+                continue
+            st = POSH_STATUS.get(d.get("inventory", {}).get("status"))
+            feats = " ".join(x.get("display", "") for x in d.get("category_features") or [])
+            yield ({"title": d.get("title", ""), "brand": d.get("brand", ""), "size": d.get("size", ""),
+                    "condition": "new with tags" if d.get("condition") == "nwt" else "",
+                    "usd": round(float(d.get("price") or 0)), "local": "", "image": d.get("picture_url", ""),
+                    "src": "Poshmark US", "where": "Poshmark US · ships within the US",
+                    "url": f"https://poshmark.com/listing/{d['id']}", "_notes": [st] if st else []},
+                   f"{d.get('title', '')} {d.get('brand', '')} {feats}")
+
+
+def gh_depop():
+    res = [{"url": r["url"], "text": r["body"]} for r in gh_lines("depop")]
+    if not res:
+        return
+    tmp = Path("output/.gh_depop.json")
+    tmp.parent.mkdir(exist_ok=True)
+    tmp.write_text(json.dumps({"results": res}))
+    for r in A.depop([str(tmp)]):
+        words = f"{r['title']} {r.get('brand', '')} {r.get('alt', '')}"
+        yield {k: v for k, v in r.items() if k != "alt"} | {"_notes": []}, words
+
+
 def market_rows():
+    yield from gh_posh()
+    yield from gh_depop()
     for r in R.gather(FILES):
         if not R.clothing(r):
             continue
@@ -132,12 +187,14 @@ def market_rows():
 
 
 def rows():
-    by = {}
+    by, seen = {}, set()
     for gen in (market_rows, web_rows):
         for r, words in gen():
             t = r["title"]
             r["url"] = re.sub(r"^(https?://)www\.", r"\1", r["url"]) if r.get("_web") else r["url"]
-            if r["url"] in by or NOT_GARMENT.search(t):
+            pm = re.search(r"poshmark\.com/listing/(?:.*-)?([0-9a-f]{24})/?$", r["url"])
+            key = ("posh", pm.group(1)) if pm else r["url"].rstrip("/")
+            if key in seen or NOT_GARMENT.search(t):
                 continue
             web = r.get("_web")
             look = t if web else f"{t} {r.get('brand', '')}"
@@ -157,6 +214,7 @@ def rows():
                       "sweatshirt" if SWEAT.search(t) else "tee / shirt")
             notes = [sleeve] + [n for n in notes if n not in ("tee", "long sleeve")] + r.pop("_notes", [])
             r.pop("_web", None)
+            seen.add(key)
             by[r["url"]] = {**r, "usd": int(r["usd"] or 0), "level": level, "notes": notes,
                             "_sp": sp, "_g": g, "_b": bands, "_w": look, "_web": bool(web)}
     out = []
@@ -183,15 +241,14 @@ def rows():
 
 
 SUB = ("Smashing Pumpkins long sleeves, hoodies and sweatshirts, plus tees and long sleeves for every band that put out "
-       "records on Sub Pop (1989–99), K Records and Sarah Records, found Dec 24: __N__ listings. The band lists come "
-       "first (__B__ names, in the label tabs); each band was searched by name on Depop and Mercari US (Pumpkins also "
-       "on Poshmark US and Canada), then web search found eBay, Grailed, Etsy and vintage-shop listings for the rarer "
-       "names. The free daily page-read limit ran out partway, so Vinted and the Depop/Mercari searches for the later "
-       "Sub Pop names (Grifters onward) and the K and Sarah bands were not read yet; those bands only have web-search "
-       "finds so far. A listing is matched when its title names the band (generic names like Hole, Earth or Pond only "
-       "when the title also says band, tour, records, 90s, vintage and so on), so some may be other things with the "
-       "same word: you decide. Nothing removed for looking modern or fake. Prices are the seller's price in USD. "
-       "Tap a photo or title to open the listing.")
+       "records on Sub Pop (1989\u201399), K Records and Sarah Records, found Dec 24: __N__ listings. The band lists come "
+       "first (__B__ names, in the label tabs). Every band was searched by name on Poshmark US (through a free search run "
+       "on GitHub); Smashing Pumpkins and the Sub Pop bands up to Zumpano were also searched on Depop and Mercari US, and "
+       "web search found eBay, Grailed, Etsy and vintage-shop listings for the rarer names. Not searched yet: Vinted, and "
+       "Depop/Mercari for the later Sub Pop names and the K and Sarah bands. A listing is matched when its title names the "
+       "band; names that are ordinary words (Hole, Earth, Pond, Hazel, Cat Butt\u2026) only count when the title also says "
+       "band, tour, Sub Pop, grunge, Seattle and so on, so a few may still be something else: you decide. Nothing removed "
+       "for looking modern or fake. Prices are the seller's price in USD. Tap a photo or title to open the listing.")
 
 
 def main():
