@@ -1,0 +1,48 @@
+# Video browser: plays a YouTube video in a normal Chrome and saves snapshot sheets to data/videos/<id>/.
+# No keys, no sign-in, no schedule. Start it: Actions tab -> "Video browser" -> Run workflow, or put the link in
+# tools/video/START_BROWSER and push.
+name: Video browser
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "YouTube link"
+        required: true
+      every:
+        description: "Seconds between snapshots"
+        default: "5"
+  push:
+    branches: [claude/vintage-clothing-scraper-w0c742]
+    paths: [tools/video/START_BROWSER]
+permissions:
+  contents: write
+concurrency:
+  group: video-browser
+  cancel-in-progress: false
+jobs:
+  browse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: python -m pip install -q playwright pillow
+      - name: Snapshots
+        env:
+          INPUT_URL: ${{ github.event.inputs.url }}
+          INPUT_EVERY: ${{ github.event.inputs.every }}
+        run: |
+          URL="$INPUT_URL"; EVERY="$INPUT_EVERY"
+          [ -z "$URL" ] && URL=$(sed -n 's/^url=//p' tools/video/START_BROWSER)
+          [ -z "$EVERY" ] && EVERY=$(sed -n 's/^every=//p' tools/video/START_BROWSER)
+          xvfb-run -a python tools/video/browser_frames.py "$URL" "${EVERY:-5}"
+      - name: Save sheets
+        run: |
+          git config user.name "video-browser-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/videos
+          git commit -m "Video browser snapshots $(date -u +%F_%H%M)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
