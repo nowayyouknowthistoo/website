@@ -152,3 +152,15 @@ reprint. These go in the listing notes only. Nothing is removed for them.
   60 World Domination (black). The Loser shirt shown is black, so the slip does not document that one.
 - **Order slip 2/2/90:** 150 Nirvana tour tees, 50 L and 100 XL.
 - Neck labels were mostly unreadable at 720p, so nothing new on blanks.
+
+## From r/Nirvana and related threads (commenters' claims, not verified)
+- **Vestibule / Fudge Packin':** first version has the Sub Pop logo and a thinner logo with a different "N"; the 1991/92
+  version drops Sub Pop (one commenter: white Anvil tag). Missing back print = not one of the valuable ones. A logo
+  stretched tall with odd spacing is a bootleg sign.
+- **Smiley with no trademark mark:** seen; one owner dates it to 1990/91. Poster saw asking prices of $600 and $1,000.
+- **Smiley with 1991 UK tour dates on the back:** one buyer says bought at the Birmingham merch table.
+- **Black In Utero:** the real one is described as friends-and-family only, Brockum tag, $10k+; most black ones are fakes
+  (Thailand, fake Giant tags).
+- **Heart-Shaped Box:** expected on Giant by Tultex (some Brockum) with "(c) 1993 Nirvana under license to Brockum";
+  "Giant by Tee Jays" is called a fake sign.
+- Threads: reddit.com/r/Nirvana/comments/ 1gutijy, 1tz010j, 1lqu1ys, 1xpfz7f, 1koawae
