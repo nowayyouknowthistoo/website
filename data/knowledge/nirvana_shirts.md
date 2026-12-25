@@ -62,3 +62,84 @@ The tag only says "title matches design X". It never removes anything, and the u
 Bleach-era: Oneita and Screen Stars. In Utero: Fruit of the Loom retagged **Brockum**. Unplugged and later:
 **Giant**. A modern Gildan blank, a "Nirvana 1988 Seattle" print or "officially licensed" usually means a
 reprint. These go in the listing notes only. Nothing is removed for them.
+
+---
+
+# From the video's transcript (Lance England, Tacoma/Seattle collector, Bidstitch interview)
+
+## Printers: who made the real ones
+- **Jim Sorensen** (also of Skin Yard) printed the best and now most valuable shirts for Green River, Alice in
+  Chains, Soundgarden, Pearl Jam and early Nirvana. He kept dated receipt books from about 1987–93: who
+  ordered, how many, what it cost. Example: Sub Pop / Bruce Pavitt, Feb 2, 1990, 150 Nirvana shirts.
+  **He only bought large and XL blanks.** Lance's rule: "if it's a medium I didn't print it". So a small or
+  medium of a Sorensen-printed design is a warning sign.
+- **Jeff Ross** printed Sub Pop shirts (Mudhoney Barker, the Bleach-era Nirvana designs). His shirts can have
+  his **hanger tag with wash instructions**.
+- **J Bob** is also named among the top printers.
+- Pearl Jam's Jeff Ament worked with Sorensen on Pearl Jam designs. Test prints were often done on Pellon.
+- Merch-booth price back then: about $15.
+
+## Nirvana
+- **Lame Fest, Seattle Moore Theatre, June 9, 1989** (Mudhoney, Tad, Nirvana, "Sub Pop sells out"): given
+  only to the bands, never sold. Lance calls it a top 3 rarest Nirvana shirt. It was the first show where
+  Bleach was sold (on white vinyl).
+- **Lame Fest UK 1989**: long sleeve, plus a **hoodie** version few people know about. A different Lame Fest
+  shirt from the next year has a **licence plate** on the front.
+- **Black In Utero (friends and family / band)**: copper in the lettering, sold for about $20,000. A Japanese
+  seller asked $40–50k.
+- **Nevermind with "Nevermind" at the top** (not the bottom) and the Flower Sniffin' back: never seen for sale,
+  maybe a test print. A regular Nevermind is about $600.
+- **Red Hot Chili Peppers / Nirvana / Pearl Jam 1991 tour**: Chili Peppers on the front, the others on the back
+  ("Pearl Jam" in text only). Someone offered $5,000 for one.
+- **Sliver**: the **white** one is about twice as rare as the black. An **Acme** tag (Giant licensing,
+  Australia) makes it rarer, especially in medium.
+- **Cow Palace / Bosnia benefit** one-show shirt: one sold for $5,000; Lance says $3,500–5,000.
+- **First Smiley**: Jeff Ross print with his wash tag, slightly different colours, **no date and no "Geffen" on
+  the sleeve**. The Geffen-sleeve ones (maybe promos) are about $600. A first print is about double.
+- **Bleach long sleeve with a different back** and a **reversed photo** (Kurt playing right-handed): one sold
+  for about $6,000.
+- **Loser (Sub Pop)**: the original 1989 Sorensen print has an **egg-shaped "O"** in LOSER. The 1991–93
+  reprints have a round O. An original is about $1,500.
+- **KOKA benefit (Seattle)**: the "Sugar" shirt (about 20–25 printed by Owen, Sub Pop logo copied on the back),
+  plus a separate show shirt.
+- **Nirvana / Mudhoney / Supersuckers '89** Sub Pop show shirts: black and other colours, with different bands
+  on different nights.
+- **Kill Rock Stars** Olympia show shirt (about 1991).
+- **MTV Live and Loud (Dec 13, 1993)**: given only to people who worked the show.
+- **Parking-lot bootlegs from the era** (for example an airbrushed one from the tour with Sonic Youth):
+  collectors like these too.
+- **Vestibule**: Lance owns the screen film. Lots of photos show Kurt wearing it.
+- Other pieces he showed: the 1992 Stockholm crew jacket (Kurt's guitar tech's), and an original Sub Pop jacket
+  with a patch and a hand-stitched name.
+
+## Other Sub Pop bands
+- **Mudhoney "Barker"** (the wrestler from a Hollywood postcard, Jeff Ross): the regular one has a **blank
+  back**. A **Sub Pop test-print back** and a **rainbow-text** version are very rare. Jason Everman was photographed
+  wearing it. Mudhoney **Grunge Fest** shirt with a "Touch Me I'm Dick" back. Mudhoney screen film signed by Pavitt.
+- **Tad**: a **white** Tad shirt with Tad on the back (Kurt was photographed wearing it on the '89 tour; they only
+  sold black ones). A Tad shirt with a wash tag and a **blue Sub Pop** back. **8-Way Santa** shirt.
+  Tad's own '94 tour shirt (Tad toured with Soundgarden, US and European versions).
+- **Sub Pop "World Domination"** shirt with the globe, the original **Sub Pop bleached tee** (Jeff Ross hanger
+  tag), and Green River on the 1989 order sheets.
+- **Coffin Break** (one of Kurt's favourite bands), **Supersuckers '89**, **Skin Yard** test prints.
+
+## Soundgarden (many printed by Sorensen)
+- **Maximum Breakage 1990** with Kim Thayil photo; backs read "Louder Than Shit" or "Louder Than Meat". About $2,000.
+- **Screaming Life '88**, **Hot Sweaty Bodies 1990**, the **Fingers For Life / Godzilla** back,
+  **Bad Motorfinger sweatshirt** (10–20 made) and a **puff-print** Bad Motorfinger, a Soundgarden/Danzig tour design
+  that management rejected, and the **'94 tour** shirt with Tad.
+
+## Pearl Jam
+- **Alive stick figure**: the **white** one is the rarest. Lance calls one back design probably the rarest Pearl Jam
+  shirt.
+- **Rock Candy splatter with Sweetwater** (a one-off show): about $3,500.
+- **Mookie Blaylock** (their name before Pearl Jam, several colours): $1,500–2,000.
+- **Ten** shorts and tank top. A **Boston Garden, April 10–11, 1994** Celtics Starter jacket. "Mr. Potato Head" test prints.
+
+## Alice in Chains and Mother Love Bone
+- **First Alice in Chains shirt**, "Who the f*** is Alice?" on the back: about $2,500.
+- **Mother Love Bone / Alice in Chains at the Central** (splatter print): at least $2,000.
+- **Shitty Cities tour** Levi's jacket (about 20–25 made).
+
+## Other bands he showed
+- Sonic Youth (Goo, Death Valley '69, colour variations), Red Hot Chili Peppers, Mad Season, Temple of the Dog.

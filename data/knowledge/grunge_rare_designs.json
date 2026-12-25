@@ -1,0 +1,131 @@
+{
+ "_note": "Rare grunge-band designs from the Lance England interview (see nirvana_shirts.md). Tags only, nothing removed.",
+ "designs": [
+  {
+   "band": "Mudhoney",
+   "name": "Barker (wrestler) / rainbow / Sub Pop test back",
+   "value": "",
+   "match": "barker|wrestler|mudhoney.{0,30}rainbow"
+  },
+  {
+   "band": "Mudhoney",
+   "name": "Grunge Fest / Touch Me I'm Dick",
+   "value": "",
+   "match": "grunge ?fest|touch me i.?m dick"
+  },
+  {
+   "band": "Mudhoney",
+   "name": "Superfuzz Bigmuff / early Sub Pop",
+   "value": "",
+   "match": "mudhoney.{0,40}(1988|1989|88|89|sub ?pop|superfuzz)"
+  },
+  {
+   "band": "Tad",
+   "name": "White Tad / blue Sub Pop back / 8-Way Santa",
+   "value": "",
+   "match": "tad.{0,40}(white|8.?way|sub ?pop|1989|89)"
+  },
+  {
+   "band": "Sub Pop",
+   "name": "World Domination globe",
+   "value": "",
+   "match": "world domination"
+  },
+  {
+   "band": "Sub Pop",
+   "name": "Loser (egg-shaped O)",
+   "value": "about $1,500",
+   "match": "\\bloser\\b"
+  },
+  {
+   "band": "Sub Pop",
+   "name": "Lame Fest / Sub Pop Sells Out",
+   "value": "",
+   "match": "lame ?fest|sub pop sells out"
+  },
+  {
+   "band": "Soundgarden",
+   "name": "Maximum Breakage 1990 / Louder Than",
+   "value": "about $2,000",
+   "match": "maximum breakage|louder than (sh|meat|s\\W)"
+  },
+  {
+   "band": "Soundgarden",
+   "name": "Screaming Life / Hot Sweaty Bodies / Fingers For Life",
+   "value": "",
+   "match": "screaming life|hot sweaty|fingers for life|godzilla"
+  },
+  {
+   "band": "Soundgarden",
+   "name": "Bad Motorfinger sweatshirt / puff print",
+   "value": "",
+   "match": "bad motor ?finger.{0,40}(sweat|puff|crew)|(sweat|puff).{0,40}bad motor ?finger"
+  },
+  {
+   "band": "Soundgarden",
+   "name": "Danzig tour / 1994 tour with Tad",
+   "value": "",
+   "match": "soundgarden.{0,40}(danzig|tad)|danzig.{0,40}soundgarden"
+  },
+  {
+   "band": "Pearl Jam",
+   "name": "Alive stick figure (white rarest)",
+   "value": "",
+   "match": "pearl jam.{0,40}\\balive\\b|\\balive\\b.{0,40}pearl jam|stick ?(figure|man).{0,40}pearl|pearl.{0,40}stick ?(figure|man)"
+  },
+  {
+   "band": "Pearl Jam",
+   "name": "Rock Candy splatter / Sweetwater",
+   "value": "about $3,500",
+   "match": "rock candy|sweetwater"
+  },
+  {
+   "band": "Pearl Jam",
+   "name": "Mookie Blaylock",
+   "value": "$1,500-2,000",
+   "match": "mookie|blaylock"
+  },
+  {
+   "band": "Pearl Jam",
+   "name": "Boston Garden 1994 / Mr. Potato Head",
+   "value": "",
+   "match": "boston garden|potato ?head"
+  },
+  {
+   "band": "Alice in Chains",
+   "name": "First shirt: Who the f*** is Alice",
+   "value": "about $2,500",
+   "match": "who the .{0,6} is alice"
+  },
+  {
+   "band": "Alice in Chains",
+   "name": "Mother Love Bone / AIC at the Central",
+   "value": "$2,000+",
+   "match": "mother love ?bone|central tavern|at the central"
+  },
+  {
+   "band": "Alice in Chains",
+   "name": "Shitty Cities tour",
+   "value": "",
+   "match": "sh.tty cities"
+  },
+  {
+   "band": "Green River",
+   "name": "Green River (Sorensen era)",
+   "value": "",
+   "match": "green river"
+  },
+  {
+   "band": "Coffin Break",
+   "name": "Coffin Break",
+   "value": "",
+   "match": "coffin break"
+  },
+  {
+   "band": "Skin Yard",
+   "name": "Skin Yard",
+   "value": "",
+   "match": "skin yard"
+  }
+ ]
+}
