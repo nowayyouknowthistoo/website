@@ -1,0 +1,5687 @@
+{
+ "_note": "Every Sub Pop artist, from the user's spreadsheet (Every_Sub_Pop_artist.xlsx, Dec 25). singles_club = Singles Club volume; sp_min = lowest SP catalog number seen in 'detail'.",
+ "artists": [
+  {
+   "artist": "10 Minute Warning",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "3X Infinity",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP396",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 396
+  },
+  {
+   "artist": "5ive Style",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "68 Comeback",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "764-HERO",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "A Frames",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Acid Mothers Temple",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP626, with Kinski",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 626
+  },
+  {
+   "artist": "Aeon Station",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "AFCGT",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Afghan Whigs",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Aimee Mann",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP525, SP546",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 525
+  },
+  {
+   "artist": "Akimbo",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP540",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 540
+  },
+  {
+   "artist": "Alan Sparhawk",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Album Leaf",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "All Night Radio",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Amazing Crowns",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Amen Dunes",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "American Psycho Band",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Ancient Shapes",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Anniversary",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Antiseen",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Arbor Labor Union",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Arlo",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Arthur & Yu",
+   "current": null,
+   "singles_club": "3",
+   "how": "Release",
+   "detail": "SP821",
+   "source": "Label Singles Club page",
+   "sp_min": 821
+  },
+  {
+   "artist": "Avi Buffalo",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "Albums SP865, SP1047",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 865
+  },
+  {
+   "artist": "Azalia Snail",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Babes in Toyland",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Band of Horses",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Baptist Generals",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bare Minimum",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bartees Strange",
+   "current": null,
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bassekou Kouyate and Ngoni ba",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Beach Boys",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Beach House",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Beachwood Sparks",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Beakers",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 5 cassette",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": null
+  },
+  {
+   "artist": "Beat Happening",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Ben Harper",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP525",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 525
+  },
+  {
+   "artist": "Ben Sollee",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Best Kissers in the World",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Beths",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bewitched",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Big Chief",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Big Damn Crazy Weight",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Billy Childish",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Black Halos",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Black Lips",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Black Mountain",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Black Tones",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Blitzen Trapper",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Blood Circus",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bloodhag",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP540",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 540
+  },
+  {
+   "artist": "Blouse",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Blue Rags",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Blues Control",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "BNH Deluxe",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bob's Burgers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Boeckner",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bonnie \"Prince\" Billy",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Botch",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP540",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 540
+  },
+  {
+   "artist": "Boy Dirt Car",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 100 (1986)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "Bret McKenzie",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bria Salmena",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Briefs",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bright Eyes",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Broken Girl",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Brontez Purnell",
+   "current": null,
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bruce Gilbert",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Brunettes",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Bug Club",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Built to Spill",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Bully",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Calexico and Iron & Wine",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Candy 500",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Car Seat Headrest",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Carissa's Wierd",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Cartel Madras",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Cassidy Whitmore",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "SP515",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 515
+  },
+  {
+   "artist": "Cat Butt",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Catheters",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Chad VanGaalen",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "CHAI",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Champ",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Chappaquiddick Skyline",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Charlie Gabriel",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Chat Pile",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Cheap Trick",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Chemistry Set",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 200 (1988)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "Chixdiggit",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Chris Cornell",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP575; also in Soundgarden",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 575
+  },
+  {
+   "artist": "Christopher Fleeger",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Circle",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Clarke and the Himselfs",
+   "current": null,
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Climax Golden Twins",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP843, with A Frames",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 843
+  },
+  {
+   "artist": "clipping.",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Cobra Verde",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "CocoRosie",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Codeine",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Coffin Break",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Combustible Edison",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Come",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Comets on Fire",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Condominium",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Constantines",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Cooling Prongs",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Corridor",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Cosmic Psychos",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Crackerbash",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Creatures",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Creep",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Creeper Lagoon",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Crooked Fingers",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "CSS",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Cullen Omori",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Damien Jurado",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Damon & Naomi",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dangerous Birds",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 100 (1986)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "Daniel Martin Moore",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Danielle Howle",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dark Fantastic",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Das Damen",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Daughn Gibson",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "David Cross",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Dead C",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dead Moon",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Deaf Wish",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dean Whitmore",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Death Cab for Cutie",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Death Vessel",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "DEBBY FRIDAY",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Deche Dans Face",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Deep Sea Diver",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Deeper",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Deerhunter",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Denison/Kimball Trio",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Derelicts",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Destroyer",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dickless",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dickless All-Stars",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Didjits",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dina Martina",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dinosaur Jr.",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "DJ Spooky",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP396",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 396
+  },
+  {
+   "artist": "Dntel",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Doldrums",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dot Allison",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Downtown Boys",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dreamdecay",
+   "current": null,
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dum Dum Girls",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Duma",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dummy",
+   "current": null,
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Dutchess & the Duke",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Dwarves",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Earth",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Ed Schrader's Music Beat",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP1000",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 1000
+  },
+  {
+   "artist": "Eddie Vedder",
+   "current": null,
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Elastica",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Elected",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Electric Frankenstein",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Elemental",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP529, with Heather Duby",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 529
+  },
+  {
+   "artist": "Elevator to Hell / Elevator Through",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "En Attendant Ana",
+   "current": null,
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Enon",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Eric Johnson",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Eric Matthews",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Eric's Trip",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Eugene Mirman",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Evil Tambourines",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "FACS",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Fallouts",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Fastbacks",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Father John Misty",
+   "current": "Yes",
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "feedtime",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Fields of Gaffney",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Finom (formerly Ohmme)",
+   "current": null,
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Flake Music",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Flaming Lips",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Fleet Foxes",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Flight of the Conchords",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Flock of Dimes",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Fluid",
+   "current": "Yes",
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Foals",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Forth Wanderers",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Frankie Cosmos",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Frausdots",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Friends of Dean Martinez",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Fruit Bats",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Fucked Up",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Fuckers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Fugazi",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Full Toilet",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Gardener",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Gary Lee Conner",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Gas Huffer",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Gaye Su Akyol",
+   "current": null,
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Gene",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Get Up Kids",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Girl and Girl",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Girl Trouble",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Gits",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Gluecifer",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Go",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Go! Team",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Goat",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Godflesh",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "godheadSilo",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Gories",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Gorilla",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Gotobeds",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Grand Archives",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Green Magnet School",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Green River",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Grifters",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Guerilla Toss",
+   "current": "Yes",
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Gumball",
+   "current": null,
+   "singles_club": "1",
+   "how": "Split or compilation",
+   "detail": "SP121, Alice Cooper tribute",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 121
+  },
+  {
+   "artist": "The Gutter Twins",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "haha same",
+   "current": null,
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Hand Habits",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Handsome",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Handsome Furs",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Hank Williams III",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP525",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 525
+  },
+  {
+   "artist": "Hannah Jadagu",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Happy Birthday",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Hardship Post",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Hater",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Hayden Pedigo",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Hazel",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Head and the Heart",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Heather Duby",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Helio Sequence",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Helios Creed",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Hellacopters",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Helmet",
+   "current": null,
+   "singles_club": "1",
+   "how": "Split or compilation",
+   "detail": "SP140",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 140
+  },
+  {
+   "artist": "Heroic Doses",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Heron Oblivion",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "HIDE",
+   "current": null,
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "His Electro Blue Voice",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Hole",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Holopaw",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Homesick",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Homo-Eradicus",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP540",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 540
+  },
+  {
+   "artist": "Honeymoon Killers",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Hookers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Hot Hot Heat",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Hot Snakes",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "House of Pain",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "HRDR",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Human Touch",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Hunx & His Punx",
+   "current": null,
+   "singles_club": "7",
+   "how": "Release",
+   "detail": "SP1519",
+   "source": "Label Singles Club page",
+   "sp_min": 1519
+  },
+  {
+   "artist": "Husky",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Idée du Nord",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP198",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 198
+  },
+  {
+   "artist": "The (International) Noise Conspiracy",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Iron & Wine",
+   "current": "Yes",
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Irreversible Entanglements",
+   "current": null,
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Is It…Dead?",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "J Mascis",
+   "current": "Yes",
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jaill",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jale",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jason Falkner",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jason Loewenstein",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jeff Tweedy",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jennifer Gentle",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jeremy Enigk",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jesca Hoop",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jessamine",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jessica Winter & Jonathan Snipes",
+   "current": null,
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Jesus and Mary Chain",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jimmie Dale Gilmore",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jo Passed",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Joe Pernice",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "Of Pernice Brothers",
+   "source": "Sub Pop Bandcamp",
+   "sp_min": null
+  },
+  {
+   "artist": "John Waters",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Johnny Cash",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP525",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 525
+  },
+  {
+   "artist": "Johnny Dowd",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jon Auer",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP575",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 575
+  },
+  {
+   "artist": "Jon Benjamin – Jazz Daredevil",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Jon Spencer Blues Explosion",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Jonathan Meiburg",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Josh Tillman",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "SP1067; also records as Father John Misty",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 1067
+  },
+  {
+   "artist": "J.R.C.G.",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Julia Jacklin",
+   "current": null,
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Julie Doiron",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Julien Baker",
+   "current": null,
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Juno",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Keiji Haino",
+   "current": null,
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Kelley Stoltz",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Kent 3",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Kikagaku Moyo",
+   "current": null,
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Kim Gordon & J Mascis",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "King Khan",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "SP861, with Pat Meteor",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 861
+  },
+  {
+   "artist": "King Tuff",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Kinski",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Kiwi Jr.",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Knife Knights",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Koes Barat",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Kreviss",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Kristin Kontrol",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Kyle Craft",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "L7",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "La Luz",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lael Neale",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lala Lala",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Laughing Hyenas",
+   "current": null,
+   "singles_club": "1",
+   "how": "Split or compilation",
+   "detail": "SP121, Alice Cooper tribute",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 121
+  },
+  {
+   "artist": "The Lazy Cowgirls",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Le Ren",
+   "current": null,
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lee Bains + The Glory Fires",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Legend!",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Les Savy Fav",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Les Thugs",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lex Walton",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "LIDS",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lilys",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Loma",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lonely Moans",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Loney, Dear",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Longstocking",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Looper",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lori Goldston",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP1000",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 1000
+  },
+  {
+   "artist": "Los Lobos",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP525",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 525
+  },
+  {
+   "artist": "L.O.T.I.O.N. Multinational Corporation",
+   "current": null,
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lou Barlow",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Love as Laughter",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Love Battery",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Low",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lower Dens",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lubricated Goat",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Luluc",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Luna",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lupe Diaz",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 100 (1986)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "LVL UP",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Lyla Foy",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Macklemore",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "SP1028",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 1028
+  },
+  {
+   "artist": "Mad Daddys",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Magstatic",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Makers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Male Bonding",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Man Man",
+   "current": "Yes",
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Margaritas Podridas",
+   "current": null,
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Margo Guryan",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "Listed on the label's Bandcamp",
+   "source": "Sub Pop Bandcamp",
+   "sp_min": null
+  },
+  {
+   "artist": "Marika Hackman",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mark Arm",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mark Kozelek",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mark Lanegan",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mark Sultan",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "SP811",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 811
+  },
+  {
+   "artist": "Mary Jane Dunphe",
+   "current": null,
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mass Gothic",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Matthew \"Doc\" Dunn",
+   "current": null,
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Mayor",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mazarin",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Meat Puppets",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mecca Normal",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Memoryhouse",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Merchandise",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "METZ",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Michael Penn",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP546",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 546
+  },
+  {
+   "artist": "Michael Yonkers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Migala",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mika Miko",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mike & The Melvins",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mike Flood",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mike Ireland and Holler",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Minor Poet",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mirel Wagner",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mission of Burma",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mister Heavenly",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Moaning",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Moby",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Modest Mouse",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mogwai",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Monkeywrench",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Mono Men",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Monopoly Queen",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Moonsocket",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Moor Mother",
+   "current": null,
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Morgan Delt",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Mountain Goats",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Mudhoney",
+   "current": "Yes",
+   "singles_club": "1, 2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Muffs",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Murder City Devils",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Naima Bock",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Naked Raygun",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 100 (1986)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "Nation of Language",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Nebula",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Nick Cave & Shane MacGowan",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Night Kings",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Nightcaps",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Nights and Days",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 200 (1988)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "Niki & The Dove",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Nirvana",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "No Age",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Notwist",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Obits",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "OCnotes",
+   "current": null,
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Om",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Omni",
+   "current": "Yes",
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Orville Peck",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Oxford Collapse",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pain Teens",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pallbearer",
+   "current": null,
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Papercuts",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Party Dozen",
+   "current": null,
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pat Meteor",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "SP861, with King Khan",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 861
+  },
+  {
+   "artist": "Patrick Shiroishi",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Patton Oswalt",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Peaking Lights",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP1000",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 1000
+  },
+  {
+   "artist": "Pearl Jam",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP371",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 371
+  },
+  {
+   "artist": "Pedro the Lion",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Peechees",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Perfect Son",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pernice Brothers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pickle Darling",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pigeonhed",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pigface",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Piper Cub",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "PISS",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pissed Jeans",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pleasure Forever",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Plexi",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Poison 13",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Poison Idea",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pond",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Poor Moon",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Porridge Radio",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Porter Ray",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Postal Service",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Poster Children",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Preservation Hall Jazz Band",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pretty Girls Make Graves",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Protomartyr",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP1000",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 1000
+  },
+  {
+   "artist": "Purple Knight",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Pussy Galore",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Quadrajets",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Quasi",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Radio Birdman",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Railroad Jerk",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rapeman",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Rapture",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Red House Painters",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Red Red Meat",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Regurgitator",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Reid Paley",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rein Sanction",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Retribution Gospel Choir",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Reverend Horton Heat",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rick and Morty",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "Soundtrack, SP1265",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 1265
+  },
+  {
+   "artist": "Rick White",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Ripe",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Robin Pecknold",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Robyn Hitchcock",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rocket from the Crypt",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rogue Wave",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rolling Blackouts Coastal Fever",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rollins Band",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Ron Sexsmith",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rose Windows",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rosie Thomas",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Royal Trux",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Ruby Suns",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rusty Willoughby",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Ryan Kattner & Brett Morris",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Rye Coalition",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "S. Carey",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Saint Etienne",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sam Beam and Jesca Hoop",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sam Jayne",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sandy Duncan's Eye",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sarah Silverman",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Savage Republic",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 100 (1986)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "The Scientists",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Scott Morgan",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP483, with The Hellacopters",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 483
+  },
+  {
+   "artist": "Scratch Acid",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 100 (1986)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "Screaming Trees",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Scud Mountain Boys",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Seaweed",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sebadoh",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sera Cahoone",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Severin",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "S.F. Seals",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Shabazz Palaces",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Shadracks",
+   "current": null,
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Shaina Shepherd",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Shannon Lay",
+   "current": null,
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sharon Van Etten",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP1049, with Shearwater",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 1049
+  },
+  {
+   "artist": "Shearwater",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sheltered Workshop Singers",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Shiner",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Shins",
+   "current": null,
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Shonen Knife",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Shudder to Think",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sick & Wrong",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sidney Gish",
+   "current": null,
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sister Double Happiness",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sister Ray",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Six Finger Satellite",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Skin Yard",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Skinny Puppy",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 100 (1986)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "Slayer",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP368, with T.S.O.L.",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 368
+  },
+  {
+   "artist": "Sleater-Kinney",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sleep Capsule",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "SLIFT",
+   "current": "Yes",
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sloan",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP198",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 198
+  },
+  {
+   "artist": "S*M*A*S*H",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Smashing Pumpkins",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Snowbud & the Flower People",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "So Pitted",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sonic Youth",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Soul-Junk",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Soundgarden",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sparkmarker",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Spencer Krug",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Spinanes",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Spiritualized",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Spoek Mathambo",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sport of Kings",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 7 cassette",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": null
+  },
+  {
+   "artist": "Sportsguitar",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sprinkler",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "SPRINTS",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Starkweathers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Σtella",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Stereolab",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Steve Albini",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 100 (1986)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "Steve Earle",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Steve Fisk",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Steven Jesse Bernstein",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Still Corners",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Strange Voices",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP396",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 396
+  },
+  {
+   "artist": "Strange Wilds",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Strictly Ballroom",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Suki Waterhouse",
+   "current": "Yes",
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sukpatch",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "SUMAC",
+   "current": null,
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sunn O)))",
+   "current": "Yes",
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sunny Day Real Estate",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Supergrass",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Supersnazz",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Supersuckers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Survival Knife",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Swallow",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Sweeping Promises",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Swell",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Tacocat",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "TAD",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Tall Birds",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "SP729",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 729
+  },
+  {
+   "artist": "Tar",
+   "current": null,
+   "singles_club": "1",
+   "how": "Split or compilation",
+   "detail": "SP140",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 140
+  },
+  {
+   "artist": "Team Dresch",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "TEKE::TEKE",
+   "current": null,
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Telehealth",
+   "current": "Yes",
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Tenderloin",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Terry",
+   "current": null,
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Terry Lee Hale",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 200 (1988)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "Thee Headcoats",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Thee Hypnotics",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Thee Oh Sees",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "THEESatisfaction",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Thermals",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "These Immortal Souls",
+   "current": null,
+   "singles_club": "1",
+   "how": "Split or compilation",
+   "detail": "SP121, Alice Cooper tribute",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 121
+  },
+  {
+   "artist": "Thin White Rope",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Thomas Andrew Doyle",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Thornetta Davis",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Thrash Palace",
+   "current": null,
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Thrown Ups",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "Sub Pop 200 (1988)",
+   "source": "Wikipedia",
+   "sp_min": null
+  },
+  {
+   "artist": "THUMPERS",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Tindersticks",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Tiny Vipers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "To Rococo Rot",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Tobias Flowers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Total Control",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Trembling Blue Stars",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Truly",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Truman's Water",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Trupa Trupa",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "T.S.O.L.",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP368, with Slayer",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 368
+  },
+  {
+   "artist": "Tsunami",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Tunde Adebimpe",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "TV Priest",
+   "current": null,
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Twilight Singers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Twisted Teens",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Tyde",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Tyvek",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Ugly Casanova",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The U-Men",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Unnatural Helpers",
+   "current": null,
+   "singles_club": "3",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Unrest",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Unsane",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Uranium Club",
+   "current": null,
+   "singles_club": "4",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Urge Overkill",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Vanishing Twin",
+   "current": null,
+   "singles_club": "8",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Vaselines",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Velocity Girl",
+   "current": "Yes",
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Velvet Monkeys",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Vetiver",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Von Ryan's Express",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Vue",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The Walkabouts",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Walt Wagner",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Washed Out",
+   "current": "Yes",
+   "singles_club": "6",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "waterbaby",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Ween",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Weird Nightmare",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "West Section Line",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Weyes Blood",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The White Stripes",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "The William Loveday Intention",
+   "current": null,
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Wipers",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Wolf Eyes",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Wolf Parade",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Wolverton Brothers",
+   "current": null,
+   "singles_club": "1",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Wooden Shjips",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Y La Bamba",
+   "current": null,
+   "singles_club": "5",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Ya Tseen",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Young Fresh Fellows",
+   "current": null,
+   "singles_club": null,
+   "how": "Split or compilation",
+   "detail": "SP575",
+   "source": "KEXP Sub Pop catalog count-up",
+   "sp_min": 575
+  },
+  {
+   "artist": "YOUTH AGAINST SATAN",
+   "current": null,
+   "singles_club": null,
+   "how": "Release",
+   "detail": "Listed on the label's Bandcamp",
+   "source": "Sub Pop Bandcamp",
+   "sp_min": null
+  },
+  {
+   "artist": "The Yo-Yos",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Yuno",
+   "current": "Yes",
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Zak Sally",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Zeal & Ardor",
+   "current": null,
+   "singles_club": "7",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Zeke",
+   "current": null,
+   "singles_club": "2",
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Zen Guerrilla",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  },
+  {
+   "artist": "Zumpano",
+   "current": null,
+   "singles_club": null,
+   "how": "Label's own A–Z",
+   "detail": null,
+   "source": "Sub Pop artist list",
+   "sp_min": null
+  }
+ ],
+ "not_bands": [
+  {
+   "name": "Bruce Pavitt",
+   "what": "Label co-founder"
+  },
+  {
+   "name": "Iris Parker-Pavitt",
+   "what": "SP217; listed by the label as PARKER / PAVITT"
+  },
+  {
+   "name": "Charles Peterson",
+   "what": "Photographer"
+  },
+  {
+   "name": "Frank Kozik",
+   "what": "Poster artist"
+  },
+  {
+   "name": "Jeff Kleinsmith",
+   "what": "Label art director"
+  },
+  {
+   "name": "Jeff & Katie Kleinsmith",
+   "what": "SP269, a wedding invitation"
+  },
+  {
+   "name": "Megan & Brian",
+   "what": "SP1037; listed by KEXP, doesn't look like a band"
+  },
+  {
+   "name": "Jonathan & Lenka",
+   "what": "SP1034; listed by KEXP, doesn't look like a band"
+  },
+  {
+   "name": "Patent Pending",
+   "what": "Appears to be a design studio"
+  },
+  {
+   "name": "Gillian Gaar",
+   "what": "Author"
+  },
+  {
+   "name": "Clark Humphries",
+   "what": "Author"
+  },
+  {
+   "name": "Danny Bland and Greg Dulli",
+   "what": "SP1096, tied to a Danny Bland book"
+  },
+  {
+   "name": "HYPE!",
+   "what": "Documentary and its soundtrack"
+  },
+  {
+   "name": "Amphetamine Reptile",
+   "what": "Another record label; shared SP140"
+  },
+  {
+   "name": "The Young Accuser",
+   "what": "SP848, a fictional band per KEXP"
+  }
+ ],
+ "unconfirmed": [
+  {
+   "name": "The Action Suits",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Agung Gede",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Atlas Strategic",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Boyd Rice",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Chris and Carla",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Courtney Fortune",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Debo Band",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "The Fartz",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Finnigan's Baked",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Lethal Dosage",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Lois Maffeo",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Mydolls",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Spluii Numa",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  },
+  {
+   "name": "Turbonegro",
+   "why": "On a Wikipedia list or category only; not on the label's list or in the catalog pages checked"
+  }
+ ]
+}
