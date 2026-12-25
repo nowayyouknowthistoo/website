@@ -1,0 +1,31 @@
+# Sub Pop merchandise search (Poshmark public search, no keys, no schedule). Start: Actions tab -> "Merch search",
+# or change tools/gh_search/MERCH and push.
+name: Merch search
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/vintage-clothing-scraper-w0c742]
+    paths: [tools/gh_search/MERCH]
+permissions:
+  contents: write
+concurrency:
+  group: merch-search
+  cancel-in-progress: false
+jobs:
+  merch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Search
+        run: python tools/gh_search/merch.py
+      - name: Save results
+        run: |
+          git config user.name "band-search-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/merch
+          git commit -m "Merch search results $(date -u +%F_%H%M)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
