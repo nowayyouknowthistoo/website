@@ -266,6 +266,20 @@
    "rare": false,
    "value": "",
    "match": "parking lot|bootleg|airbrush"
+  },
+  {
+   "name": "Sonic Youth / Nirvana Tour '91 (pink airbrush mushroom cloud)",
+   "era": "1991",
+   "rare": true,
+   "value": "not stated",
+   "match": "(sonic youth.{0,40}nirvana|nirvana.{0,40}sonic youth).{0,40}(tour|91|1991)"
+  },
+  {
+   "name": "Nirvana Stockholm 1992 crew jacket",
+   "era": "1992",
+   "rare": true,
+   "value": "not stated",
+   "match": "nirvana.{0,30}stockholm|stockholm.{0,30}nirvana"
   }
  ],
  "tags": {

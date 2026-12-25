@@ -47,7 +47,7 @@
    "band": "Soundgarden",
    "name": "Maximum Breakage 1990 / Louder Than",
    "value": "about $2,000",
-   "match": "maximum breakage|louder than (sh|meat|s\\W)"
+   "match": "maximum breakage|louder than (sh|meat|fu|f\\W|s\\W)"
   },
   {
    "band": "Soundgarden",

@@ -143,3 +143,12 @@ reprint. These go in the listing notes only. Nothing is removed for them.
 
 ## Other bands he showed
 - Sonic Youth (Goo, Death Valley '69, colour variations), Red Hot Chili Peppers, Mad Season, Temple of the Dog.
+
+## Seen on screen in the Lance England video (full list: lance_video_visual_notes.md)
+- **Loser shirt O, checked on an enlarged frame:** the shirt Lance holds has a tall, narrow egg-shaped O and a worn print;
+  the comparison picture shown on screen at 27:20 has a wide round O with a small centre.
+- **Bleach tee hang tag (29:45):** yellow paper washing tag, water-based ink "to protect the environment".
+- **Order slip 11/20/89 (Bruce / Sub Pop):** 120 Nirvana (white), 50 each Loser, Tad, Green River, Mudhoney (white),
+  60 World Domination (black). The Loser shirt shown is black, so the slip does not document that one.
+- **Order slip 2/2/90:** 150 Nirvana tour tees, 50 L and 100 XL.
+- Neck labels were mostly unreadable at 720p, so nothing new on blanks.
