@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fastsearch</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="searchwrap">
+      <svg class="searchicon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 21l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"
+              fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <input id="q" type="search" autocomplete="off" autocapitalize="off"
+             spellcheck="false" placeholder="Search vintage listings…" autofocus>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip is-on" data-source="ebay" type="button">eBay</button>
+      <button class="chip is-on" data-source="etsy" type="button">Etsy</button>
+    </div>
+  </header>
+
+  <div class="statusline" id="status" aria-live="polite"></div>
+
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>No listings.</div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

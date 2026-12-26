@@ -1,0 +1,45 @@
+{
+  "count": 5,
+  "results": [
+    {
+      "listing_id": 1700000001,
+      "title": "Vintage Nirvana Band Tee 1990s Single Stitch",
+      "url": "https://www.etsy.com/listing/1700000001",
+      "price": {"amount": 4400, "divisor": 100, "currency_code": "USD"},
+      "shop_id": 9000001,
+      "when_made": "1990s"
+    },
+    {
+      "listing_id": 1700000002,
+      "title": "Handmade Grunge Flannel Shirt",
+      "url": "https://www.etsy.com/listing/1700000002",
+      "price": {"amount": 2599, "divisor": 100, "currency_code": "USD"},
+      "shop_id": 9000002,
+      "when_made": "2020_2025"
+    },
+    {
+      "listing_id": 1700000003,
+      "title": "Retro Nirvana Inspired Cropped Tee",
+      "url": "https://www.etsy.com/listing/1700000003",
+      "price": {"amount": 1850, "divisor": 100, "currency_code": "GBP"},
+      "shop_id": 9000003,
+      "when_made": "2020_2025"
+    },
+    {
+      "listing_id": 1700000004,
+      "title": "90s Vintage Grunge Oversized Shirt",
+      "url": "https://www.etsy.com/listing/1700000004",
+      "price": {"amount": 7000, "divisor": 100, "currency_code": "USD"},
+      "shop_id": 9000004,
+      "when_made": "1990s"
+    },
+    {
+      "listing_id": 1700000005,
+      "title": "Nirvana Smiley Embroidered Hoodie",
+      "url": "https://www.etsy.com/listing/1700000005",
+      "price": {"amount": 5250, "divisor": 100, "currency_code": "EUR"},
+      "shop_id": 9000005,
+      "when_made": "2020_2025"
+    }
+  ]
+}
