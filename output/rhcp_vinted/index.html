@@ -1,0 +1,80 @@
+<meta charset="utf-8">
+<title>Red Hot Chili Peppers — Vinted US $200-900</title><meta name="claude:search" content="Red Hot Chili Peppers Vinted US 200 to 900 dollars vintage band shirts">
+<style>
+/* A buying list: each card is one live listing (Vinted or Depop); photo and title open it. One quiet line says
+   whether the title shows a 90s sign. Filled in by the Python page builders (HEAD, SUB, KINDS, DATA). */
+:root{--bg:#efece4;--surface:#fbf9f4;--fg:#1c1a16;--muted:#6a6459;--line:#dcd6c9;--accent:#b5372a;--strong:#2f6b3f;--maybe:#8a5a00;
+--body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13120f;--surface:#1c1a16;--fg:#ece8de;--muted:#a49d90;--line:#2e2b25;--accent:#ff8670;--strong:#86d39b;--maybe:#f0c060;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13120f;--surface:#1c1a16;--fg:#ece8de;--muted:#a49d90;--line:#2e2b25;--accent:#ff8670;--strong:#86d39b;--maybe:#f0c060;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:14px}
+h1{font-size:30px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:6px 0 0;max-width:95ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+input,select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);min-width:0}
+input[type=search]{flex:1 1 180px}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.img{aspect-ratio:1;background-color:#fff;background-repeat:no-repeat;display:block}
+.body{padding:10px;display:grid;gap:4px}
+.price{font-size:18px;font-weight:700}.price small{font:12px var(--mono);color:var(--muted);font-weight:400;margin-left:6px}
+.title a{color:var(--fg);text-decoration:none;font-weight:600}.title a:hover{color:var(--accent);text-decoration:underline}
+.meta{font-size:12px;color:var(--muted)}
+.era{font-size:12px;color:var(--muted)}.era b{font-weight:700}.era .strong{color:var(--strong)}.era .possible{color:var(--maybe)}.era .search{color:var(--fg)}
+.where{font-size:11px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<div class="wrap">
+<header><h1 id="h"></h1>
+<p class="sub" id="sub"></p></header>
+<div class="bar" role="group" aria-label="Filters">
+<span id="kinds"></span>
+<select id="era" aria-label="90s"></select>
+<select id="src" aria-label="Where" hidden></select>
+<input type="search" id="q" placeholder="Search title, brand, size, country" aria-label="Search">
+<select id="sort" aria-label="Sort"><option value="hi">Price high→low</option><option value="lo">Price low→high</option></select>
+<span class="count" id="count"></span>
+</div>
+<div class="grid" id="grid"></div>
+<p style="text-align:center"><button class="chip" id="more" hidden>Show more</button></p>
+</div>
+<script>
+const HEAD="Red Hot Chili Peppers \u00b7 Vinted US \u00b7 $200\u2013900",SUB="Red Hot Chili Peppers on <b>Vinted US</b> (vinted.com), <b>$200\u2013900</b>, read Dec 28, 2026. Tabs are the <b>type</b> of shirt; the menu is a <b>price tier</b>. Prices are the seller's USD price before fees. Nothing removed for looking fake \u2014 you decide. Tap a photo to open the listing.",KINDS=["all", "Blood Sugar Sex Magik", "Californication", "One Hot Minute", "RHCP (other)"],DATA=[{"title": "Vintage Red Hot Chili Peppers 1995 One Hot Minute Tour Band T-Shirt L Giant Rare", "brand": "Red Hot Chili Peppers", "size": "L", "condition": "Very good", "usd": 800, "local": "800 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/11053431551-vintage-red-hot-chili-peppers-1995-one-hot-minute-tour-band-t-shirt-l-giant-rare", "kind": "One Hot Minute", "level": "hi", "notes": ["L", "Red Hot Chili Peppers"], "sprite": ["rv1.jpg", 0, 0, 2]}, {"title": "Vintage early 90s Red Hot Chili Peppers shirt", "brand": "", "size": "S", "condition": "Very good", "usd": 750, "local": "750 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/9946649369-vintage-early-90s-red-hot-chili-peppers-shirt", "kind": "RHCP (other)", "level": "hi", "notes": ["S"], "sprite": ["rv1.jpg", 1, 0, 2]}, {"title": "🚨GRAIL 1 of 1 90s Red Hot Chili Peppers tee🚨", "brand": "Red Hot Chili Peppers", "size": "L", "condition": "Very good", "usd": 500, "local": "500 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/11071839553-grail-1-of-1-90s-red-hot-chili-peppers-tee", "kind": "RHCP (other)", "level": "mid", "notes": ["L", "Red Hot Chili Peppers"], "sprite": ["rv1.jpg", 2, 0, 2]}, {"title": "Red Hot Chilli Peppers Californication Band Hoodie", "brand": "red hot chilli peppers", "size": "XL", "condition": "Very good", "usd": 450, "local": "450 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/9948765844-red-hot-chilli-peppers-californication-band-hoodie", "kind": "Californication", "level": "mid", "notes": ["XL", "red hot chilli peppers"], "sprite": ["rv1.jpg", 3, 0, 2]}, {"title": "Vintage RARE Red Hot Chili Peppers “Suckle Up to the Breast of Mother Earth Tour” Cropped T-Shirt", "brand": "Red Hot Chili Peppers", "size": "M / US 8-10", "condition": "Very good", "usd": 349, "local": "348.95 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/11242569341-vintage-rare-red-hot-chili-peppers-suckle-up-to-the-breast-of-mother-earth-tour-cropped-t-shirt", "kind": "RHCP (other)", "level": "lo", "notes": ["M / US 8-10", "Red Hot Chili Peppers"], "sprite": ["rv1.jpg", 4, 0, 2]}, {"title": "90s Red Hot Chili Peppers Tattoo Girl T Shirt", "brand": "GIANT", "size": "XL", "condition": "Very good", "usd": 345, "local": "345 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/10079202606-90s-red-hot-chili-peppers-tattoo-girl-t-shirt", "kind": "RHCP (other)", "level": "lo", "notes": ["XL", "GIANT"], "sprite": ["rv1.jpg", 5, 0, 2]}, {"title": "Rare Red Hot Chili Peppers Black T-shirt", "brand": "Anvil", "size": "M", "condition": "Good", "usd": 320, "local": "320 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/10483099776-rare-red-hot-chili-peppers-black-t-shirt", "kind": "RHCP (other)", "level": "lo", "notes": ["M", "Anvil"], "sprite": ["rv1.jpg", 6, 0, 2]}, {"title": "Vintage 1994 Red Hot Chili Peppers Big Smile Foreign Tour", "brand": "GIANT", "size": "L", "condition": "Good", "usd": 320, "local": "320 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/10063884870-vintage-1994-red-hot-chili-peppers-big-smile-foreign-tour", "kind": "RHCP (other)", "level": "lo", "notes": ["L", "GIANT"], "sprite": ["rv1.jpg", 7, 0, 2]}, {"title": "Vintage 90s Red Hot Chili Peppers Band T-Shirt Size M Black Tee", "brand": "UCLA", "size": "M", "condition": "Very good", "usd": 300, "local": "300 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/11066700316-vintage-90s-red-hot-chili-peppers-band-t-shirt-size-m-black-tee", "kind": "RHCP (other)", "level": "lo", "notes": ["M", "UCLA"], "sprite": ["rv1.jpg", 8, 0, 2]}, {"title": "Vintage Red Hot Chilli Peppers T Shirt 90s XL Giant Californication Promo Band", "brand": "GIANT", "size": "XL", "condition": "Good", "usd": 299, "local": "299 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/10405581831-vintage-red-hot-chilli-peppers-t-shirt-90s-xl-giant-californication-promo-band", "kind": "Californication", "level": "lo", "notes": ["XL", "GIANT"], "sprite": ["rv1.jpg", 9, 0, 2]}, {"title": "Vintage Red Hot Chili Peppers Blood Sugar Sex Magik tee euro radio store boot", "brand": "", "size": "M", "condition": "Good", "usd": 285, "local": "285 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/9948512468-vintage-red-hot-chili-peppers-blood-sugar-sex-magik-tee-euro-radio-store-boot", "kind": "Blood Sugar Sex Magik", "level": "lo", "notes": ["M"], "sprite": ["rv1.jpg", 0, 1, 2]}, {"title": "GRAIL Red Hot Chilli Peppers Giant 1999 Californication Size Medium", "brand": "GIANT", "size": "M", "condition": "Good", "usd": 250, "local": "250 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/11272082578-grail-red-hot-chilli-peppers-giant-1999-californication-size-medium", "kind": "Californication", "level": "lo", "notes": ["M", "GIANT"], "sprite": ["rv1.jpg", 1, 1, 2]}, {"title": "1990s Red Hot Chili Peppers Shirt", "brand": "", "size": "XL", "condition": "Very good", "usd": 250, "local": "250 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/10914392643-1990s-red-hot-chili-peppers-shirt", "kind": "RHCP (other)", "level": "lo", "notes": ["XL"], "sprite": ["rv1.jpg", 2, 1, 2]}, {"title": "Vintage Red Hot Chili Peppers Band Shirt", "brand": "unbranded", "size": "M", "condition": "Good", "usd": 250, "local": "250 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/10682893211-vintage-red-hot-chili-peppers-band-shirt", "kind": "RHCP (other)", "level": "lo", "notes": ["M", "unbranded"], "sprite": ["rv1.jpg", 3, 1, 2]}, {"title": "Vintage 1999 Red Hot Chili Peppers Californication Tour Long Sleeve XL", "brand": "Logo Athletic", "size": "XL", "condition": "Good", "usd": 250, "local": "250 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/10653858840-vintage-1999-red-hot-chili-peppers-californication-tour-long-sleeve-xl", "kind": "Californication", "level": "lo", "notes": ["XL", "Logo Athletic"], "sprite": ["rv1.jpg", 4, 1, 2]}, {"title": "Vintage 1992 Lollapalooza Festival T Shirt Pearl Jam RHCP Soundgarden", "brand": "unbranded", "size": "XL", "condition": "Satisfactory", "usd": 249, "local": "249 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/10995875865-vintage-1992-lollapalooza-festival-t-shirt-pearl-jam-rhcp-soundgarden", "kind": "RHCP (other)", "level": "lo", "notes": ["XL", "unbranded"], "sprite": ["rv1.jpg", 5, 1, 2]}, {"title": "REM shirt true vintage 90s Soundgarden grunge alternative nirvana RHCP pixies", "brand": "Fruit of the Loom", "size": "XL", "condition": "Good", "usd": 225, "local": "225 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/9475383751-rem-shirt-true-vintage-90s-soundgarden-grunge-alternative-nirvana-rhcp-pixies", "kind": "RHCP (other)", "level": "lo", "notes": ["XL", "Fruit of the Loom"], "sprite": ["rv1.jpg", 6, 1, 2]}, {"title": "Vintage Red Hot Chili Peppers 1990–91 New Year’s Eve Concert T-Shirt – Bill Graham SF – Rare", "brand": "Source Unknown", "size": "L", "condition": "Very good", "usd": 200, "local": "200 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/8587547935-vintage-red-hot-chili-peppers-1990-91-new-years-eve-concert-t-shirt-bill-graham-sf-rare", "kind": "RHCP (other)", "level": "lo", "notes": ["L", "Source Unknown"], "sprite": ["rv1.jpg", 7, 1, 2]}, {"title": "Vintage Red Hot chili peppers, the cramps tour T-shirt", "brand": "", "size": "L", "condition": "Very good", "usd": 200, "local": "200 $", "src": "Vinted", "where": "Vinted · US site: ships within the US · Seen in USA", "url": "https://www.vinted.com/items/8477748364-vintage-red-hot-chili-peppers-the-cramps-tour-t-shirt", "kind": "RHCP (other)", "level": "lo", "notes": ["L"], "sprite": ["rv1.jpg", 8, 1, 2]}];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("h").textContent=HEAD;
+document.getElementById("sub").innerHTML=SUB;
+const ERAS=[["all","Any price"],["lo","$200–349"],["mid","$350–549"],["hi","$550–900"]];
+document.getElementById("era").innerHTML=ERAS.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+const SRCS=[...new Set(DATA.map(r=>r.src).filter(Boolean))];
+const srcEl=document.getElementById("src");
+if(SRCS.length>1){srcEl.hidden=false;srcEl.innerHTML=`<option value="">Every site</option>`+SRCS.map(v=>`<option>${esc(v)}</option>`).join("")}
+let kind="all",shown=300;
+const SEEN=new Set(),FIRST=DATA.map(r=>!SEEN.has(r.url)&&SEEN.add(r.url));   // "all" lists each listing once
+const kEl=document.getElementById("kinds");
+kEl.innerHTML=KINDS.map(k=>{const n=k==="all"?SEEN.size:DATA.filter(r=>r.kind===k).length;return `<button class="chip" data-k="${k}" aria-pressed="${k===kind}">${k} (${n})</button> `}).join("");
+kEl.onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;kEl.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));shown=300;draw()};
+function eraLine(r){const n=r.notes&&r.notes.length?" · "+esc(r.notes.join(", ")):"";
+ const L={"lo":["$200–349","possible"],"mid":["$350–549","strong"],"hi":["$550–900","strong"]}[r.level];
+ return L?`<div class="era"><b class="${L[1]}">${L[0]}</b>${n}</div>`:(n?`<div class="era">${esc(r.notes.join(", "))}</div>`:"")}
+function card(r){const sp=r.sprite;
+ const im=sp?`<a href="${esc(r.url)}" target="_blank" rel="noopener"><div class="img" role="img" aria-label="${esc(r.title)}" style="background-image:url(photos/${esc(sp[0])});background-size:1000% ${sp[3]*100}%;background-position:${sp[1]/9*100}% ${sp[3]>1?sp[2]/(sp[3]-1)*100:0}%"></div></a>`:"";
+ return `<div class="card">${im}<div class="body"><div class="price">$${r.usd}<small>${esc(r.local)}</small></div>
+ <div class="title"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></div>
+ <div class="meta">${[r.brand,r.size&&("size "+r.size),r.condition].filter(Boolean).map(esc).join(" · ")}</div>
+ ${eraLine(r)}
+ <div class="where">${esc(r.where)}</div></div></div>`}
+function okEra(r,e){return e==="all"||r.level===e}
+function draw(){const q=document.getElementById("q").value.toLowerCase(),s=document.getElementById("sort").value,e=document.getElementById("era").value;
+ const sv=srcEl.value;
+ let rows=DATA.filter((r,i)=>(kind==="all"?FIRST[i]:r.kind===kind)&&okEra(r,e)&&(!sv||r.src===sv)&&(!q||(r.title+" "+r.brand+" "+r.size+" "+(r.where||"")).toLowerCase().includes(q)));
+ rows.sort((a,b)=>s==="hi"?b.usd-a.usd:a.usd-b.usd);
+ document.getElementById("count").textContent=rows.length+" listings";
+ document.getElementById("grid").innerHTML=rows.slice(0,shown).map(card).join("");
+ const m=document.getElementById("more");m.hidden=rows.length<=shown;m.textContent=`Show more (${rows.length-shown} left)`}
+document.getElementById("more").onclick=()=>{shown+=300;draw()};
+document.getElementById("q").oninput=()=>{shown=300;draw()};["sort","era","src"].forEach(i=>document.getElementById(i).onchange=()=>{shown=300;draw()});draw();
+</script>
