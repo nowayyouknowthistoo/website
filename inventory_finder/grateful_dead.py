@@ -48,16 +48,31 @@ CARTOON = re.compile(r"\bsnoopy\b|\bpeanuts\b|charlie brown|woodstock the|\bmick
                      r"sylvester|betty boop|felix the cat|\bpopeye\b|scooby|flintstones|winnie the pooh|"
                      r"\btigger\b|\beeyore\b|\bsmurf|\belmo\b|cookie monster|sesame street|ren (and|&) stimpy|"
                      r"\bbeavis\b|butt-?head|pink panther|curious george|\bopus\b|bloom county|\bpluto\b|"
-                     r"\bgoofy\b|donald duck|tom (and|&) jerry|woody woodpecker", re.I)
-BOOT_SIG = re.compile(r"tie ?dye|tie-dye|tiedye|bootleg|dead ?head|grateful|parking lot|single ?stitch|"
-                      r"\blot\b|\bvintage\b|\bvtg\b|\b19[789]\d\b|'?[789]0'?s\b|liquid blue|\btrippy\b|"
-                      r"\bacid\b|psychedelic|\bhippie\b|\bgroovy\b|\bdelta\b", re.I)
-CARTOON_NO = re.compile(r"\bdisney ?store\b|\bdisneyland\b|\bdisney world\b|official|licensed|\bnwt\b|"
-                        r"brand ?new|\bprimark\b|\bzara\b|\bh&m\b|\bshein\b", re.I)
+                     r"\bgoofy\b|donald duck|tom (and|&) jerry|woody woodpecker|"
+                     # wider set
+                     r"care bears?|my little pony|\bmlp\b|\brugrats\b|\bmuppets?\b|\bkermit\b|miss piggy|"
+                     r"powerpuff|animaniacs|tiny toons|south park|\bcartman\b|dexter'?s lab|"
+                     r"courage the cowardly|\brocko\b|speedy gonzales|marvin the martian|yosemite sam|"
+                     r"elmer fudd|road ?runner|wile e|\bdroopy\b|\bunderdog\b|mighty mouse|snagglepuss|"
+                     r"yogi bear|boo ?boo|huckleberry hound|he-?man|thundercats|\btmnt\b|ninja turtles|"
+                     r"strawberry shortcake|rainbow brite|holly hobbie|raggedy ann|where'?s waldo|\bwaldo\b|"
+                     r"\bpebbles\b|fred flintstone|scooby ?doo|\bdaffy\b|porky pig|foghorn leghorn|"
+                     r"\bbabar\b|\bziggy\b|\bgumby\b|\bpokey\b|rocky (and|&) bullwinkle|\bspeed racer\b|"
+                     r"\bastro boy\b|\bpopples\b|\bgremlins?\b|\bet\b phone|cabbage patch", re.I)
+# A cartoon only counts as a Dead *lot* shirt when the listing ties it to the Dead / the lot scene.
+# These are the white single-stitch parking-lot bootlegs, NOT generic licensed tie-dye cartoon tees —
+# so a plain "Snoopy tie dye" is NOT enough; it needs a Dead/parking-lot/bootleg sign.
+DEADLOT_SIG = re.compile(r"grateful ?dead|dead ?head|steal your face|jerry ?garcia|dancing bear|"
+                         r"sunshine daydream|\bbertha\b|parking lot|\blot tee|\blot shirt|\bbootleg\b|"
+                         r"\bgd\b|skull (and|&) rose|lightning bolt|13 ?point|\bterrapin\b|"
+                         r"\bdead\b(?=.{0,40}(lot|bootleg|tour|band|single ?stitch|parking))", re.I)
+CARTOON_NO = re.compile(r"\bdisney ?store\b|\bdisneyland\b|\bdisney world\b|disney parks|\bofficial\b|"
+                        r"\blicensed\b|\bnwt\b|brand ?new|\bprimark\b|\bzara\b|\bh&m\b|\bshein\b|"
+                        r"spirit (jersey|shirt)|civil regime", re.I)
 
 
 def is_cartoon(text):
-    return bool(CARTOON.search(text) and BOOT_SIG.search(text) and not CARTOON_NO.search(text))
+    return bool(CARTOON.search(text) and DEADLOT_SIG.search(text) and not CARTOON_NO.search(text))
 
 
 # Shirt TYPE (one per item, by this priority — the lot/quote/calvin kinds come first on purpose).
