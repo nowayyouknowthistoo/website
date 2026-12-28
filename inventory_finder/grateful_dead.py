@@ -40,6 +40,26 @@ GD_NO = re.compile(r"dead kennedys|walking dead|day of the dead|grateful ?dead ?
 MODERN = re.compile(r"\b20[0-2]\d\b|dead ?(and|&) ?company|dead ?and ?co\b|dead ?& ?co\b|fare thee well|"
                     r"\bjohn mayer\b|\bshakedown 20|\bd&c\b|dead forever|sphere 202", re.I)
 
+# Cartoon parking-lot bootlegs: the art is a cartoon character done Deadhead-style. These often DON'T
+# say "grateful dead", so they are inferred from the character PLUS a bootleg / tie-dye / vintage sign.
+CARTOON = re.compile(r"\bsnoopy\b|\bpeanuts\b|charlie brown|woodstock the|\bmickey mouse\b|\bminnie mouse\b|"
+                     r"\bmickey\b|cat in the hat|dr\.? ?seuss|\bgrinch\b|\blorax\b|\bgarfield\b|\bodie\b|"
+                     r"bart simpson|\bsimpsons\b|\btaz\b|tasmanian devil|looney tunes|bugs bunny|\btweety\b|"
+                     r"sylvester|betty boop|felix the cat|\bpopeye\b|scooby|flintstones|winnie the pooh|"
+                     r"\btigger\b|\beeyore\b|\bsmurf|\belmo\b|cookie monster|sesame street|ren (and|&) stimpy|"
+                     r"\bbeavis\b|butt-?head|pink panther|curious george|\bopus\b|bloom county|\bpluto\b|"
+                     r"\bgoofy\b|donald duck|tom (and|&) jerry|woody woodpecker", re.I)
+BOOT_SIG = re.compile(r"tie ?dye|tie-dye|tiedye|bootleg|dead ?head|grateful|parking lot|single ?stitch|"
+                      r"\blot\b|\bvintage\b|\bvtg\b|\b19[789]\d\b|'?[789]0'?s\b|liquid blue|\btrippy\b|"
+                      r"\bacid\b|psychedelic|\bhippie\b|\bgroovy\b|\bdelta\b", re.I)
+CARTOON_NO = re.compile(r"\bdisney ?store\b|\bdisneyland\b|\bdisney world\b|official|licensed|\bnwt\b|"
+                        r"brand ?new|\bprimark\b|\bzara\b|\bh&m\b|\bshein\b", re.I)
+
+
+def is_cartoon(text):
+    return bool(CARTOON.search(text) and BOOT_SIG.search(text) and not CARTOON_NO.search(text))
+
+
 # Shirt TYPE (one per item, by this priority — the lot/quote/calvin kinds come first on purpose).
 KIND_RULES = [
     ("Calvin & Hobbes", re.compile(r"calvin|hobbes", re.I)),
@@ -113,18 +133,27 @@ def rows(files=None):
         text = f"{r['title']} {r.get('brand', '')}"
         if r["url"] in seen or r["usd"] > MAXUSD or r["usd"] <= 0:
             continue
-        if not is_gd(text) or MODERN.search(text) or A.junk(text, r.get("brand", "")):
+        gd, cartoon = is_gd(text), is_cartoon(text)
+        if not (gd or cartoon) or MODERN.search(text) or A.junk(text, r.get("brand", "")):
             continue
         seen.add(r["url"])
-        out.append({**r, "kind": kind_of(text), "level": era_of(text), "notes": notes_of(text)})
+        if cartoon and not re.search(r"calvin|hobbes", text, re.I):
+            kind = "Cartoon / bootleg art"
+        elif cartoon:
+            kind = "Calvin & Hobbes"
+        else:
+            kind = kind_of(text)
+        out.append({**r, "kind": kind, "level": era_of(text), "notes": notes_of(text)})
     out.sort(key=lambda r: (-r["usd"]))
     return out
 
 
 SUB = ("Grateful Dead on <b>Vinted US</b> (vinted.com), <b>under $60</b>, read Dec 28, 2026 — tie dye, "
        "parking-lot / bootleg art, Calvin &amp; Hobbes parodies, lyric-quote tees (Sunshine Daydream, "
-       "Althea, Truckin'...), Steal Your Face &amp; dancing bears, and Jerry Garcia. Tabs across the top "
-       "are the <b>type</b> of shirt — the lot tees, quote tees and Calvin &amp; Hobbes are up front. The "
+       "Althea, Truckin'...), Steal Your Face &amp; dancing bears, Jerry Garcia, and <b>cartoon parking-lot "
+       "bootlegs</b> (Snoopy, Mickey, Cat in the Hat and friends done Deadhead-style — these mostly don't "
+       "say Grateful Dead, they're read from the art, so treat that tab as my best guess). Tabs across the "
+       "top are the <b>type</b> of shirt — the cartoon, lot, quote and Calvin &amp; Hobbes tees are up front. The "
        "<b>era menu</b> is <b style=\"color:var(--strong)\">70s</b> / <b style=\"color:var(--strong)\">80s</b> "
        "/ <b style=\"color:var(--maybe)\">90s</b> / <b>Undated</b> (no year on the listing — most parking-lot "
        "art lives here; your call on the decade). Only clearly modern items (Dead &amp; Company era, 2000s "
@@ -147,7 +176,8 @@ def main(data=None):
     data = [r for r in data if r.get("sprite")] + [r for r in data if not r.get("sprite")]
     counts = Counter(r["kind"] for r in data)
     # keep the lot/quote/calvin kinds first, then the rest by count
-    front = ["Parking lot / bootleg art", "Calvin & Hobbes", "Lyric / quote tee", "Tie dye"]
+    front = ["Cartoon / bootleg art", "Parking lot / bootleg art", "Calvin & Hobbes",
+             "Lyric / quote tee", "Tie dye"]
     kinds = [k for k in front if k in counts] + [k for k, _ in counts.most_common() if k not in front]
     head = "Grateful Dead · Vinted US · under $60 · 70s–90s + parking-lot art"
     page = Path(__file__).with_name("list_page_gd.html").read_text()
