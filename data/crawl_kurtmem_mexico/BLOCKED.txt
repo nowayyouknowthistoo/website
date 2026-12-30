@@ -1,0 +1,6 @@
+Mexican marketplaces could not be read on the free fetch tier (Dec 2026):
+- Mercado Libre MX (listado.mercadolibre.com.mx): bot_blocked
+- GoTrendier MX (gotrendier.mx): bot_blocked
+- Vivanuncios/Segundamano: 404/410 (defunct or moved)
+- Troquer: 404 / invalid
+All require paid browser automation, which is barred (wallet negative). 0 rows.
