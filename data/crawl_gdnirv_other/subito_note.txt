@@ -1,0 +1,1 @@
+Subito returned titles+prices but no image URLs or listing hrefs (JS-rendered cards). Unusable for a photo page. Skipped.
