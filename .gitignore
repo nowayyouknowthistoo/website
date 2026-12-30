@@ -66,3 +66,14 @@ data/crawl37/
 
 # temp file from an older builder run
 output/.gh_depop.json
+
+# secrets / API keys — never commit (Firecrawl, eBay, Etsy, etc.)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.mcp.json
+mcp.json
+secrets.*
+**/credentials.json
