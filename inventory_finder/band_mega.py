@@ -20,6 +20,10 @@ BANDS = {
                     "filter": r"soundgarden|chris cornell|superunknown|badmotorfinger|black hole sun|"
                               r"louder than love|spoonman",
                     "search": "Soundgarden vintage shirts Superunknown Badmotorfinger Chris Cornell all marketplaces free"},
+    "sade": {"rowdir": "sade_rows", "name": "Sade",
+             "filter": r"\bsade\b|sweetest taboo|diamond life|smooth operator|lovers rock|"
+                       r"stronger than pride|promise tour|sade adu",
+             "search": "Sade vintage shirts tour tee Diamond Life Sweetest Taboo Smooth Operator all marketplaces free"},
 }
 
 NOT_APPAREL = re.compile(r"\b(poster|vinyl|\blp\b|\bcd\b|cassette|ticket|stub|laminate|pinback|\bpin\b|"
