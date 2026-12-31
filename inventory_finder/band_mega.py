@@ -73,6 +73,8 @@ KMAP = {"80s": "80s", "90s": "90s (incl. single-stitch/USA)", "00s": "2000s",
 def build(slug):
     cfg = BANDS[slug]
     BAND = re.compile(cfg["filter"], re.I)
+    from . import seen as _seen
+    newset = _seen.truly_new_urls(f"data/{cfg['rowdir']}", slug)
     out, seen = [], set()
     for f in sorted(glob.glob(f"data/{cfg['rowdir']}/*.json")):
         try:
@@ -88,12 +90,15 @@ def build(slug):
                 continue
             seen.add(url)
             y = year_of(text)
-            out.append({"title": (r.get("title") or f"{cfg['name']} listing").strip(),
-                        "brand": r.get("brand", ""), "size": r.get("size", ""),
-                        "usd": r["usd"], "local": r.get("local", ""), "image": r.get("image", ""),
-                        "src": r.get("src", ""), "where": r.get("where", ""), "url": url,
-                        "kind": KMAP[era(text)], "level": colour(text),
-                        "notes": [x for x in [("yr " + y) if y else "", r.get("size"), r.get("src")] if x]})
+            row = {"title": (r.get("title") or f"{cfg['name']} listing").strip(),
+                   "brand": r.get("brand", ""), "size": r.get("size", ""),
+                   "usd": r["usd"], "local": r.get("local", ""), "image": r.get("image", ""),
+                   "src": r.get("src", ""), "where": r.get("where", ""), "url": url,
+                   "kind": KMAP[era(text)], "level": colour(text),
+                   "notes": [x for x in [("yr " + y) if y else "", r.get("size"), r.get("src")] if x]}
+            if url in newset:
+                row["new"] = 1
+            out.append(row)
     rank = {"80s": 0, "90s (incl. single-stitch/USA)": 1, "2000s": 2, "2010s+": 3, "Undated": 4}
     out.sort(key=lambda r: (rank[r["kind"]], -r["usd"]))
 

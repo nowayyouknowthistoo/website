@@ -50,6 +50,8 @@ def era(text):
 
 
 def rows():
+    from . import seen as _seen
+    newset = _seen.truly_new_urls("data/rhcp_rows", "rhcp_mega")
     out, seen = [], set()
     for f in sorted(glob.glob(ROWS)):
         try:
@@ -66,13 +68,16 @@ def rows():
             if NOT_APPAREL.search(text) and not APPAREL.search(text):
                 continue
             seen.add(url)
-            out.append({"title": (r.get("title") or "RHCP listing").strip(),
-                        "brand": r.get("brand", ""), "size": r.get("size", ""),
-                        "usd": r["usd"], "local": r.get("local", ""),
-                        "image": r.get("image", ""), "src": r.get("src", ""),
-                        "where": r.get("where", ""), "url": url,
-                        "kind": kind_of(text), "level": era(text),
-                        "notes": [x for x in [r.get("size"), r.get("src")] if x]})
+            row = {"title": (r.get("title") or "RHCP listing").strip(),
+                   "brand": r.get("brand", ""), "size": r.get("size", ""),
+                   "usd": r["usd"], "local": r.get("local", ""),
+                   "image": r.get("image", ""), "src": r.get("src", ""),
+                   "where": r.get("where", ""), "url": url,
+                   "kind": kind_of(text), "level": era(text),
+                   "notes": [x for x in [r.get("size"), r.get("src")] if x]}
+            if url in newset:
+                row["new"] = 1
+            out.append(row)
     order = {"90s": 0, "00s": 1, "unsure": 2}
     out.sort(key=lambda r: (order[r["level"]], -r["usd"]))
     return out
