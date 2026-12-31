@@ -50,16 +50,14 @@ def colour(text):
 
 
 def _newset():
-    """URLs from the latest incremental gather (new_*.json) — flagged 'Just added' on the page."""
-    s = set()
-    for f in glob.glob("data/kurtmem_rows/new_*.json"):
-        try:
-            for r in json.load(open(f)):
-                if r.get("url"):
-                    s.add(r["url"])
-        except Exception:
-            pass
-    return s
+    """URLs genuinely unseen anywhere in our history — flagged 'Just added' on the page.
+
+    'New' means this listing's item id appears in the latest gather (new_*.json) and NOT in
+    any earlier row store or any already-published page. Deduping only against this band's
+    folder over-counted (it flagged listings we'd shown long ago on other pages).
+    """
+    from . import seen as _seen
+    return _seen.truly_new_urls("data/kurtmem_rows", "kurtmem")
 
 
 def rows():
