@@ -24,6 +24,10 @@ BANDS = {
              "filter": r"\bsade\b|sweetest taboo|diamond life|smooth operator|lovers rock|"
                        r"stronger than pride|promise tour|sade adu",
              "search": "Sade vintage shirts tour tee Diamond Life Sweetest Taboo Smooth Operator all marketplaces free"},
+    "dino": {"rowdir": "dino_rows", "name": "Dinosaur Jr",
+             "filter": r"dinosaur ?jr|dinosaur junior|j ?mascis|you'?re living all over me|"
+                       r"green mind|where you been|feel the pain",
+             "search": "Dinosaur Jr vintage shirts J Mascis Green Mind Where You Been all marketplaces free"},
 }
 
 NOT_APPAREL = re.compile(r"\b(poster|vinyl|\blp\b|\bcd\b|cassette|ticket|stub|laminate|pinback|\bpin\b|"
