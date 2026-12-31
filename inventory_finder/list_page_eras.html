@@ -36,7 +36,8 @@ input[type=search]{flex:1 1 180px}
 <select id="era" aria-label="90s"></select>
 <select id="src" aria-label="Where" hidden></select>
 <input type="search" id="q" placeholder="Search title, brand, size, country" aria-label="Search">
-<select id="sort" aria-label="Sort"><option value="hi">Price high→low</option><option value="lo">Price low→high</option></select>
+<select id="sort" aria-label="Sort"><option value="hi">Price high→low</option><option value="lo">Price low→high</option><option value="new">Just added first</option></select>
+<label id="newlbl" hidden style="font-size:13px;display:inline-flex;align-items:center;gap:4px"><input type="checkbox" id="newonly"> Just added</label>
 <span class="count" id="count"></span>
 </div>
 <div class="grid" id="grid"></div>
@@ -52,6 +53,8 @@ document.getElementById("era").innerHTML=ERAS.map(([v,t])=>`<option value="${v}"
 const SRCS=[...new Set(DATA.map(r=>r.src).filter(Boolean))];
 const srcEl=document.getElementById("src");
 if(SRCS.length>1){srcEl.hidden=false;srcEl.innerHTML=`<option value="">Every site</option>`+SRCS.map(v=>`<option>${esc(v)}</option>`).join("")}
+const NEWCOUNT=new Set(DATA.filter(r=>r.new).map(r=>r.url)).size;
+if(NEWCOUNT){const nl=document.getElementById("newlbl");nl.hidden=false;nl.innerHTML=`<input type="checkbox" id="newonly"> 🆕 Just added (${NEWCOUNT})`}
 let kind="all",shown=300;
 const SEEN=new Set(),FIRST=DATA.map(r=>!SEEN.has(r.url)&&SEEN.add(r.url));   // "all" lists each listing once
 const kEl=document.getElementById("kinds");
@@ -69,12 +72,12 @@ function card(r){const sp=r.sprite;
  <div class="where">${esc(r.where)}</div></div></div>`}
 function okEra(r,e){return e==="all"||r.level===e}
 function draw(){const q=document.getElementById("q").value.toLowerCase(),s=document.getElementById("sort").value,e=document.getElementById("era").value;
- const sv=srcEl.value;
- let rows=DATA.filter((r,i)=>(kind==="all"?FIRST[i]:r.kind===kind)&&okEra(r,e)&&(!sv||r.src===sv)&&(!q||(r.title+" "+r.brand+" "+r.size+" "+(r.where||"")).toLowerCase().includes(q)));
- rows.sort((a,b)=>s==="hi"?b.usd-a.usd:a.usd-b.usd);
+ const sv=srcEl.value;const noEl=document.getElementById("newonly"),no=noEl&&noEl.checked;
+ let rows=DATA.filter((r,i)=>(kind==="all"?FIRST[i]:r.kind===kind)&&okEra(r,e)&&(!sv||r.src===sv)&&(!no||r.new)&&(!q||(r.title+" "+r.brand+" "+r.size+" "+(r.where||"")).toLowerCase().includes(q)));
+ rows.sort((a,b)=>s==="new"?(((b.new?1:0)-(a.new?1:0))||b.usd-a.usd):s==="hi"?b.usd-a.usd:a.usd-b.usd);
  document.getElementById("count").textContent=rows.length+" listings";
  document.getElementById("grid").innerHTML=rows.slice(0,shown).map(card).join("");
  const m=document.getElementById("more");m.hidden=rows.length<=shown;m.textContent=`Show more (${rows.length-shown} left)`}
 document.getElementById("more").onclick=()=>{shown+=300;draw()};
-document.getElementById("q").oninput=()=>{shown=300;draw()};["sort","era","src"].forEach(i=>document.getElementById(i).onchange=()=>{shown=300;draw()});draw();
+document.getElementById("q").oninput=()=>{shown=300;draw()};["sort","era","src","newonly"].forEach(i=>{const el=document.getElementById(i);if(el)el.onchange=()=>{shown=300;draw()}});draw();
 </script>

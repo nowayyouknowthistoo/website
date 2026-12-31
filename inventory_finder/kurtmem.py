@@ -49,8 +49,22 @@ def colour(text):
     return "other"
 
 
+def _newset():
+    """URLs from the latest incremental gather (new_*.json) — flagged 'Just added' on the page."""
+    s = set()
+    for f in glob.glob("data/kurtmem_rows/new_*.json"):
+        try:
+            for r in json.load(open(f)):
+                if r.get("url"):
+                    s.add(r["url"])
+        except Exception:
+            pass
+    return s
+
+
 def rows():
     out, seen = [], set()
+    newset = _newset()
     files = sorted(glob.glob(ROWS))
     for f in files:
         try:
@@ -69,13 +83,16 @@ def rows():
             if not r.get("usd"):
                 continue
             seen.add(url)
-            out.append({"title": (r.get("title") or "Nirvana listing").strip(),
-                        "brand": r.get("brand", ""), "size": r.get("size", ""),
-                        "usd": r["usd"], "local": r.get("local", ""),
-                        "image": r.get("image", ""), "src": r.get("src", ""),
-                        "where": r.get("where", ""), "url": url,
-                        "kind": kind_of(text), "level": colour(text),
-                        "notes": [x for x in [r.get("size"), r.get("src")] if x]})
+            row = {"title": (r.get("title") or "Nirvana listing").strip(),
+                   "brand": r.get("brand", ""), "size": r.get("size", ""),
+                   "usd": r["usd"], "local": r.get("local", ""),
+                   "image": r.get("image", ""), "src": r.get("src", ""),
+                   "where": r.get("where", ""), "url": url,
+                   "kind": kind_of(text), "level": colour(text),
+                   "notes": [x for x in [r.get("size"), r.get("src")] if x]}
+            if url in newset:
+                row["new"] = 1
+            out.append(row)
     out.sort(key=lambda r: (r["kind"] != "Memorial / 1994 / tribute", -r["usd"]))
     return out
 
