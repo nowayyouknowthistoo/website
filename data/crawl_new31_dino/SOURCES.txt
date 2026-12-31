@@ -1,0 +1,6 @@
+Raw fetch_content HTML (large) kept in session tool-results, not committed:
+mcp-TinyFish-fetch_content-cqvxtvrpsiyu.txt
+mcp-TinyFish-fetch_content-ghkcpfhewrnj.txt
+mcp-TinyFish-fetch_content-mjuxiggodtpp.txt
+mcp-TinyFish-fetch_content-anlzyqznyyiq.txt
+Queries: dinosaur jr (+ page2 on ie/de/co.uk/pt/com/at/fr); apps: poshmark US+CA, mercari, depop newest-first.
