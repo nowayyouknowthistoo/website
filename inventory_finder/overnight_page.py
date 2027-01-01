@@ -20,6 +20,15 @@ CFG = {
     "sade": {"dir": "sade_rows", "out": "sade_overnight", "prefix": "so",
              "title": "Sade — newly gathered (overnight)",
              "head": "Sade · newly gathered overnight", "noun": "Sade"},
+    "smashing": {"dir": "smashing_rows", "out": "smashing_overnight", "prefix": "sp",
+                 "title": "Smashing Pumpkins — newly gathered (overnight)",
+                 "head": "Smashing Pumpkins · newly gathered overnight", "noun": "Smashing Pumpkins"},
+    "soundgarden": {"dir": "sg_rows", "out": "sg_overnight", "prefix": "sg",
+                    "title": "Soundgarden — newly gathered (overnight)",
+                    "head": "Soundgarden · newly gathered overnight", "noun": "Soundgarden"},
+    "dino": {"dir": "dino_rows", "out": "dino_overnight", "prefix": "dj",
+             "title": "Dinosaur Jr — newly gathered (overnight)",
+             "head": "Dinosaur Jr · newly gathered overnight", "noun": "Dinosaur Jr"},
 }
 
 
