@@ -13,13 +13,25 @@ OUT = Path("output/disneycrew")
 ROWS = "data/disneycrew_rows/*.json"
 
 DIS = re.compile(r"disney|pixar|walt disney|buena vista|touchstone|marvel studios|lucasfilm", re.I)
-CREW = re.compile(r"cast ?&? ?and? ?crew|cast ?& ?crew|\bcrew\b|production crew|film crew|movie crew|"
-                  r"wrap (party|gift)|premiere", re.I)
-APPAREL = re.compile(r"shirt|tee|t-?shirt|long ?sleeve|longsleeve|hoodie|sweat|crew ?neck|crewneck|"
-                     r"jacket|pullover|\btop\b|fleece", re.I)
-# drop park-uniform / costume / generic park merch noise where it's clearly not movie crew
-NOT_CREW = re.compile(r"cast member name ?tag|name ?tag|costume|cosplay|spirit jersey|ears headband|"
-                      r"\bpin\b|funko|poster|mug|figure", re.I)
+APPAREL = re.compile(r"shirt|tee|t-?shirt|long ?sleeve|longsleeve|hoodie|sweat|jacket|pullover|"
+                     r"\btop\b|fleece|crewneck sweat|crew neck sweat", re.I)
+# strong movie-crew signal: "cast" AND "crew" together, or an explicit crew/wrap phrase
+_CAST = re.compile(r"\bcast\b", re.I)
+_CREW = re.compile(r"\bcrew\b", re.I)
+_CREWPHRASE = re.compile(r"production crew|film crew|movie crew|wrap (party|gift)|crew gift", re.I)
+# exclude park/cruise/parade/uniform/neckline/race noise — not movie cast & crew
+NOT_CREW = re.compile(r"crew ?neck|crewneck|pit crew|flight crew|cabin crew|cast member|cast iron|"
+                      r"cruise|parade|stunt show|pleasure island|epcot|hollywood studios|animal kingdom|"
+                      r"disneyland|disney world|\bwdw\b|\bparks?\b|magic kingdom|cirque|boathouse|"
+                      r"disney springs|downtown disney|\buniform\b|name ?tag|costume|cosplay|"
+                      r"spirit jersey|ears|\bpin\b|funko|poster|mug|figure|marathon|rundisney|"
+                      r"\brace\b|\b10k\b|\b5k\b|half marathon|opening (crew|team)|restaurant|resort cast", re.I)
+
+
+def _is_crew(text):
+    if NOT_CREW.search(text):
+        return False
+    return bool(_CREWPHRASE.search(text) or (_CAST.search(text) and _CREW.search(text)))
 
 
 def rows():
@@ -34,9 +46,7 @@ def rows():
             text = f"{r.get('title','')} {r.get('alt','')} {r.get('brand','')}"
             if not url or url in seen or not r.get("usd"):
                 continue
-            if not DIS.search(text) or not CREW.search(text) or not APPAREL.search(text):
-                continue
-            if NOT_CREW.search(text):
+            if not DIS.search(text) or not APPAREL.search(text) or not _is_crew(text):
                 continue
             seen.add(url)
             out.append({"title": (r.get("title") or "Disney cast & crew shirt").strip(),
