@@ -13,6 +13,8 @@ ROWS = "data/teen2000s_rows/*.json"
 
 APPAREL = re.compile(r"shirt|tee|t-?shirt|long ?sleeve|longsleeve|hoodie|sweat|jacket|pullover|"
                      r"\btop\b|fleece|crewneck|crew neck|tank|baby ?tee|ringer", re.I)
+# brand/noise that collides with show titles (e.g. the streetwear label "Victorious USA")
+NOISE = re.compile(r"victorious ?usa|affliction", re.I)
 
 # Each category: list of (tab label, title regex). A row joins the category if any bucket matches
 # AND it is apparel; its tab (kind) = the first bucket matched.
@@ -72,7 +74,7 @@ CFG = {
             ("Zoey 101", r"zoey ?101"),
             ("Drake & Josh", r"drake (and|&|'?n'?) ?josh"),
             ("The Amanda Show", r"amanda show"),
-            ("All That", r"\ball that\b"),
+            ("All That", r"all that\b(?=.*(nickelodeon|kenan|kel|amanda|\bnick\b))|(?:nickelodeon|nick)\b.*all that"),
             ("Kenan & Kel", r"kenan (and|&) kel"),
             ("Ned's Declassified", r"ned'?s declassified"),
             ("iCarly", r"icarly"),
@@ -136,7 +138,7 @@ def rows_for(cfg):
             text = f"{r.get('title','')} {r.get('alt','')} {r.get('brand','')}"
             if not url or url in seen or not r.get("usd"):
                 continue
-            if not APPAREL.search(text):
+            if not APPAREL.search(text) or NOISE.search(text):
                 continue
             tab = _bucket(text, buckets)
             if not tab:
